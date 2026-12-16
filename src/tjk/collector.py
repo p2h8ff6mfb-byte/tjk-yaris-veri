@@ -17,10 +17,11 @@ from .pagination import discover_page_action, describe_controls
 USER_AGENT = "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.2; +https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri)"
 
 class TJKCollector:
-    def __init__(self, base_url: str, timeout: int = 45, delay_seconds: float = 10.0):
+    def __init__(self, base_url: str, timeout: int = 45, delay_seconds: float = 10.0, retry_rate_limits: bool = True):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.delay_seconds = max(1.5, delay_seconds)
+        self.retry_rate_limits = retry_rate_limits
         self.session = requests.Session()
         self.session.headers.update({
             "User-Agent": USER_AGENT,
@@ -38,6 +39,8 @@ class TJKCollector:
             response = self.session.request(method, url, timeout=self.timeout, **kwargs)
             self._last_request = time.monotonic()
             if response.status_code == 429:
+                if not self.retry_rate_limits:
+                    response.raise_for_status()
                 if attempt == 3:
                     response.raise_for_status()
                 retry_after = response.headers.get("Retry-After")
