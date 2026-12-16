@@ -37,7 +37,10 @@ cp .env.example .env
 ## Komutlar
 ```bash
 python -m tjk.cli check-config
+python -m tjk.cli audit-sources --delay 2
 ```
+
+`audit-sources` checks the public TJK entry pages in `src/tjk/sources.py`, reports reachable pages and visible HTML tables, and stores the unmodified HTML response in `raw_snapshots` when `DATABASE_URL` is configured. It is a source-access audit, not yet a complete historical importer or normalized race/workout parser. Run it politely; the collector enforces at least a one-second delay between requests.
 
 ## Geliştirme sırası
 1. TJK sayfalarının/servislerinin envanterini ve kullanım şartlarını doğrula.
