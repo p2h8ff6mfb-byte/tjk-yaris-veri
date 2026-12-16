@@ -9,7 +9,7 @@ from .collector import TJKCollector, save_snapshots, save_race_winners, normaliz
 from .sources import SOURCES, source_url
 from .pagination import describe_controls
 from .pdf_archive import fetch_result_pdf, append_pdf_archive
-from .daily_archive import archive_date, archive_recent_days, archive_date_range
+from .daily_archive import archive_date, archive_recent_days, archive_date_range\nfrom .secondary_archive import VENUES, fetch_results, append_records
 
 
 def parse_tjk_date(value: str) -> date:
@@ -21,7 +21,7 @@ def parse_tjk_date(value: str) -> date:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
-    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "crawl-source", "workouts", "archive-results-pdf", "archive-results-day"])
+    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "crawl-source", "workouts", "archive-results-pdf", "archive-results-day", "archive-results-mirror"])
     parser.add_argument("--delay", type=float, default=12.0)
     parser.add_argument("--retry-rate-limits", action="store_true", help="Wait and retry TJK HTTP 429 responses instead of failing fast")
     parser.add_argument("--timeout", type=float, default=15.0, help="HTTP timeout in seconds")
@@ -164,6 +164,25 @@ def main() -> int:
             "export_file": args.export,
         }, ensure_ascii=False, indent=2, default=str))
         return 0
+    if args.command == "archive-results-mirror":
+        if not args.date:
+            parser.error("archive-results-mirror requires --date DD/MM/YYYY")
+        day = parse_tjk_date(args.date)
+        report = {"source": "tjkbulten_secondary_public_archive",
+                  "date": day.isoformat(), "venues": [], "records_exported": 0,
+                  "errors": []}
+        for slug in VENUES:
+            try:
+                result = fetch_results(day, slug, delay_seconds=args.delay, timeout=args.timeout)
+                added = append_records(result["records"], args.export)
+                report["records_exported"] += added
+                report["venues"].append({"venue": result["venue"],
+                                         "records_seen": result["records_seen"],
+                                         "records_added": added})
+            except Exception as exc:
+                report["errors"].append({"venue": slug, "error": f"{type(exc).__name__}: {exc}"})
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if report["records_exported"] or not report["errors"] else 2
     if args.command == "archive-results-day":
         if args.start_date or args.end_date:
             if not (args.start_date and args.end_date):
