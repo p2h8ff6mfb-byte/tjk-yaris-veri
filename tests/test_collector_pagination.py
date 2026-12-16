@@ -51,6 +51,25 @@ class CollectorPaginationTests(unittest.TestCase):
         self.assertEqual(kwargs["data"]["PageNumber"], "2")
         self.assertEqual(kwargs["data"]["Sort"], "AtIsmi")
 
+    def test_crawl_source_can_resume_at_later_page(self):
+        from tjk.pagination import PageAction
+        collector = TJKCollector("https://www.tjk.org", delay_seconds=1.5)
+        first_html = """<form action="/TR/YarisSever/Query/DataRows/Atlar" method="post">
+          <input type="hidden" name="PageNumber" value="1">
+          <input type="hidden" name="Sort" value="AtIsmi">
+          <button>Daha Fazla Sonuç Göster</button>
+        </form>"""
+        collector.fetch = Mock(return_value={"url":"https://www.tjk.org/TR/YarisSever/Query/Page/Atlar","status":200,"content_type":"text/html","sha256":"seed","tables":[],"html":first_html})
+        captured = {}
+        def next_page(action):
+            captured.update(action.data)
+            return {"url":action.url,"status":200,"content_type":"text/html","sha256":"page-8","tables":[[["At"],["HORSE 8"]]],"html":"<table><tr><th>At</th></tr><tr><td>HORSE 8</td></tr></table>"}
+        collector.fetch_action = Mock(side_effect=next_page)
+        pages = collector.crawl_source("horse_query", max_pages=1, start_page=8)
+        self.assertEqual(captured["PageNumber"], "8")
+        self.assertEqual(captured["Sort"], "AtIsmi")
+        self.assertEqual(pages[0]["page_number"], 8)
+
 
 if __name__ == "__main__":
     unittest.main()
