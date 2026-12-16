@@ -171,3 +171,6 @@ Manual example:
 tjk-data archive-results-mirror --date 16/12/2026 --delay 5 \
   --export data/tjk-secondary-results.jsonl
 ```
+
+
+<!-- Live archive smoke-test trigger: 2026-12-16 -->
