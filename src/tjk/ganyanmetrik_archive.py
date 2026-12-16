@@ -1,0 +1,93 @@
+"""Independent third-party horse profile adapter for GanyanMetrik.
+
+The site exposes career and workout tables in server-rendered horse profiles.
+Every imported record retains the exact source URL; values are kept as strings
+and table headers are preserved to avoid inventing field meanings.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from pathlib import Path
+
+import requests
+from bs4 import BeautifulSoup
+
+BASE = "https://www.ganyanmetrik.com"
+USER_AGENT = "TJKHistoricalResearch/0.6 (+https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri)"
+
+
+def parse_profile(html: str, source_url: str) -> dict:
+    if not source_url.startswith(BASE + "/at/"):
+        raise ValueError("Only GanyanMetrik horse profile URLs are accepted")
+    soup = BeautifulSoup(html, "html.parser")
+    heading = soup.find("h1")
+    title = heading.get_text(" ", strip=True) if heading else None
+    tables = []
+    for table in soup.find_all("table"):
+        rows = []
+        for tr in table.find_all("tr"):
+            values = [cell.get_text(" ", strip=True)
+                      for cell in tr.find_all(["th", "td"])]
+            if values:
+                rows.append(values)
+        if len(rows) < 2:
+            continue
+        headers = rows[0]
+        mapped = []
+        for values in rows[1:]:
+            mapped.append({headers[i] if i < len(headers) else f"column_{i+1}": value
+                           for i, value in enumerate(values)})
+        header_text = " ".join(headers).casefold()
+        kind = ("workouts" if any(x in header_text for x in
+                                  ("galop", "idman", "800", "600", "400"))
+                else "career")
+        tables.append({"kind": kind, "headers": headers, "rows": mapped})
+    text = soup.get_text("\n", strip=True)
+    return {
+        "source": "ganyanmetrik_third_party_profile",
+        "source_url": source_url,
+        "horse_name": title,
+        "tables": tables,
+        "visible_text": text,
+        "parse_status": "tables_preserved" if tables else "text_only",
+    }
+
+
+def fetch_profile(url: str, session=None, delay_seconds: float = 3.0,
+                  timeout: int = 20) -> dict:
+    if not url.startswith(BASE + "/at/"):
+        raise ValueError("Only GanyanMetrik horse profile URLs are accepted")
+    client = session or requests.Session()
+    last = getattr(client, "_ganyanmetrik_last_request", 0.0)
+    wait = max(0.0, delay_seconds - (time.monotonic() - last))
+    if wait:
+        time.sleep(wait)
+    response = client.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
+    client._ganyanmetrik_last_request = time.monotonic()
+    response.raise_for_status()
+    return parse_profile(response.text, url)
+
+
+def append_profiles(profiles: list[dict], export_path: str) -> int:
+    path = Path(export_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    seen = set()
+    if path.exists():
+        with path.open(encoding="utf-8") as stream:
+            for line in stream:
+                try:
+                    seen.add(json.loads(line).get("source_url"))
+                except (json.JSONDecodeError, AttributeError):
+                    continue
+    added = 0
+    with path.open("a", encoding="utf-8") as stream:
+        for profile in profiles:
+            key = profile.get("source_url")
+            if not key or key in seen:
+                continue
+            stream.write(json.dumps(profile, ensure_ascii=False) + "\n")
+            seen.add(key)
+            added += 1
+    return added
