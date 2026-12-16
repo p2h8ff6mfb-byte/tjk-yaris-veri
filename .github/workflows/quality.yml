@@ -206,6 +206,8 @@ jobs:
             data/tjk-race-archive.jsonl
             data/tjk-daily-results-pdfs.jsonl
             data/tjk-daily-results-pdfs-runners.jsonl
+            data/tjk-secondary-results.jsonl
+            tjk-secondary-archive-report.json
             data/tjk-horses.jsonl
             data/tjk-workouts.jsonl
             tjk-horses-report.json
