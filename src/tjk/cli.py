@@ -38,7 +38,7 @@ def main() -> int:
             report.append({"source": source.key, "url": page["url"],
                            "table_count": page["table_count"],
                            "controls": describe_controls(page["html"])})
-        print(json.dumps(report, ensure_ascii=False, indent=2))
+        print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
         return 0
     if args.command == "crawl-races":
         pages = collector.crawl_source("race_query", max_pages=args.max_pages)
