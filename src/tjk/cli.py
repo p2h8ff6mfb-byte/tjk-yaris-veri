@@ -32,7 +32,7 @@ def main() -> int:
     parser.add_argument("--end-date", help="Inclusive historical backfill end date DD/MM/YYYY")
     parser.add_argument("--max-days", type=int, help="Maximum consecutive dates to process in a range run")
     parser.add_argument("--days-back", type=int, default=0, help="Also archive N previous dates")
-    parser.add_argument("--max-pages", type=int, default=10, help="Maximum consecutive TJK pages to collect")
+    parser.add_argument("--max-pages", type=int, default=30, help="Maximum consecutive TJK pages to collect")
     parser.add_argument("--export", default="tjk-race-archive.jsonl", help="JSONL archive output path")
     args = parser.parse_args()
     settings = get_settings()
@@ -62,7 +62,17 @@ def main() -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
         return 0
     if args.command == "crawl-races":
-        pages = collector.crawl_source("race_query", max_pages=args.max_pages)
+        start_page = 1
+        try:
+            with open(args.export, "r", encoding="utf-8") as existing:
+                for line in existing:
+                    try:
+                        start_page = max(start_page, int(json.loads(line).get("page_number", 0)) + 1)
+                    except (json.JSONDecodeError, TypeError, ValueError):
+                        continue
+        except FileNotFoundError:
+            pass
+        pages = collector.crawl_source("race_query", max_pages=args.max_pages, start_page=start_page)
         count = save_snapshots(pages, settings.database_url)
         exported = 0
         duplicates = 0
@@ -88,7 +98,7 @@ def main() -> int:
                     if normalized and normalized.get("race_date"):
                         normalized["race_date"] = normalized["race_date"].isoformat()
                     archive.write(json.dumps({"source": page["source"], "page_url": page["url"],
-                                              "page_sha256": page["sha256"], "row_index": row_index,
+                                              "page_sha256": page["sha256"], "page_number": page["page_number"], "row_index": row_index,
                                               "raw": record, "normalized": normalized},
                                              ensure_ascii=False, default=str) + "\n")
                     exported += 1
@@ -104,7 +114,17 @@ def main() -> int:
     if args.command == "crawl-source":
         if not args.source:
             parser.error("crawl-source requires --source")
-        pages = collector.crawl_source(args.source, max_pages=args.max_pages)
+        start_page = 1
+        try:
+            with open(args.export, "r", encoding="utf-8") as existing:
+                for line in existing:
+                    try:
+                        start_page = max(start_page, int(json.loads(line).get("page_number", 0)) + 1)
+                    except (json.JSONDecodeError, TypeError, ValueError):
+                        continue
+        except FileNotFoundError:
+            pass
+        pages = collector.crawl_source(args.source, max_pages=args.max_pages, start_page=start_page)
         snapshots_saved = save_snapshots(pages, settings.database_url)
         exported = duplicates = 0
         seen = set()
@@ -127,12 +147,14 @@ def main() -> int:
                         continue
                     archive.write(json.dumps({
                         "source": page["source"], "page_url": page["url"],
-                        "page_sha256": page["sha256"], "row_index": row_index,
+                        "page_sha256": page["sha256"], "page_number": page["page_number"], "row_index": row_index,
                         "record": record,
                     }, ensure_ascii=False, default=str) + "\n")
                     exported += 1
         print(json.dumps({
-            "source": args.source, "pages_fetched": len(pages),
+            "source": args.source, "start_page": start_page,
+            "end_page": pages[-1]["page_number"] if pages else None,
+            "pages_fetched": len(pages),
             "records_seen": sum(len(p.get("records", [])) for p in pages),
             "records_exported": exported, "duplicate_records_skipped": duplicates,
             "snapshots_saved": snapshots_saved, "database_configured": bool(settings.database_url),
