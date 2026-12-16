@@ -4,13 +4,13 @@ import json
 from .config import get_settings
 from .collector import TJKCollector, save_snapshots, save_race_winners, normalize_race_winner
 from .sources import SOURCES, source_url
-from .pagination import describe_controls
+from .pagination import describe_controls\nfrom .pdf_archive import fetch_result_pdf, append_pdf_archive
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
-    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "workouts"])
+    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "workouts", "archive-results-pdf"])
     parser.add_argument("--delay", type=float, default=10.0)
-    parser.add_argument("--horse", help="Horse name for TJK workout search")
+    parser.add_argument("--horse", help="Horse name for TJK workout search")\n    parser.add_argument("--url", help="Exact official TJK daily-results PDF URL")
     parser.add_argument("--max-pages", type=int, default=10, help="Maximum consecutive TJK pages to collect")
     parser.add_argument("--export", default="tjk-race-archive.jsonl", help="JSONL archive output path for crawl-races")
     args = parser.parse_args()
@@ -76,7 +76,7 @@ def main() -> int:
                           "page_hashes": [p["sha256"] for p in pages],
                           "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")]}, ensure_ascii=False, indent=2))
         return 0
-    if args.command == "workouts":
+    if args.command == "archive-results-pdf":\n        if not args.url:\n            parser.error("archive-results-pdf requires --url")\n        record = fetch_result_pdf(args.url)\n        added = append_pdf_archive(record, args.export)\n        print(json.dumps({"source": record["source"], "source_url": record["source_url"],\n                          "page_count": record["page_count"], "sha256": record["sha256"],\n                          "text_characters": len(record["text"]), "new_document_archived": added,\n                          "export_file": args.export}, ensure_ascii=False, indent=2))\n        return 0\n    if args.command == "workouts":
         if not args.horse:
             parser.error("workouts command requires --horse")
         item = collector.workouts_for_horse(args.horse)
