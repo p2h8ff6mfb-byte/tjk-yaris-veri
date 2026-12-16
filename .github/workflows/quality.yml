@@ -2,7 +2,7 @@ name: quality
 permissions:
   contents: write
 concurrency:
-  group: tjk-live-archive-v10
+  group: tjk-live-archive-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 on:
   push:
