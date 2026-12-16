@@ -7,28 +7,34 @@ import time
 import requests
 
 ROOT = "https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisSonuclari"
-USER_AGENT = "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.2; +https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri)"
+USER_AGENT = "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.4; +https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri)"
+
 
 class Anchors(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links, self.href, self.text = [], None, []
+
     def handle_starttag(self, tag, attrs):
         if tag == "a":
             self.href = dict(attrs).get("href")
             self.text = []
+
     def handle_data(self, data):
         if self.href is not None:
             self.text.append(data)
+
     def handle_endtag(self, tag):
         if tag == "a" and self.href is not None:
             self.links.append((self.href, " ".join(" ".join(self.text).split())))
             self.href, self.text = None, []
 
+
 def links(html):
     parser = Anchors()
     parser.feed(html)
     return parser.links
+
 
 def _get(session, url, delay_seconds=12.0):
     """Respect TJK throttling; retry 429 only after a substantial cool-down."""
@@ -56,9 +62,10 @@ def _get(session, url, delay_seconds=12.0):
         return response
     raise RuntimeError("TJK request retry loop exhausted")
 
-def discover_venues(day, session):
+
+def discover_venues(day, session, delay_seconds=12.0):
     query = urlencode({"Era": "today", "QueryParameter_Tarih": day.strftime("%d/%m/%Y")})
-    response = _get(session, ROOT + "?" + query)
+    response = _get(session, ROOT + "?" + query, delay_seconds)
     venues = {}
     for href, label in links(response.text):
         target = urljoin(ROOT, href)
@@ -68,8 +75,9 @@ def discover_venues(day, session):
             venues[target] = city
     return list(venues.items())
 
-def discover_pdfs(city_url, session):
-    response = _get(session, city_url)
+
+def discover_pdfs(city_url, session, delay_seconds=12.0):
+    response = _get(session, city_url, delay_seconds)
     found = []
     for href, label in links(response.text):
         target = urljoin(city_url, href)
@@ -80,6 +88,7 @@ def discover_pdfs(city_url, session):
             found.append(target)
     return list(dict.fromkeys(found))
 
+
 def archive_date(day, export_path, delay_seconds=12.0, session=None):
     from .pdf_archive import fetch_result_pdf, append_pdf_archive
     client = session or requests.Session()
@@ -88,22 +97,23 @@ def archive_date(day, export_path, delay_seconds=12.0, session=None):
               "pdfs_found": 0, "pdfs_archived": 0, "pdfs_duplicate": 0,
               "venue_reports": [], "errors": []}
     try:
-        venues = discover_venues(day, client)
+        venues = discover_venues(day, client, delay_seconds)
         report["venues_discovered"] = len(venues)
     except Exception as exc:
         report["errors"].append({"stage": "discover_venues", "error": f"{type(exc).__name__}: {exc}"})
         return report
     for city_url, city in venues:
         try:
-            pdfs = discover_pdfs(city_url, client)
+            pdfs = discover_pdfs(city_url, client, delay_seconds)
+            report["pdfs_found"] += len(pdfs)
             report["venue_reports"].append({"city": city, "pdfs_found": len(pdfs)})
             for pdf_url in pdfs:
                 try:
-                    time.sleep(12.0)
-                    record = fetch_result_pdf(pdf_url)
+                    record = fetch_result_pdf(
+                        pdf_url, session=client, delay_seconds=delay_seconds
+                    )
                     record["race_date"] = day.isoformat()
                     record["hippodrome"] = city
-                    report["pdfs_found"] += 1
                     if append_pdf_archive(record, export_path):
                         report["pdfs_archived"] += 1
                     else:
@@ -113,6 +123,7 @@ def archive_date(day, export_path, delay_seconds=12.0, session=None):
         except Exception as exc:
             report["errors"].append({"city": city, "url": city_url, "error": f"{type(exc).__name__}: {exc}"})
     return report
+
 
 def archive_recent_days(days_back, export_path, delay_seconds=12.0):
     today = datetime.now(ZoneInfo("Europe/Istanbul")).date()
