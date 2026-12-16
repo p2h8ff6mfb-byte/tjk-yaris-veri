@@ -30,18 +30,25 @@ class TJKCollector:
         self._last_request = 0.0
 
     def _request(self, method: str, url: str, **kwargs):
-        """Retry throttled/transient TJK responses and respect Retry-After."""
-        for attempt in range(6):
+        """Retry transient failures and honor explicit TJK rate-limit cool-downs."""
+        for attempt in range(4):
             wait = self.delay_seconds - (time.monotonic() - self._last_request)
             if wait > 0:
                 time.sleep(wait)
             response = self.session.request(method, url, timeout=self.timeout, **kwargs)
             self._last_request = time.monotonic()
             if response.status_code == 429:
-                # Stop on explicit throttling; do not repeatedly hit TJK.
-                response.raise_for_status()
+                if attempt == 3:
+                    response.raise_for_status()
+                retry_after = response.headers.get("Retry-After")
+                try:
+                    pause = max(60.0, float(retry_after)) if retry_after else 90.0 * (attempt + 1)
+                except ValueError:
+                    pause = 90.0 * (attempt + 1)
+                time.sleep(min(600.0, pause))
+                continue
             if response.status_code in {500, 502, 503, 504}:
-                if attempt == 5:
+                if attempt == 3:
                     response.raise_for_status()
                 retry_after = response.headers.get("Retry-After")
                 try:
