@@ -163,7 +163,21 @@ jobs:
             git add -A data/
             if ! git diff --cached --quiet; then
               git commit -m "Archive newly collected TJK race rows [skip ci]"
-              git push
+              # Rebase the data commit over code changes pushed while this job was collecting.
+              git fetch origin main
+              git rebase origin/main
+              for attempt in 1 2 3; do
+                if git push origin HEAD:main; then
+                  break
+                fi
+                if [ "$attempt" -eq 3 ]; then
+                  echo "Could not push archive after 3 attempts; artifact remains available."
+                  exit 1
+                fi
+                git fetch origin main
+                git rebase origin/main
+                sleep 2
+              done
             fi
           fi
       - name: Summarize archive completeness
