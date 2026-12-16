@@ -64,6 +64,27 @@ class TJKCollector:
             return response
         raise RuntimeError("TJK request retry loop exhausted")
 
+
+    def probe_data_rows(self, source: Source) -> dict[str, Any]:
+        """Probe the observed TJK DataRows route pattern without assuming it works."""
+        from urllib.parse import urlparse, urlunparse
+        page_url = source_url(self.base_url, source)
+        parsed = urlparse(page_url)
+        candidate_path = source.path.replace("/Query/Page/", "/Query/DataRows/")
+        candidate = urlunparse((parsed.scheme, parsed.netloc, candidate_path, "", parsed.query, ""))
+        response = self._request("GET", candidate)
+        soup = BeautifulSoup(response.text, "html.parser")
+        tables = soup.find_all("table")
+        return {
+            "candidate_url": candidate,
+            "status_code": response.status_code,
+            "content_type": response.headers.get("Content-Type", ""),
+            "html_title": soup.title.get_text(" ", strip=True) if soup.title else "",
+            "table_count": len(tables),
+            "row_count": sum(len(table.find_all("tr")) for table in tables),
+            "response_preview": response.text[:1200],
+        }
+
     def fetch(self, url: str) -> dict[str, Any]:
         parsed = urlparse(url)
         if parsed.scheme != "https" or parsed.hostname not in {"www.tjk.org", "tjk.org"}:
