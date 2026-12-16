@@ -17,13 +17,12 @@ USER_AGENT = "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.4)"
 import re
 
 RUNNER_LINE_RE = re.compile(
-    r"^\\s*(?P<cloth>\\d{1,2})\\s+(?P<start>\\d{1,2})\\s+"
-    r"(?P<horse>.+?)\\s+(?P<age>\\d{1,2}\\s*(?:y|ya\\u015fl\\u0131)\\s+"
-    r"[A-Za-zÇĞİÖŞÜçğıöşü]+(?:\\s+[A-Za-zÇĞİÖŞÜçğıöşü]+)?)"
+    r"^\s*(?P<cloth>\d{1,2})\s+(?P<start>\d{1,2})\s+"
+    r"(?P<horse>.+?)\s+(?P<age>\d{1,2}\s*[yY]\s+[A-Za-zÇĞİÖŞÜçğıöşü]+(?:\s+[A-Za-zÇĞİÖŞÜçğıöşü]+)?)"
     r"(?P<tail>.*)$",
     re.IGNORECASE,
 )
-RACE_HEADING_RE = re.compile(r"(\\d{1,2})\\s*\\.?\\s*KO\\u015eU", re.IGNORECASE)
+RACE_HEADING_RE = re.compile(r"(\d{1,2})\s*\.?\s*KOŞU", re.IGNORECASE)
 
 
 def parse_result_runners(text: str, source_url: str = "") -> list[dict]:
@@ -35,7 +34,7 @@ def parse_result_runners(text: str, source_url: str = "") -> list[dict]:
     """
     runners = []
     race_number = None
-    for page_number, page in enumerate(text.split("\\f"), start=1):
+    for page_number, page in enumerate(text.split("\f"), start=1):
         for line_number, raw_line in enumerate(page.splitlines(), start=1):
             heading = RACE_HEADING_RE.search(raw_line)
             if heading:
