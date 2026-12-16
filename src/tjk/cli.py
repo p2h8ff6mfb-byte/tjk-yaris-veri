@@ -2,7 +2,7 @@
 import argparse
 import json
 from .config import get_settings
-from .collector import TJKCollector, save_snapshots, save_race_winners
+from .collector import TJKCollector, save_snapshots, save_race_winners, normalize_race_winner
 from .sources import SOURCES, source_url
 from .pagination import describe_controls
 
@@ -41,8 +41,6 @@ def main() -> int:
         with open(args.export, "w", encoding="utf-8") as archive:
             for page in pages:
                 for record in page.get("records", []):
-                    normalized = save_row = None
-                    from .collector import normalize_race_winner
                     normalized = normalize_race_winner(record)
                     if normalized and normalized.get("race_date"):
                         normalized["race_date"] = normalized["race_date"].isoformat()
