@@ -8,9 +8,10 @@ from .pagination import describe_controls
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
-    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "workouts"])
+    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "workouts"])
     parser.add_argument("--delay", type=float, default=2.0)
     parser.add_argument("--horse", help="Horse name for TJK workout search")
+    parser.add_argument("--max-pages", type=int, default=10, help="Maximum consecutive TJK pages to collect")
     args = parser.parse_args()
     settings = get_settings()
     collector = TJKCollector(settings.tjk_base_url, delay_seconds=args.delay)
