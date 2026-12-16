@@ -147,3 +147,28 @@ def append_pdf_archive(record: dict, export_path: str) -> bool:
     with path.open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(record, ensure_ascii=False) + "\n")
     return True
+
+
+def append_runner_archive(runners: list[dict], export_path: str) -> int:
+    """Append parsed runner rows, deduplicating by document, page and source line."""
+    path = Path(export_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    seen = set()
+    if path.exists():
+        with path.open("r", encoding="utf-8") as stream:
+            for line in stream:
+                try:
+                    row = json.loads(line)
+                    seen.add((row.get("source_url"), row.get("page_number"), row.get("line_number")))
+                except (json.JSONDecodeError, AttributeError):
+                    continue
+    added = 0
+    with path.open("a", encoding="utf-8") as stream:
+        for runner in runners:
+            key = (runner.get("source_url"), runner.get("page_number"), runner.get("line_number"))
+            if key in seen:
+                continue
+            stream.write(json.dumps(runner, ensure_ascii=False) + "\\n")
+            seen.add(key)
+            added += 1
+    return added
