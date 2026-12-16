@@ -1,13 +1,9 @@
-"""Fetch and preserve official TJK daily result PDFs as searchable text archives.
-
-The PDF is the complete race-day result sheet (all starters/finishers), unlike the
-historical search grid which exposes winner-level rows only. URL discovery is
-kept explicit: callers must supply a URL observed in TJK's published result links.
-"""
+"""Fetch and preserve official TJK daily result PDFs as searchable text archives."""
 from __future__ import annotations
 
 import hashlib
 import json
+import time
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
@@ -17,6 +13,7 @@ import requests
 from pypdf import PdfReader
 
 ALLOWED_HOSTS = {"medya-cdn.tjk.org"}
+USER_AGENT = "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.4)"
 
 
 def validate_pdf_url(url: str) -> None:
@@ -43,22 +40,46 @@ def extract_result_pdf(pdf_bytes: bytes, url: str) -> dict:
     }
 
 
-def fetch_result_pdf(url: str, timeout: int = 60) -> dict:
-    """Fetch a published TJK results PDF; do not bypass access controls."""
+def fetch_result_pdf(
+    url: str,
+    timeout: int = 60,
+    session: requests.Session | None = None,
+    delay_seconds: float = 12.0,
+    max_attempts: int = 4,
+) -> dict:
+    """Fetch an official TJK PDF with conservative pacing and bounded retries."""
     validate_pdf_url(url)
-    response = requests.get(
-        url,
-        timeout=timeout,
-        headers={
-            "User-Agent": "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.3)",
-            "Accept": "application/pdf,*/*",
-        },
-    )
-    response.raise_for_status()
-    content_type = response.headers.get("Content-Type", "").casefold()
-    if "pdf" not in content_type and not response.content.startswith(b"%PDF-"):
-        raise ValueError(f"Expected PDF response, got Content-Type={content_type!r}")
-    return extract_result_pdf(response.content, url)
+    client = session or requests.Session()
+    client.headers.update({
+        "User-Agent": USER_AGENT,
+        "Accept": "application/pdf,*/*",
+    })
+    for attempt in range(max_attempts):
+        last = getattr(client, "_tjk_last_request", 0.0)
+        wait = max(0.0, delay_seconds - (time.monotonic() - last))
+        if wait:
+            time.sleep(wait)
+        response = client.get(url, timeout=timeout)
+        client._tjk_last_request = time.monotonic()
+        if response.status_code == 429:
+            if attempt + 1 == max_attempts:
+                response.raise_for_status()
+            retry_after = response.headers.get("Retry-After")
+            try:
+                pause = max(60.0, float(retry_after)) if retry_after else 90.0 * (attempt + 1)
+            except ValueError:
+                pause = 90.0 * (attempt + 1)
+            time.sleep(min(pause, 600.0))
+            continue
+        if response.status_code in {500, 502, 503, 504} and attempt + 1 < max_attempts:
+            time.sleep(30.0 * (attempt + 1))
+            continue
+        response.raise_for_status()
+        content_type = response.headers.get("Content-Type", "").casefold()
+        if "pdf" not in content_type and not response.content.startswith(b"%PDF-"):
+            raise ValueError(f"Expected PDF response, got Content-Type={content_type!r}")
+        return extract_result_pdf(response.content, url)
+    raise RuntimeError("TJK PDF request retry loop exhausted")
 
 
 def append_pdf_archive(record: dict, export_path: str) -> bool:
