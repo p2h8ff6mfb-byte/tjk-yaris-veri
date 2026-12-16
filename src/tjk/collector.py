@@ -37,7 +37,10 @@ class TJKCollector:
                 time.sleep(wait)
             response = self.session.request(method, url, timeout=self.timeout, **kwargs)
             self._last_request = time.monotonic()
-            if response.status_code == 429 or response.status_code in {500, 502, 503, 504}:
+            if response.status_code == 429:
+                # Stop on explicit throttling; do not repeatedly hit TJK.
+                response.raise_for_status()
+            if response.status_code in {500, 502, 503, 504}:
                 if attempt == 5:
                     response.raise_for_status()
                 retry_after = response.headers.get("Retry-After")
