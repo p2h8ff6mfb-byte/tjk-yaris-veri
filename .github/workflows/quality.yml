@@ -107,6 +107,18 @@ jobs:
             status=$?
             printf '{"exit_code":%s,"error":"secondary results archive failed; inspect step logs"}\\n' "$status" > tjk-secondary-archive-report.json
           fi
+      - name: Archive GanyanMetrik daily results, horse histories and workouts
+        timeout-minutes: 8
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          if tjk-data archive-ganyanmetrik --date "$(date +%d/%m/%Y)" --timeout 30 --profile-delay 0.4 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json; then
+            echo "GanyanMetrik archive completed."
+          else
+            status=$?
+            printf '{"exit_code":%s,"error":"GanyanMetrik archive failed; inspect step logs"}\\n' "$status" > ganyanmetrik-archive-report.json
+          fi
       - name: Crawl live TJK historical races
         timeout-minutes: 15
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
@@ -145,7 +157,7 @@ jobs:
       - name: Persist newly collected race rows
         if: always() && github.event_name != 'pull_request'
         run: |
-          if [ -s data/tjk-race-archive.jsonl ] || [ -s data/tjk-daily-results-pdfs.jsonl ] || [ -s data/tjk-daily-results-pdfs-runners.jsonl ] || [ -s data/tjk-secondary-results.jsonl ] || [ -s data/tjk-horses.jsonl ] || [ -s data/tjk-workouts.jsonl ]; then
+          if [ -s data/tjk-race-archive.jsonl ] || [ -s data/tjk-daily-results-pdfs.jsonl ] || [ -s data/tjk-daily-results-pdfs-runners.jsonl ] || [ -s data/tjk-secondary-results.jsonl ] || [ -s data/tjk-horses.jsonl ] || [ -s data/tjk-workouts.jsonl ] || [ -s data/ganyanmetrik-results.jsonl ] || [ -s data/ganyanmetrik-results-horses.jsonl ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A data/
@@ -162,7 +174,7 @@ jobs:
           import os
           from pathlib import Path
           files = ["tjk-pdf-archive-report.json", "tjk-secondary-archive-report.json", "tjk-crawl-report.json",
-                   "tjk-horses-report.json", "tjk-workouts-report.json",
+                   "tjk-horses-report.json", "tjk-workouts-report.json", "ganyanmetrik-archive-report.json",
                    "tjk-pagination-diagnostic.json"]
           lines = ["## TJK archive run summary", "", "| Report | Status / key counts |", "|---|---|"]
           failures = 0
