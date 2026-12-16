@@ -40,6 +40,17 @@ class CollectorPaginationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             collector.crawl_source("workout_stats", start_url="https://example.com")
 
+    def test_fetch_action_increments_observed_page_number(self):
+        from tjk.pagination import PageAction
+        collector = TJKCollector("https://www.tjk.org", delay_seconds=1.5)
+        response = Mock(status_code=200, text="<table></table>", url="https://www.tjk.org/TR/YarisSever/Query/DataRows/Atlar", headers={"content-type":"text/html"})
+        collector._request = Mock(return_value=response)
+        action = PageAction("POST", "https://www.tjk.org/TR/YarisSever/Query/DataRows/Atlar", {"PageNumber":"1","Sort":"AtIsmi"}, "Daha Fazla Sonuç Göster")
+        collector.fetch_action(action)
+        kwargs = collector._request.call_args.kwargs
+        self.assertEqual(kwargs["data"]["PageNumber"], "2")
+        self.assertEqual(kwargs["data"]["Sort"], "AtIsmi")
+
 
 if __name__ == "__main__":
     unittest.main()
