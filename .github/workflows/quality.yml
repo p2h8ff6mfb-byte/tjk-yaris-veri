@@ -58,7 +58,7 @@ jobs:
         timeout-minutes: 2
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
-        run: tjk-data inspect-pagination --delay 60 --timeout 30 > tjk-pagination-diagnostic.json
+        run: tjk-data inspect-pagination --delay 20 --timeout 20 > tjk-pagination-diagnostic.json
       - name: Publish pagination diagnostic immediately
         if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]'))
         uses: actions/upload-artifact@v4
@@ -66,8 +66,30 @@ jobs:
           name: tjk-pagination-diagnostic-early
           path: tjk-pagination-diagnostic.json
           if-no-files-found: warn
-      - name: Archive all TJK venues and result PDFs
+      - name: Crawl live TJK historical races
         timeout-minutes: 90
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          tjk-data crawl-races --max-pages 10 --delay 60 --export data/tjk-race-archive.jsonl > tjk-crawl-report.json
+      - name: Crawl horse master and workout archives
+        timeout-minutes: 90
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          set +e
+          tjk-data crawl-source --source horse_query --max-pages 10 --delay 60 --export data/tjk-horses.jsonl > tjk-horses-report.json
+          horse_status=$?
+          tjk-data crawl-source --source workout_stats --max-pages 10 --delay 60 --export data/tjk-workouts.jsonl > tjk-workouts-report.json
+          workout_status=$?
+          echo "{\"horse_query_exit\":$horse_status,\"workout_stats_exit\":$workout_status}"
+          test -s data/tjk-horses.jsonl || touch data/tjk-horses.jsonl
+          test -s data/tjk-workouts.jsonl || touch data/tjk-workouts.jsonl
+          exit 0
+      - name: Archive all TJK venues and result PDFs
+        timeout-minutes: 15
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         env:
@@ -84,21 +106,6 @@ jobs:
             echo '{"error":"start_date and end_date must both be supplied"}' > tjk-pdf-archive-report.json
             exit 2
           fi
-      - name: Crawl live TJK historical races
-        timeout-minutes: 90
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
-        continue-on-error: true
-        run: |
-          mkdir -p data
-          tjk-data crawl-races --max-pages 10 --delay 60 --export data/tjk-race-archive.jsonl > tjk-crawl-report.json
-      - name: Crawl horse master and workout archives
-        timeout-minutes: 90
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
-        continue-on-error: true
-        run: |
-          mkdir -p data
-          tjk-data crawl-source --source horse_query --max-pages 10 --delay 60 --export data/tjk-horses.jsonl > tjk-horses-report.json
-          tjk-data crawl-source --source workout_stats --max-pages 10 --delay 60 --export data/tjk-workouts.jsonl > tjk-workouts-report.json
       - name: Persist newly collected race rows
         if: always() && github.event_name != 'pull_request'
         run: |
