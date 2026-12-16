@@ -34,6 +34,18 @@ cp .env.example .env
 
 `.env` içindeki `DATABASE_URL` değerini kendi PostgreSQL bağlantınızla doldurun.
 
+## Veri toplama komutları
+
+```bash
+# TJK kaynak sayfalarının erişim ve tablo envanteri
+python -m tjk.cli audit-sources --delay 2
+
+# Bir atın TJK idman/galop kayıtlarını sorgula
+python -m tjk.cli workouts --horse "AT ADI" --delay 2
+```
+
+Kaynak denetimi ve at bazlı galop sorgusu ham HTML yanıtını korur. Kalıcı arşiv için PostgreSQL bağlantısı `DATABASE_URL` üzerinden tanımlanmalıdır. Galop araması TJK'nin `QueryParameter_ATADI` sorgu parametresini kullanır. TJK sayfaları oturum, doğrulama veya dinamik istek gerektirirse komut hata raporlar; engelleri aşmaya çalışmaz. Tüm sonuç sayfalarını gezme, sayfalama ve normalize edilmiş koşu/at/galop tablolarına aktarım henüz sonraki geliştirme adımlarıdır.
+
 ## Komutlar
 ```bash
 python -m tjk.cli check-config
