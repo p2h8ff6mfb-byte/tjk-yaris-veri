@@ -89,3 +89,16 @@ Apply `sql/schema.sql` to the configured PostgreSQL database before the first ru
 ## Kalıcı, artımlı arşiv
 
 GitHub Actions çalışmaları arasında kaybolmaması için canlı yarış taraması `data/tjk-race-archive.jsonl` dosyasına eklemeli yazar. Aynı sayfa yeniden taranırsa sayfa özeti ve satır sırasına göre mevcut satırlar atlanır. Workflow yeni satırları depoya geri commit eder; böylece sonraki zamanlanmış çalışmada mevcut arşiv korunur. Bu mekanizma TJK'nın erişim sınırlarını aşmaz ve yalnızca gerçekten alınabilen kayıtları saklar. PostgreSQL ayrıca bağlanırsa normalize tablolar da doldurulabilir.
+
+
+## Official daily results PDF archive
+
+The TJK daily-results PDF contains the full race-day result sheet, including the runners, jockeys, trainers, owners, pedigrees, weights, finish times, odds and race-level conditions. This is a complementary source to the winner-only historical search grid. The repository includes a conservative PDF fetcher that accepts only HTTPS URLs on TJK's official media host and preserves the extracted page text plus a SHA-256 checksum.
+
+Use an exact PDF URL copied from TJK's published results page; the collector does not invent date/venue URLs:
+
+```bash
+tjk-data archive-results-pdf --url "https://medya-cdn.tjk.org/raporftp/TJKPDF/..." --export data/tjk-daily-results-pdfs.jsonl
+```
+
+This stores searchable text for all PDF pages. Structured per-horse row parsing is a separate validation step; extracted text is not yet claimed to be a fully normalized result database.
