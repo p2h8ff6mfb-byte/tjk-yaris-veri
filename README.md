@@ -106,3 +106,15 @@ This stores searchable text for all PDF pages. Structured per-horse row parsing 
 ### TJK rate-limit handling
 
 The collector stops immediately when TJK returns HTTP 429 instead of retrying against an explicit rate limit. Previously fetched pages are retained by the crawl when a later pagination request is throttled. Transient server errors (HTTP 5xx) still use bounded retries.
+
+
+## All-venue daily result archive
+
+The live archive now discovers the venue tabs published on TJK's official daily
+results page, opens each venue page, and follows its official "PDF Sonuçlar"
+link. It is not restricted to Adana or to a single example PDF. The scheduled
+job checks the current Istanbul date and the previous three dates, deduplicating
+documents by SHA-256. Use `tjk-data archive-results-day --date DD/MM/YYYY` for
+one historical date or `--days-back N` for a bounded recent backfill.
+The historical archive is incremental; a complete all-years backfill is not
+claimed until every date and venue has been enumerated and verified.
