@@ -38,20 +38,38 @@ def main() -> int:
         pages = collector.crawl_source("race_query", max_pages=args.max_pages)
         count = save_snapshots(pages, settings.database_url)
         exported = 0
-        with open(args.export, "w", encoding="utf-8") as archive:
+        duplicates = 0
+        # Append-only archive: a later run must never erase earlier collected pages.
+        # Deduplicate by page hash + row index so retries are safe and deterministic.
+        seen = set()
+        try:
+            with open(args.export, "r", encoding="utf-8") as existing:
+                for line in existing:
+                    try:
+                        item = json.loads(line)
+                        seen.add((item.get("page_sha256"), item.get("row_index")))
+                    except (json.JSONDecodeError, TypeError):
+                        continue
+        except FileNotFoundError:
+            pass
+        with open(args.export, "a", encoding="utf-8") as archive:
             for page in pages:
-                for record in page.get("records", []):
+                for row_index, record in enumerate(page.get("records", [])):
+                    key = (page["sha256"], row_index)
+                    if key in seen:
+                        duplicates += 1
+                        continue
                     normalized = normalize_race_winner(record)
                     if normalized and normalized.get("race_date"):
                         normalized["race_date"] = normalized["race_date"].isoformat()
                     archive.write(json.dumps({"source": page["source"], "page_url": page["url"],
-                                              "page_sha256": page["sha256"], "raw": record,
-                                              "normalized": normalized},
+                                              "page_sha256": page["sha256"], "row_index": row_index,
+                                              "raw": record, "normalized": normalized},
                                              ensure_ascii=False, default=str) + "\n")
                     exported += 1
         print(json.dumps({"pages_fetched": len(pages),
                           "records_seen": sum(len(p["records"]) for p in pages),
-                          "records_exported": exported, "export_file": args.export,
+                          "records_exported": exported, "duplicate_records_skipped": duplicates, "export_file": args.export,
                           "snapshots_saved": count,
                           "normalized_winners_upserted": save_race_winners(pages, settings.database_url),
                           "database_configured": bool(settings.database_url),
