@@ -2,7 +2,7 @@
 import argparse
 import json
 from .config import get_settings
-from .collector import TJKCollector, save_snapshots
+from .collector import TJKCollector, save_snapshots, save_race_winners
 from .sources import SOURCES, source_url
 from .pagination import describe_controls
 
@@ -39,6 +39,7 @@ def main() -> int:
         print(json.dumps({"pages_fetched": len(pages),
                           "records_seen": sum(len(p["records"]) for p in pages),
                           "snapshots_saved": count,
+                          "normalized_winners_upserted": save_race_winners(pages, settings.database_url),
                           "database_configured": bool(settings.database_url),
                           "page_hashes": [p["sha256"] for p in pages]}, ensure_ascii=False, indent=2))
         return 0
