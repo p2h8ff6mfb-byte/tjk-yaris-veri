@@ -1,0 +1,45 @@
+import unittest
+from unittest.mock import Mock
+
+from tjk.collector import TJKCollector
+from tjk.sources import SOURCES
+
+
+class CollectorPaginationTests(unittest.TestCase):
+    def test_crawl_source_uses_filtered_start_url_and_follows_observed_form(self):
+        collector = TJKCollector("https://www.tjk.org", delay_seconds=1.5)
+        first_html = """<form action="/TR/YarisSever/Query/DataRows/IdmanIstatistikleri" method="post">
+          <input type="hidden" name="PageNumber" value="1">
+          <input type="hidden" name="Sort" value="Tarih desc">
+          <button>Daha Fazla Sonuç Göster</button>
+        </form><table><tr><th>At Adı</th></tr><tr><td>TEST ATI</td></tr></table>"""
+        second_html = """<table><tr><th>At Adı</th></tr><tr><td>İKİNCİ AT</td></tr></table>"""
+        collector.fetch = Mock(return_value={
+            "url": "https://www.tjk.org/TR/YarisSever/Query/Page/IdmanIstatistikleri?QueryParameter_ATADI=TEST",
+            "status": 200, "content_type": "text/html", "sha256": "page-1",
+            "tables": [[["At Adı"], ["TEST ATI"]]], "html": first_html,
+        })
+        collector.fetch_action = Mock(return_value={
+            "url": "https://www.tjk.org/TR/YarisSever/Query/DataRows/IdmanIstatistikleri",
+            "status": 200, "content_type": "text/html", "sha256": "page-2",
+            "tables": [[["At Adı"], ["İKİNCİ AT"]]], "html": second_html,
+        })
+
+        source = next(s for s in SOURCES if s.key == "workout_stats")
+        start_url = "https://www.tjk.org/TR/YarisSever/Query/Page/IdmanIstatistikleri?QueryParameter_ATADI=TEST"
+        pages = collector.crawl_source(source.key, max_pages=5, start_url=start_url)
+
+        collector.fetch.assert_called_once_with(start_url)
+        collector.fetch_action.assert_called_once()
+        self.assertEqual(len(pages), 2)
+        self.assertEqual(pages[0]["records"][0]["At Adı"], "TEST ATI")
+        self.assertEqual(pages[1]["records"][0]["At Adı"], "İKİNCİ AT")
+
+    def test_rejects_non_tjk_start_url(self):
+        collector = TJKCollector("https://www.tjk.org")
+        with self.assertRaises(ValueError):
+            collector.crawl_source("workout_stats", start_url="https://example.com")
+
+
+if __name__ == "__main__":
+    unittest.main()
