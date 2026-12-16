@@ -28,6 +28,8 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,6 +41,19 @@ jobs:
         run: python -m compileall -q src tests
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      - name: Initialize PostgreSQL archive schema
+        if: env.DATABASE_URL != ''
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import psycopg
+          schema = Path("sql/schema.sql").read_text(encoding="utf-8")
+          with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+              conn.execute(schema)
+              conn.commit()
+          print("PostgreSQL schema initialized.")
+          PY
       - name: Inspect live TJK pagination
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
