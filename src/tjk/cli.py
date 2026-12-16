@@ -33,6 +33,15 @@ def main() -> int:
                            "controls": describe_controls(page["html"])})
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
+    if args.command == "crawl-races":
+        pages = collector.crawl_source("race_query", max_pages=args.max_pages)
+        count = save_snapshots(pages, settings.database_url)
+        print(json.dumps({"pages_fetched": len(pages),
+                          "records_seen": sum(len(p["records"]) for p in pages),
+                          "snapshots_saved": count,
+                          "database_configured": bool(settings.database_url),
+                          "page_hashes": [p["sha256"] for p in pages]}, ensure_ascii=False, indent=2))
+        return 0
     if args.command == "workouts":
         if not args.horse:
             parser.error("workouts command requires --horse")
