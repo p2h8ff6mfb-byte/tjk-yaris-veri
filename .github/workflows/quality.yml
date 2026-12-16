@@ -67,7 +67,7 @@ jobs:
           path: tjk-pagination-diagnostic.json
           if-no-files-found: warn
       - name: Archive all TJK venues and result PDFs
-        timeout-minutes: 15
+        timeout-minutes: 5
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         env:
