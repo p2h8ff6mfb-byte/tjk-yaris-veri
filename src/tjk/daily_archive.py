@@ -1,5 +1,5 @@
 """Discover official result PDFs from every TJK venue tab, with conservative throttling."""
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse, parse_qs, urlencode
@@ -125,10 +125,40 @@ def archive_date(day, export_path, delay_seconds=12.0, session=None):
     return report
 
 
+def archive_date_range(start_date: date, end_date: date, export_path: str,
+                       delay_seconds: float = 12.0, max_days: int | None = None):
+    """Backfill an inclusive date range in order; each PDF is committed as it arrives."""
+    if end_date < start_date:
+        raise ValueError("end_date must be on or after start_date")
+    total_days = (end_date - start_date).days + 1
+    if max_days is not None:
+        if max_days < 1:
+            raise ValueError("max_days must be at least 1")
+        total_days = min(total_days, max_days)
+    client = requests.Session()
+    client.headers.update({"User-Agent": USER_AGENT, "Accept-Language": "tr-TR,tr;q=0.9"})
+    reports = []
+    for offset in range(total_days):
+        day = start_date + timedelta(days=offset)
+        reports.append(archive_date(day, export_path, delay_seconds, client))
+    return {
+        "start_date": start_date.isoformat(),
+        "end_date_requested": end_date.isoformat(),
+        "end_date_processed": (start_date + timedelta(days=total_days - 1)).isoformat(),
+        "days_processed": total_days,
+        "days_remaining": (end_date - (start_date + timedelta(days=total_days - 1))).days,
+        "totals": {
+            "venues_discovered": sum(x["venues_discovered"] for x in reports),
+            "pdfs_found": sum(x["pdfs_found"] for x in reports),
+            "pdfs_archived": sum(x["pdfs_archived"] for x in reports),
+            "pdfs_duplicate": sum(x["pdfs_duplicate"] for x in reports),
+            "errors": sum(len(x["errors"]) for x in reports),
+        },
+        "daily_reports": reports,
+    }
+
+
 def archive_recent_days(days_back, export_path, delay_seconds=12.0):
     today = datetime.now(ZoneInfo("Europe/Istanbul")).date()
-    reports = []
-    for n in range(max(0, days_back) + 1):
-        day = today - timedelta(days=n)
-        reports.append(archive_date(day, export_path, delay_seconds))
-    return reports
+    return archive_date_range(today - timedelta(days=max(0, days_back)), today,
+                              export_path, delay_seconds)
