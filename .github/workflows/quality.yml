@@ -72,7 +72,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p data
-          tjk-data crawl-races --max-pages 10 --delay 60 --export data/tjk-race-archive.jsonl > tjk-crawl-report.json
+          tjk-data crawl-races --max-pages 30 --delay 60 --export data/tjk-race-archive.jsonl > tjk-crawl-report.json
       - name: Crawl horse master and workout archives
         timeout-minutes: 90
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
@@ -80,9 +80,9 @@ jobs:
         run: |
           mkdir -p data
           set +e
-          tjk-data crawl-source --source horse_query --max-pages 10 --delay 60 --export data/tjk-horses.jsonl > tjk-horses-report.json
+          tjk-data crawl-source --source horse_query --max-pages 30 --delay 60 --export data/tjk-horses.jsonl > tjk-horses-report.json
           horse_status=$?
-          tjk-data crawl-source --source workout_stats --max-pages 10 --delay 60 --export data/tjk-workouts.jsonl > tjk-workouts-report.json
+          tjk-data crawl-source --source workout_stats --max-pages 30 --delay 60 --export data/tjk-workouts.jsonl > tjk-workouts-report.json
           workout_status=$?
           echo "{\"horse_query_exit\":$horse_status,\"workout_stats_exit\":$workout_status}"
           test -s data/tjk-horses.jsonl || touch data/tjk-horses.jsonl
