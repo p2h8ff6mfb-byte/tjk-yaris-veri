@@ -134,7 +134,8 @@ def main() -> int:
             "records_seen": sum(len(p.get("records", [])) for p in pages),
             "records_exported": exported, "duplicate_records_skipped": duplicates,
             "snapshots_saved": snapshots_saved, "database_configured": bool(settings.database_url),
-            "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")],\n            "pagination_diagnostics": [p.get("pagination_controls") for p in pages],
+            "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")],
+            "pagination_diagnostics": [p.get("pagination_controls") for p in pages],
             "export_file": args.export,
         }, ensure_ascii=False, indent=2))
         return 0
