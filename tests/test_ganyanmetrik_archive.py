@@ -32,7 +32,8 @@ class GanyanMetrikArchiveTests(unittest.TestCase):
         result = parse_result_day(html, "https://www.ganyanmetrik.com/y/adana/2026-12-16")
         self.assertEqual(len(result["horses"]), 2)
         self.assertEqual(result["horses"][0]["horse_name"], "HORSE ONE")
-\n    def test_rejects_non_profile_url(self):
+
+    def test_rejects_non_profile_url(self):
         with self.assertRaises(ValueError):
             parse_profile("<h1>test</h1>", "https://www.ganyanmetrik.com/")
 
