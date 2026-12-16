@@ -203,10 +203,12 @@ class TJKCollector:
                 "headings": headings, "table_count": len(tables), "tables": tables, "html": body}
 
     def crawl_source(self, source_key: str, max_pages: int = 100,
-                     start_url: str | None = None) -> list[dict[str, Any]]:
+                     start_url: str | None = None, start_page: int = 1) -> list[dict[str, Any]]:
         """Collect consecutive pages using only pagination actions exposed by TJK HTML."""
         if max_pages < 1:
             raise ValueError("max_pages must be at least 1")
+        if start_page < 1:
+            raise ValueError("start_page must be at least 1")
         source = next((item for item in SOURCES if item.key == source_key), None)
         if source is None:
             raise ValueError(f"Unknown source: {source_key}")
@@ -217,6 +219,14 @@ class TJKCollector:
         page = self.fetch(initial_url)
         pages = []
         seen = set()
+        page_number = 1
+        if start_page > 1:
+            action = discover_page_action(page["html"], page["url"])
+            if action is None:
+                return []
+            action.data["PageNumber"] = str(start_page - 1)
+            page = self.fetch_action(action)
+            page_number = start_page
         for _ in range(max_pages):
             digest = page["sha256"]
             if digest in seen:
@@ -224,12 +234,14 @@ class TJKCollector:
             seen.add(digest)
             pages.append({"source": source.key, "url": page["url"], "status": page["status"],
                           "content_type": page["content_type"], "sha256": digest,
+                          "page_number": page_number,
                           "records": self.table_records(page), "pagination_controls": describe_controls(page["html"]), "html": page["html"]})
             action = discover_page_action(page["html"], page["url"])
             if action is None:
                 break
             try:
                 page = self.fetch_action(action)
+                page_number += 1
             except Exception as exc:
                 pages[-1]["pagination_error"] = f"{type(exc).__name__}: {exc}"
                 break
