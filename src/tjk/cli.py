@@ -79,12 +79,14 @@ def main() -> int:
                           "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")]}, ensure_ascii=False, indent=2))
         return 0
     if args.command == "archive-results-pdf":
-        if not args.url:\n            parser.error("archive-results-pdf requires --url")
+        if not args.url:
+            parser.error("archive-results-pdf requires --url")
         record = fetch_result_pdf(args.url)
         added = append_pdf_archive(record, args.export)
         print(json.dumps({"source": record["source"], "source_url": record["source_url"],
                           "page_count": record["page_count"], "sha256": record["sha256"],
-                          "text_characters": len(record["text"]), "new_document_archived": added,\n                          "export_file": args.export}, ensure_ascii=False, indent=2))
+                          "text_characters": len(record["text"]), "new_document_archived": added,
+                          "export_file": args.export}, ensure_ascii=False, indent=2))
         return 0
     if args.command == "workouts":
         if not args.horse:
