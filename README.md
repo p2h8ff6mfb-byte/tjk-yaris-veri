@@ -121,3 +121,14 @@ claimed until every date and venue has been enumerated and verified.
 
 
 Latest collector maintenance: polite TJK rate-limit backoff and serializable pagination diagnostics.
+
+
+### All-venue daily results PDF archive
+
+The daily results collector discovers the venue tabs published by TJK for each date, then follows only official result-PDF links hosted on `medya-cdn.tjk.org`. It records the date and venue with each PDF text extraction and deduplicates documents by SHA-256. The scheduled job checks the current day and the previous three days:
+
+```bash
+tjk-data archive-results-day --days-back 3 --delay 12 --export data/tjk-daily-results-pdfs.jsonl
+```
+
+TJK may return HTTP 429 when its public pages are busy or rate-limited. The all-venue collector now applies long cool-down retries and spaces requests; if access remains limited, the date report records the failure rather than claiming a complete archive. This daily rolling capture is not an all-years backfill. Historical dates still need to be enumerated in bounded batches and verified venue by venue. PDF text extraction is archived first; full runner-level structured parsing is a separate validation step.
