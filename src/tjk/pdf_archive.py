@@ -39,7 +39,7 @@ def extract_result_pdf(pdf_bytes: bytes, url: str) -> dict:
         "sha256": hashlib.sha256(pdf_bytes).hexdigest(),
         "page_count": len(pages),
         "pages": pages,
-        "text": "\\n".join(pages),
+        "text": "\n".join(pages),
     }
 
 
@@ -75,5 +75,5 @@ def append_pdf_archive(record: dict, export_path: str) -> bool:
                 except (json.JSONDecodeError, AttributeError):
                     continue
     with path.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(record, ensure_ascii=False) + "\\n")
+        stream.write(json.dumps(record, ensure_ascii=False) + "\n")
     return True
