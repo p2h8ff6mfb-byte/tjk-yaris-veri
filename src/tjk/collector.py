@@ -1,9 +1,8 @@
-"""Conservative TJK page collector: rate-limited GET, raw archival, and source audit."""
+"""Polite TJK HTML collector with raw archival and table-to-record extraction."""
 from __future__ import annotations
 import hashlib
 import json
 import time
-from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urlparse
@@ -13,22 +12,30 @@ from bs4 import BeautifulSoup
 
 from .sources import SOURCES, source_url
 
-USER_AGENT = "TJKHistoricalResearchBot/0.1 (polite public-page collector)"
+USER_AGENT = "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.2; +https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri)"
 
 class TJKCollector:
-    def __init__(self, base_url: str, timeout: int = 25, delay_seconds: float = 2.0):
+    def __init__(self, base_url: str, timeout: int = 30, delay_seconds: float = 2.0):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
-        self.delay_seconds = max(1.0, delay_seconds)
+        self.delay_seconds = max(1.5, delay_seconds)
         self.session = requests.Session()
-        self.session.headers.update({"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"})
+        self.session.headers.update({
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml,application/json",
+            "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.7",
+        })
+        self._last_request = 0.0
 
     def fetch(self, url: str) -> dict[str, Any]:
         parsed = urlparse(url)
         if parsed.scheme != "https" or parsed.hostname not in {"www.tjk.org", "tjk.org"}:
             raise ValueError(f"Refusing non-TJK or non-HTTPS URL: {url}")
-        time.sleep(self.delay_seconds)
+        wait = self.delay_seconds - (time.monotonic() - self._last_request)
+        if wait > 0:
+            time.sleep(wait)
         response = self.session.get(url, timeout=self.timeout)
+        self._last_request = time.monotonic()
         response.raise_for_status()
         body = response.text
         soup = BeautifulSoup(body, "html.parser")
@@ -36,7 +43,7 @@ class TJKCollector:
         for table in soup.find_all("table"):
             rows = []
             for tr in table.find_all("tr"):
-                cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
+                cells = [c.get_text(" ", strip=True).replace("\\xa0", " ") for c in tr.find_all(["th", "td"])]
                 if cells:
                     rows.append(cells)
             if rows:
@@ -55,21 +62,37 @@ class TJKCollector:
             "html": body,
         }
 
+    @staticmethod
+    def table_records(page: dict[str, Any]) -> list[dict[str, str]]:
+        """Convert HTML tables with a header row into dictionaries; retain source labels."""
+        records = []
+        for table_index, table in enumerate(page.get("tables", [])):
+            if len(table) < 2:
+                continue
+            headers = [h.strip() for h in table[0]]
+            if not any(headers):
+                continue
+            for row in table[1:]:
+                if len(row) != len(headers):
+                    continue
+                record = {headers[i]: row[i].strip() for i in range(len(headers))}
+                record["_table_index"] = str(table_index)
+                records.append(record)
+        return records
+
     def audit(self) -> list[dict[str, Any]]:
         report = []
         for source in SOURCES:
             url = source_url(self.base_url, source)
             try:
                 page = self.fetch(url)
-                text = " ".join([page["title"], *page["headings"]])
-                # Table contents are included in the check because TJK pages often render
-                # their labels in table headers rather than headings.
-                sample = json.dumps(page["tables"], ensure_ascii=False)[:200000]
-                searchable = text + " " + sample
+                searchable = " ".join([page["title"], *page["headings"]]) + " " + json.dumps(page["tables"], ensure_ascii=False)[:200000]
                 report.append({
                     "source": source.key, "url": url, "ok": True,
                     "status": page["status"], "title": page["title"],
-                    "table_count": page["table_count"], "sha256": page["sha256"],
+                    "table_count": page["table_count"],
+                    "record_count": len(self.table_records(page)),
+                    "sha256": page["sha256"],
                     "expected_labels_found": [x for x in source.expected_sections if x.casefold() in searchable.casefold()],
                     "html": page["html"], "content_type": page["content_type"],
                 })
@@ -77,23 +100,37 @@ class TJKCollector:
                 report.append({"source": source.key, "url": url, "ok": False, "error": str(exc)})
         return report
 
-def save_snapshots(report: list[dict[str, Any]], database_url: str | None) -> int:
+    def workouts_for_horse(self, horse_name: str) -> dict[str, Any]:
+        if not horse_name.strip():
+            raise ValueError("Horse name cannot be empty")
+        source = next(s for s in SOURCES if s.key == "workout_stats")
+        # TJK's published search form uses QueryParameter_ATADI for the horse name.
+        url = source_url(self.base_url, source, {"1": "1", "QueryParameter_ATADI": horse_name.strip()})
+        page = self.fetch(url)
+        return {
+            "source": "workout_stats", "horse": horse_name.strip(), "url": url,
+            "fetched_at": page["fetched_at"], "sha256": page["sha256"],
+            "records": self.table_records(page), "html": page["html"],
+            "status": page["status"], "content_type": page["content_type"],
+        }
+
+def save_snapshots(items: list[dict[str, Any]], database_url: str | None) -> int:
     if not database_url:
         return 0
     import psycopg
     saved = 0
     with psycopg.connect(database_url) as conn:
         with conn.cursor() as cur:
-            for item in report:
-                if not item.get("ok"):
+            for item in items:
+                if not item.get("html"):
                     continue
                 cur.execute(
                     """INSERT INTO raw_snapshots
                        (source, source_url, http_status, content_type, payload, payload_text, payload_sha256)
                        VALUES (%s,%s,%s,%s,%s,%s,%s)
                        ON CONFLICT (source, payload_sha256) DO NOTHING""",
-                    (item["source"], item["url"], item["status"], item["content_type"],
-                     json.dumps({"table_count": item["table_count"], "title": item["title"]}),
+                    (item["source"], item["url"], item.get("status"), item.get("content_type", ""),
+                     json.dumps({"record_count": len(item.get("records", [])), "sha256": item["sha256"]}),
                      item["html"], item["sha256"]),
                 )
                 saved += cur.rowcount
