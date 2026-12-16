@@ -56,7 +56,7 @@ def main() -> int:
                                "table_count": page["table_count"],
                                "record_count": len(collector.table_records(page)),
                                "controls": describe_controls(page["html"]),
-                               "data_rows_probe": collector.probe_data_rows(source, page["html"], page["url"]) if key == "workout_stats" else None})
+                               "data_rows_probe": collector.probe_data_rows(source, page["html"], page["url"]) if key == "race_query" else None})
             except Exception as exc:
                 report.append({"source": key, "error": f"{type(exc).__name__}: {exc}"})
         print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
