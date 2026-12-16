@@ -5,7 +5,7 @@ from datetime import date
 from pathlib import Path
 
 from tjk.secondary_archive import (
-    VENUES, append_records, parse_results_html, result_page_url,
+    append_profiles, parse_horse_profile, parse_results_html, result_page_url,
 )
 
 
@@ -34,18 +34,33 @@ class SecondaryArchiveTests(unittest.TestCase):
         self.assertEqual(rows[0]["horse_name"], "SAMPLE HORSE(4)")
         self.assertEqual(rows[0]["columns"]["Drce"], "1.24.50")
         self.assertEqual(rows[0]["source_url"], url)
-        self.assertEqual(rows[0]["parse_status"], "raw_table_mapped")
+        self.assertEqual(rows[0]["horse_profile_url"], "https://tjkbulten.com/at/123/sample")
 
-    def test_jsonl_archive_deduplicates(self):
-        row = {"source_url": "https://example.test/results", "race_number": 1,
-               "row_number": 1, "horse_name": "SAMPLE"}
+    def test_profile_parser_preserves_pedigree_and_history_tables(self):
+        html = """
+        <h1>SAMPLE HORSE</h1><p>2 y Handikap Puanı 42</p>
+        <p>APPROVE - MOTHER / SIRE</p>
+        <div>Sahip</div><div>OWNER</div>
+        <div>Antrenör</div><div>TRAINER</div>
+        <div>Doğum</div><div>2024 / TUR</div>
+        <div>Yetiştirici</div><div>BREEDER</div>
+        <table><tr><th>Tarih</th><th>Şehir</th><th>Derece</th></tr>
+        <tr><td>16.12.2026</td><td>Şanlıurfa</td><td>1.19.14</td></tr></table>
+        """
+        profile = parse_horse_profile(html, "https://tjkbulten.com/at/123/sample")
+        self.assertEqual(profile["horse_name"], "SAMPLE HORSE")
+        self.assertTrue(profile["career_tables"])
+        self.assertEqual(profile["owner"], "OWNER")
+        self.assertEqual(profile["trainer"], "TRAINER")
+
+    def test_profile_archive_deduplicates(self):
+        profile = {"source_url": "https://tjkbulten.com/at/123/sample", "horse_name": "SAMPLE"}
         with tempfile.TemporaryDirectory() as directory:
-            target = str(Path(directory) / "archive.jsonl")
-            self.assertEqual(append_records([row], target), 1)
-            self.assertEqual(append_records([row], target), 0)
+            target = str(Path(directory) / "horses.jsonl")
+            self.assertEqual(append_profiles([profile], target), 1)
+            self.assertEqual(append_profiles([profile], target), 0)
             saved = [json.loads(line) for line in Path(target).read_text(encoding="utf-8").splitlines()]
             self.assertEqual(len(saved), 1)
-            self.assertEqual(saved[0]["horse_name"], "SAMPLE")
 
 
 if __name__ == "__main__":
