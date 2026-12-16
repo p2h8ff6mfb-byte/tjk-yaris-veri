@@ -1,5 +1,6 @@
 """Discover official result PDFs from every TJK venue tab."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse, parse_qs, urlencode
 import time
@@ -85,6 +86,6 @@ def archive_date(day, export_path, delay_seconds=3.0, session=None):
     return report
 
 def archive_recent_days(days_back, export_path, delay_seconds=3.0):
-    today = date.today()
+    today = datetime.now(ZoneInfo("Europe/Istanbul")).date()
     return [archive_date(today - timedelta(days=n), export_path, delay_seconds)
             for n in range(max(0, days_back) + 1)]

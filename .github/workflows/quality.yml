@@ -35,13 +35,6 @@ jobs:
         run: |
           mkdir -p data
           tjk-data archive-results-day --days-back 3 --delay 3 --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json
-      - name: Archive verified official TJK results PDF
-        if: false
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
-        continue-on-error: true
-        run: |
-          mkdir -p data
-          tjk-data archive-results-pdf --url "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-12/Kosu/GunlukYarisSonuclari/2026-12-12-229017-GunlukYarisSonuclari-TR.pdf" --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json
       - name: Crawl live TJK historical races
         timeout-minutes: 12
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
