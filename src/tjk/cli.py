@@ -12,6 +12,7 @@ def main() -> int:
     parser.add_argument("--delay", type=float, default=2.0)
     parser.add_argument("--horse", help="Horse name for TJK workout search")
     parser.add_argument("--max-pages", type=int, default=10, help="Maximum consecutive TJK pages to collect")
+    parser.add_argument("--export", default="tjk-race-archive.jsonl", help="JSONL archive output path for crawl-races")
     args = parser.parse_args()
     settings = get_settings()
     collector = TJKCollector(settings.tjk_base_url, delay_seconds=args.delay)
@@ -36,8 +37,23 @@ def main() -> int:
     if args.command == "crawl-races":
         pages = collector.crawl_source("race_query", max_pages=args.max_pages)
         count = save_snapshots(pages, settings.database_url)
+        exported = 0
+        with open(args.export, "w", encoding="utf-8") as archive:
+            for page in pages:
+                for record in page.get("records", []):
+                    normalized = save_row = None
+                    from .collector import normalize_race_winner
+                    normalized = normalize_race_winner(record)
+                    if normalized and normalized.get("race_date"):
+                        normalized["race_date"] = normalized["race_date"].isoformat()
+                    archive.write(json.dumps({"source": page["source"], "page_url": page["url"],
+                                              "page_sha256": page["sha256"], "raw": record,
+                                              "normalized": normalized},
+                                             ensure_ascii=False, default=str) + "\\n")
+                    exported += 1
         print(json.dumps({"pages_fetched": len(pages),
                           "records_seen": sum(len(p["records"]) for p in pages),
+                          "records_exported": exported, "export_file": args.export,
                           "snapshots_saved": count,
                           "normalized_winners_upserted": save_race_winners(pages, settings.database_url),
                           "database_configured": bool(settings.database_url),
