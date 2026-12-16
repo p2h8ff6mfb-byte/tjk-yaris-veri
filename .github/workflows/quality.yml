@@ -54,6 +54,6 @@ jobs:
           name: tjk-live-crawl
           path: |
             tjk-pagination-diagnostic.json
-            tjk-race-archive.jsonl
+            data/tjk-race-archive.jsonl
             tjk-crawl-report.json
           if-no-files-found: warn
