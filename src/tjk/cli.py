@@ -21,9 +21,10 @@ def parse_tjk_date(value: str) -> date:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
-    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "workouts", "archive-results-pdf", "archive-results-day"])
+    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "crawl-source", "workouts", "archive-results-pdf", "archive-results-day"])
     parser.add_argument("--delay", type=float, default=12.0)
     parser.add_argument("--horse", help="Horse name for TJK workout search")
+    parser.add_argument("--source", help="TJK source key, e.g. horse_query or workout_stats")
     parser.add_argument("--url", help="Exact official TJK daily-results PDF URL")
     parser.add_argument("--date", help="One date as DD/MM/YYYY")
     parser.add_argument("--start-date", help="Inclusive historical backfill start date DD/MM/YYYY")
@@ -92,6 +93,45 @@ def main() -> int:
                           "database_configured": bool(settings.database_url),
                           "page_hashes": [p["sha256"] for p in pages],
                           "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")]}, ensure_ascii=False, indent=2))
+        return 0
+    if args.command == "crawl-source":
+        if not args.source:
+            parser.error("crawl-source requires --source")
+        pages = collector.crawl_source(args.source, max_pages=args.max_pages)
+        snapshots_saved = save_snapshots(pages, settings.database_url)
+        exported = duplicates = 0
+        seen = set()
+        try:
+            with open(args.export, "r", encoding="utf-8") as existing:
+                for line in existing:
+                    try:
+                        item = json.loads(line)
+                        seen.add((item.get("page_sha256"), item.get("row_index")))
+                    except (json.JSONDecodeError, TypeError):
+                        continue
+        except FileNotFoundError:
+            pass
+        with open(args.export, "a", encoding="utf-8") as archive:
+            for page in pages:
+                for row_index, record in enumerate(page.get("records", [])):
+                    key = (page["sha256"], row_index)
+                    if key in seen:
+                        duplicates += 1
+                        continue
+                    archive.write(json.dumps({
+                        "source": page["source"], "page_url": page["url"],
+                        "page_sha256": page["sha256"], "row_index": row_index,
+                        "record": record,
+                    }, ensure_ascii=False, default=str) + "\\n")
+                    exported += 1
+        print(json.dumps({
+            "source": args.source, "pages_fetched": len(pages),
+            "records_seen": sum(len(p.get("records", [])) for p in pages),
+            "records_exported": exported, "duplicate_records_skipped": duplicates,
+            "snapshots_saved": snapshots_saved, "database_configured": bool(settings.database_url),
+            "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")],
+            "export_file": args.export,
+        }, ensure_ascii=False, indent=2))
         return 0
     if args.command == "archive-results-day":
         if args.start_date or args.end_date:
