@@ -162,7 +162,7 @@ def main() -> int:
             "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")],
             "pagination_diagnostics": [p.get("pagination_controls") for p in pages],
             "export_file": args.export,
-        }, ensure_ascii=False, indent=2))
+        }, ensure_ascii=False, indent=2, default=str))
         return 0
     if args.command == "archive-results-day":
         if args.start_date or args.end_date:
