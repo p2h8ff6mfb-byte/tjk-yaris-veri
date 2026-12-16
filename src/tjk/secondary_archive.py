@@ -94,6 +94,86 @@ def fetch_results(day: date, venue_slug: str, session=None,
             "venue": VENUES[venue_slug], "records_seen": len(rows), "records": rows}
 
 
+def parse_horse_profile(html: str, source_url: str) -> dict:
+    """Extract a horse's profile facts and visible career rows without guessing columns."""
+    soup = BeautifulSoup(html, "html.parser")
+    title = soup.find("h1")
+    text = soup.get_text("\\n", strip=True)
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    def after(label):
+        try:
+            return lines[lines.index(label) + 1]
+        except (ValueError, IndexError):
+            return None
+    pedigree = None
+    for i, line in enumerate(lines):
+        if line.casefold() in {"sahip", "antrenör", "doğum"} and i > 1:
+            pedigree = lines[i - 1]
+            break
+    career_tables = []
+    for table in soup.find_all("table"):
+        rows = []
+        for tr in table.find_all("tr"):
+            values = [cell.get_text(" ", strip=True)
+                      for cell in tr.find_all(["th", "td"])]
+            if values:
+                rows.append(values)
+        if len(rows) > 1:
+            career_tables.append(rows)
+    return {
+        "source": "tjkbulten_secondary_horse_profile",
+        "source_url": source_url,
+        "horse_name": title.get_text(" ", strip=True) if title else None,
+        "handicap_points": after("Handikap Puanı"),
+        "owner": after("Sahip"),
+        "trainer": after("Antrenör"),
+        "birth": after("Doğum"),
+        "breeder": after("Yetiştirici"),
+        "pedigree_text": pedigree,
+        "career_tables": career_tables,
+        "visible_text": text,
+        "parse_status": "profile_text_and_tables",
+    }
+
+
+def fetch_horse_profile(url: str, session=None, delay_seconds: float = 5.0,
+                        timeout: int = 30) -> dict:
+    if not url.startswith(BASE + "/at/"):
+        raise ValueError("Refusing non-horse-profile URL")
+    client = session or requests.Session()
+    last = getattr(client, "_tjk_mirror_last_request", 0.0)
+    wait = max(0.0, delay_seconds - (time.monotonic() - last))
+    if wait:
+        time.sleep(wait)
+    response = client.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
+    client._tjk_mirror_last_request = time.monotonic()
+    response.raise_for_status()
+    return parse_horse_profile(response.text, url)
+
+
+def append_profiles(profiles: list[dict], export_path: str) -> int:
+    path = Path(export_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    seen = set()
+    if path.exists():
+        with path.open(encoding="utf-8") as stream:
+            for line in stream:
+                try:
+                    seen.add(json.loads(line).get("source_url"))
+                except (json.JSONDecodeError, AttributeError):
+                    continue
+    added = 0
+    with path.open("a", encoding="utf-8") as stream:
+        for profile in profiles:
+            key = profile.get("source_url")
+            if key in seen:
+                continue
+            stream.write(json.dumps(profile, ensure_ascii=False) + "\\n")
+            seen.add(key)
+            added += 1
+    return added
+
+
 def append_records(records: list[dict], export_path: str) -> int:
     path = Path(export_path)
     path.parent.mkdir(parents=True, exist_ok=True)
