@@ -23,6 +23,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
     parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "crawl-source", "workouts", "archive-results-pdf", "archive-results-day"])
     parser.add_argument("--delay", type=float, default=12.0)
+    parser.add_argument("--retry-rate-limits", action="store_true", help="Wait and retry TJK HTTP 429 responses instead of failing fast")
     parser.add_argument("--timeout", type=float, default=15.0, help="HTTP timeout in seconds")
     parser.add_argument("--horse", help="Horse name for TJK workout search")
     parser.add_argument("--source", help="TJK source key, e.g. horse_query or workout_stats")
@@ -36,7 +37,7 @@ def main() -> int:
     parser.add_argument("--export", default="tjk-race-archive.jsonl", help="JSONL archive output path")
     args = parser.parse_args()
     settings = get_settings()
-    collector = TJKCollector(settings.tjk_base_url, timeout=args.timeout, delay_seconds=args.delay, retry_rate_limits=args.command != "inspect-pagination")
+    collector = TJKCollector(settings.tjk_base_url, timeout=args.timeout, delay_seconds=args.delay, retry_rate_limits=args.retry_rate_limits)
     if args.command == "check-config":
         print(f"TJK base URL: {settings.tjk_base_url}")
         print(f"Database configured: {'yes' if settings.database_url else 'no'}")
