@@ -174,3 +174,16 @@ tjk-data archive-results-mirror --date 16/12/2026 --delay 5 \
 
 
 <!-- Live archive smoke-test trigger: 2026-12-16 -->
+
+
+## Third-party source fallback
+
+The scheduled archive now includes an independent GanyanMetrik collector:
+- Discovers published daily result pages by date and venue from its public result archive.
+- Extracts all linked horse profiles from each daily card.
+- Preserves career-history and workout/galop tables with original headers and source URLs.
+- Stores raw visible page text alongside structured tables so future parser improvements do not discard source detail.
+
+Pegadrom and UAT Racing are additional verification/enrichment sources. Source provenance is retained; third-party presentation does not imply that the underlying racing data was independently measured. GanyanMetrik states that its race histories and workout information are collected from public TJK data.
+
+The daily GanyanMetrik collector is enabled in the scheduled GitHub Actions workflow. Missing dates or profiles are reported as source gaps rather than fabricated.
