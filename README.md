@@ -64,3 +64,18 @@ python -m tjk.cli audit-sources --delay 2
 
 ## Analiz ilkeleri
 AGF/oran tek başına seçim ölçütü değildir. Galop, geçmiş performans, kilo, ekipman, jokey, orijin, pist/zemin, mesafe ve rakip seviyesi ayrı ayrı değerlendirilmelidir. Gelecek yarış tahminlerinde yalnızca yarış öncesi bilinen veriler kullanılmalı; sonuç sonrası veriler modele sızdırılmamalıdır.
+
+
+## Pagination discovery
+
+The public TJK race and horse search pages currently expose only 50 rows per view despite reporting very large result totals. The collector therefore does not pretend that a single HTML response is a complete archive. Run:
+
+```bash
+tjk-data inspect-pagination
+```
+
+This inspects actual form fields, submit controls and relevant scripts for each published source. Explicit next-page links and ordinary HTML form submissions can be recognized safely; JavaScript/AJAX-only controls are reported for endpoint inspection rather than guessed. Once the site's actual request contract is captured, the crawler can page through the full archive without silently skipping or duplicating records.
+
+## Current operational boundary
+
+The PostgreSQL schema and raw snapshot writer are ready, but a persistent archive requires a reachable PostgreSQL `DATABASE_URL`. Without that connection, collected data is not a durable central archive. The TJK pages must also be reachable from the runtime executing the collector. Do not treat the 50-row search-page response as the full historical dataset.
