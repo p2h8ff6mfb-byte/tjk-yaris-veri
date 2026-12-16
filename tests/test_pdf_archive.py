@@ -11,6 +11,7 @@ from tjk.pdf_archive import (
     validate_pdf_url,
     extract_result_pdf,
     parse_result_runners,
+    append_runner_archive,
 )
 
 
@@ -78,6 +79,23 @@ class ResultPdfTests(unittest.TestCase):
         self.assertEqual(rows[2]["race_number"], 2)
         self.assertIn("raw_line", rows[0])
         self.assertEqual(rows[0]["parse_status"], "partial")
+
+
+    def test_runner_archive_writes_valid_jsonl_and_deduplicates(self):
+        rows = [
+            {"source_url": "https://medya-cdn.tjk.org/sample.pdf", "page_number": 1,
+             "line_number": 8, "horse_name": "FAST HORSE"},
+            {"source_url": "https://medya-cdn.tjk.org/sample.pdf", "page_number": 1,
+             "line_number": 9, "horse_name": "BLUE STAR"},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            target = str(Path(directory) / "runners.jsonl")
+            self.assertEqual(append_runner_archive(rows, target), 2)
+            self.assertEqual(append_runner_archive(rows, target), 0)
+            import json
+            saved = [json.loads(line) for line in Path(target).read_text(encoding="utf-8").splitlines()]
+            self.assertEqual([row["horse_name"] for row in saved], ["FAST HORSE", "BLUE STAR"])
+            self.assertEqual(len(saved), 2)
 
     def test_pdf_record_includes_runner_level_rows(self):
         from unittest.mock import patch
