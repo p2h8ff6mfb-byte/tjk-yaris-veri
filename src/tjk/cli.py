@@ -122,7 +122,7 @@ def main() -> int:
                         "source": page["source"], "page_url": page["url"],
                         "page_sha256": page["sha256"], "row_index": row_index,
                         "record": record,
-                    }, ensure_ascii=False, default=str) + "\\n")
+                    }, ensure_ascii=False, default=str) + "\n")
                     exported += 1
         print(json.dumps({
             "source": args.source, "pages_fetched": len(pages),
