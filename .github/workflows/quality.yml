@@ -34,7 +34,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p data
-          tjk-data archive-results-day --days-back 3 --delay 3 --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json
+          tjk-data archive-results-day --days-back 3 --delay 12 --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json
       - name: Crawl live TJK historical races
         timeout-minutes: 12
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
