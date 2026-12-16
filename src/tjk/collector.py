@@ -195,14 +195,19 @@ class TJKCollector:
                 "title": soup.title.get_text(" ", strip=True) if soup.title else "",
                 "headings": headings, "table_count": len(tables), "tables": tables, "html": body}
 
-    def crawl_source(self, source_key: str, max_pages: int = 100) -> list[dict[str, Any]]:
+    def crawl_source(self, source_key: str, max_pages: int = 100,
+                     start_url: str | None = None) -> list[dict[str, Any]]:
         """Collect consecutive pages using only pagination actions exposed by TJK HTML."""
         if max_pages < 1:
             raise ValueError("max_pages must be at least 1")
         source = next((item for item in SOURCES if item.key == source_key), None)
         if source is None:
             raise ValueError(f"Unknown source: {source_key}")
-        page = self.fetch(source_url(self.base_url, source))
+        initial_url = start_url or source_url(self.base_url, source)
+        parsed = urlparse(initial_url)
+        if parsed.scheme != "https" or parsed.hostname not in {"www.tjk.org", "tjk.org"}:
+            raise ValueError(f"Refusing non-TJK or non-HTTPS URL: {initial_url}")
+        page = self.fetch(initial_url)
         pages = []
         seen = set()
         for _ in range(max_pages):
@@ -229,12 +234,13 @@ class TJKCollector:
         source = next(s for s in SOURCES if s.key == "workout_stats")
         # TJK's published search form uses QueryParameter_ATADI for the horse name.
         url = source_url(self.base_url, source, {"1": "1", "QueryParameter_ATADI": horse_name.strip()})
-        page = self.fetch(url)
+        pages = self.crawl_source("workout_stats", max_pages=100, start_url=url)
         return {
             "source": "workout_stats", "horse": horse_name.strip(), "url": url,
-            "fetched_at": page["fetched_at"], "sha256": page["sha256"],
-            "records": self.table_records(page), "html": page["html"],
-            "status": page["status"], "content_type": page["content_type"],
+            "pages_fetched": len(pages),
+            "records": [record for page in pages for record in page.get("records", [])],
+            "pages": [{k: v for k, v in page.items() if k != "html"} for page in pages],
+            "pagination_errors": [page["pagination_error"] for page in pages if page.get("pagination_error")],
         }
 
 
