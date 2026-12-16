@@ -2,7 +2,7 @@ name: quality
 permissions:
   contents: write
 concurrency:
-  group: tjk-live-archive-v2
+  group: tjk-live-archive-v3
   cancel-in-progress: false
 on:
   push:
@@ -29,6 +29,12 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         run: tjk-data inspect-pagination > tjk-pagination-diagnostic.json
+      - name: Archive verified official TJK results PDF
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          tjk-data archive-results-pdf --url "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-12/Kosu/GunlukYarisSonuclari/2026-12-12-229017-GunlukYarisSonuclari-TR.pdf" --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json
       - name: Crawl live TJK historical races
         timeout-minutes: 12
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
@@ -42,7 +48,7 @@ jobs:
           if [ -s data/tjk-race-archive.jsonl ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/tjk-race-archive.jsonl
+            git add data/tjk-race-archive.jsonl data/tjk-daily-results-pdfs.jsonl
             if ! git diff --cached --quiet; then
               git commit -m "Archive newly collected TJK race rows [skip ci]"
               git push
@@ -56,5 +62,7 @@ jobs:
           path: |
             tjk-pagination-diagnostic.json
             data/tjk-race-archive.jsonl
+            data/tjk-daily-results-pdfs.jsonl
+            tjk-pdf-archive-report.json
             tjk-crawl-report.json
           if-no-files-found: warn
