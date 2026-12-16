@@ -1,4 +1,7 @@
 name: quality
+concurrency:
+  group: tjk-live-archive
+  cancel-in-progress: true
 on:
   push:
   pull_request:
