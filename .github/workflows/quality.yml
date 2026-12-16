@@ -171,7 +171,7 @@ jobs:
                           failures += 1
                       details = data.get("totals", data)
                       brief = ", ".join(f"{k}={v}" for k, v in details.items()
-                                        if k in {"pdfs_archived", "pdfs_found", "venues_discovered",
+                                        if k in {"pdfs_archived", "pdfs_found", "venues_discovered", "runner_rows_exported",
                                                  "pages_fetched", "records_exported", "records_seen",
                                                  "exit_code", "errors"})
                       lines.append(f"| {name} | {brief or data.get('error', 'report present')} |")
@@ -192,6 +192,7 @@ jobs:
             tjk-pagination-diagnostic.json
             data/tjk-race-archive.jsonl
             data/tjk-daily-results-pdfs.jsonl
+            data/tjk-daily-results-pdfs-runners.jsonl
             data/tjk-horses.jsonl
             data/tjk-workouts.jsonl
             tjk-horses-report.json
