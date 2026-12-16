@@ -1,24 +1,37 @@
 """Operational CLI for TJK data collection."""
 import argparse
 import json
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
 from .config import get_settings
 from .collector import TJKCollector, save_snapshots, save_race_winners, normalize_race_winner
 from .sources import SOURCES, source_url
 from .pagination import describe_controls
 from .pdf_archive import fetch_result_pdf, append_pdf_archive
-from .daily_archive import archive_date, archive_recent_days
-from datetime import date
+from .daily_archive import archive_date, archive_recent_days, archive_date_range
+
+
+def parse_tjk_date(value: str) -> date:
+    try:
+        return datetime.strptime(value, "%d/%m/%Y").date()
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("Date must be DD/MM/YYYY") from exc
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
     parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "workouts", "archive-results-pdf", "archive-results-day"])
-    parser.add_argument("--delay", type=float, default=10.0)
+    parser.add_argument("--delay", type=float, default=12.0)
     parser.add_argument("--horse", help="Horse name for TJK workout search")
     parser.add_argument("--url", help="Exact official TJK daily-results PDF URL")
-    parser.add_argument("--date", help="Date as DD/MM/YYYY")
+    parser.add_argument("--date", help="One date as DD/MM/YYYY")
+    parser.add_argument("--start-date", help="Inclusive historical backfill start date DD/MM/YYYY")
+    parser.add_argument("--end-date", help="Inclusive historical backfill end date DD/MM/YYYY")
+    parser.add_argument("--max-days", type=int, help="Maximum consecutive dates to process in a range run")
     parser.add_argument("--days-back", type=int, default=0, help="Also archive N previous dates")
     parser.add_argument("--max-pages", type=int, default=10, help="Maximum consecutive TJK pages to collect")
-    parser.add_argument("--export", default="tjk-race-archive.jsonl", help="JSONL archive output path for crawl-races")
+    parser.add_argument("--export", default="tjk-race-archive.jsonl", help="JSONL archive output path")
     args = parser.parse_args()
     settings = get_settings()
     collector = TJKCollector(settings.tjk_base_url, delay_seconds=args.delay)
@@ -45,8 +58,6 @@ def main() -> int:
         count = save_snapshots(pages, settings.database_url)
         exported = 0
         duplicates = 0
-        # Append-only archive: a later run must never erase earlier collected pages.
-        # Deduplicate by page hash + row index so retries are safe and deterministic.
         seen = set()
         try:
             with open(args.export, "r", encoding="utf-8") as existing:
@@ -83,19 +94,22 @@ def main() -> int:
                           "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")]}, ensure_ascii=False, indent=2))
         return 0
     if args.command == "archive-results-day":
-        if args.days_back:
+        if args.start_date or args.end_date:
+            if not (args.start_date and args.end_date):
+                parser.error("--start-date and --end-date must be supplied together")
+            start_day, end_day = parse_tjk_date(args.start_date), parse_tjk_date(args.end_date)
+            report = archive_date_range(start_day, end_day, args.export, args.delay, args.max_days)
+        elif args.days_back:
             report = archive_recent_days(args.days_back, args.export, args.delay)
         else:
-            day = date.today()
-            if args.date:
-                day = date.fromisoformat(args.date[6:10] + "-" + args.date[3:5] + "-" + args.date[0:2])
+            day = parse_tjk_date(args.date) if args.date else datetime.now(ZoneInfo("Europe/Istanbul")).date()
             report = [archive_date(day, args.export, args.delay)]
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     if args.command == "archive-results-pdf":
         if not args.url:
             parser.error("archive-results-pdf requires --url")
-        record = fetch_result_pdf(args.url)
+        record = fetch_result_pdf(args.url, delay_seconds=args.delay)
         added = append_pdf_archive(record, args.export)
         print(json.dumps({"source": record["source"], "source_url": record["source_url"],
                           "page_count": record["page_count"], "sha256": record["sha256"],
@@ -110,6 +124,7 @@ def main() -> int:
         print(f"Raw snapshots newly saved: {save_snapshots([item], settings.database_url)}")
         return 0
     return 1
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
