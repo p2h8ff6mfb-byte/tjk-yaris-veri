@@ -125,7 +125,11 @@ class TJKCollector:
         parsed = urlparse(action.url)
         if parsed.scheme != "https" or parsed.hostname not in {"www.tjk.org", "tjk.org"}:
             raise ValueError(f"Refusing non-TJK or non-HTTPS action: {action.url}")
-        headers = {"Referer": self.base_url + "/TR/YarisSever/Query/Page/KosuSorgulama"}
+        headers = {
+            "Referer": self.base_url + "/TR/YarisSever/Query/Page/KosuSorgulama",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "text/html, application/json, */*",
+        }
         if action.method == "POST":
             response = self._request("POST", action.url, data=action.data, headers=headers)
         elif action.method == "GET":
@@ -171,7 +175,11 @@ class TJKCollector:
             action = discover_page_action(page["html"], page["url"])
             if action is None:
                 break
-            page = self.fetch_action(action)
+            try:
+                page = self.fetch_action(action)
+            except Exception as exc:
+                pages[-1]["pagination_error"] = f"{type(exc).__name__}: {exc}"
+                break
         return pages
 
     def workouts_for_horse(self, horse_name: str) -> dict[str, Any]:
