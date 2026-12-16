@@ -88,7 +88,7 @@ def archive_date(day, export_path, delay_seconds=12.0, session=None):
               "pdfs_found": 0, "pdfs_archived": 0, "pdfs_duplicate": 0,
               "venue_reports": [], "errors": []}
     try:
-        venues = discover_venues(day, client, ) if False else discover_venues(day, client)
+        venues = discover_venues(day, client)
         report["venues_discovered"] = len(venues)
     except Exception as exc:
         report["errors"].append({"stage": "discover_venues", "error": f"{type(exc).__name__}: {exc}"})
@@ -99,6 +99,7 @@ def archive_date(day, export_path, delay_seconds=12.0, session=None):
             report["venue_reports"].append({"city": city, "pdfs_found": len(pdfs)})
             for pdf_url in pdfs:
                 try:
+                    time.sleep(12.0)
                     record = fetch_result_pdf(pdf_url)
                     record["race_date"] = day.isoformat()
                     record["hippodrome"] = city
