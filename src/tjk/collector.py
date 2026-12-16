@@ -12,7 +12,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from .sources import SOURCES, source_url
-from .pagination import discover_page_action
+from .pagination import discover_page_action, describe_controls
 
 USER_AGENT = "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.2; +https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri)"
 
@@ -72,7 +72,7 @@ class TJKCollector:
         for table in soup.find_all("table"):
             rows = []
             for tr in table.find_all("tr"):
-                cells = [c.get_text(" ", strip=True).replace("\\xa0", " ") for c in tr.find_all(["th", "td"])]
+                cells = [c.get_text(" ", strip=True).replace("\xa0", " ") for c in tr.find_all(["th", "td"])]
                 if cells:
                     rows.append(cells)
             if rows:
@@ -152,7 +152,7 @@ class TJKCollector:
         for table in soup.find_all("table"):
             rows = []
             for tr in table.find_all("tr"):
-                cells = [c.get_text(" ", strip=True).replace("\\xa0", " ") for c in tr.find_all(["th", "td"])]
+                cells = [c.get_text(" ", strip=True).replace("\xa0", " ") for c in tr.find_all(["th", "td"])]
                 if cells:
                     rows.append(cells)
             if rows:
@@ -181,7 +181,7 @@ class TJKCollector:
             seen.add(digest)
             pages.append({"source": source.key, "url": page["url"], "status": page["status"],
                           "content_type": page["content_type"], "sha256": digest,
-                          "records": self.table_records(page), "html": page["html"]})
+                          "records": self.table_records(page), "pagination_controls": describe_controls(page["html"]), "html": page["html"]})
             action = discover_page_action(page["html"], page["url"])
             if action is None:
                 break
