@@ -171,10 +171,17 @@ class TJKCollector:
             "X-Requested-With": "XMLHttpRequest",
             "Accept": "text/html, application/json, */*",
         }
+        # The browser pager advances the hidden PageNumber before AJAX.
+        data = dict(action.data)
+        if "PageNumber" in data:
+            try:
+                data["PageNumber"] = str(int(data["PageNumber"]) + 1)
+            except (TypeError, ValueError):
+                raise ValueError("TJK pagination supplied a non-numeric PageNumber")
         if action.method == "POST":
-            response = self._request("POST", action.url, data=action.data, headers=headers)
+            response = self._request("POST", action.url, data=data, headers=headers)
         elif action.method == "GET":
-            response = self._request("GET", action.url, params=action.data, headers=headers)
+            response = self._request("GET", action.url, params=data, headers=headers)
         else:
             raise ValueError(f"Unsupported form method: {action.method}")
         body = response.text
