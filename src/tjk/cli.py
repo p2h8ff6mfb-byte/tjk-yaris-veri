@@ -55,7 +55,8 @@ def main() -> int:
                           "snapshots_saved": count,
                           "normalized_winners_upserted": save_race_winners(pages, settings.database_url),
                           "database_configured": bool(settings.database_url),
-                          "page_hashes": [p["sha256"] for p in pages]}, ensure_ascii=False, indent=2))
+                          "page_hashes": [p["sha256"] for p in pages],
+                          "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")]}, ensure_ascii=False, indent=2))
         return 0
     if args.command == "workouts":
         if not args.horse:
