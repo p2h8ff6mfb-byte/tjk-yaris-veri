@@ -36,7 +36,7 @@ def main() -> int:
     parser.add_argument("--export", default="tjk-race-archive.jsonl", help="JSONL archive output path")
     args = parser.parse_args()
     settings = get_settings()
-    collector = TJKCollector(settings.tjk_base_url, timeout=args.timeout, delay_seconds=args.delay)
+    collector = TJKCollector(settings.tjk_base_url, timeout=args.timeout, delay_seconds=args.delay, retry_rate_limits=args.command != "inspect-pagination")
     if args.command == "check-config":
         print(f"TJK base URL: {settings.tjk_base_url}")
         print(f"Database configured: {'yes' if settings.database_url else 'no'}")
