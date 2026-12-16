@@ -118,3 +118,6 @@ documents by SHA-256. Use `tjk-data archive-results-day --date DD/MM/YYYY` for
 one historical date or `--days-back N` for a bounded recent backfill.
 The historical archive is incremental; a complete all-years backfill is not
 claimed until every date and venue has been enumerated and verified.
+
+
+Latest collector maintenance: polite TJK rate-limit backoff and serializable pagination diagnostics.
