@@ -33,8 +33,9 @@ def discover_page_action(html: str, current_url: str) -> PageAction | None:
     for form in soup.find_all("form"):
         buttons = form.find_all(["button", "input"])
         for button in buttons:
-            label = (button.get("value") or button.get_text(" ", strip=True) or
-                     button.get("aria-label") or "").strip()
+            label = " ".join(x for x in (
+                button.get_text(" ", strip=True), button.get("value", ""),
+                button.get("aria-label", "")) if x).strip()
             if not any(x in label.casefold() for x in ("daha fazla", "sonraki", "next")):
                 continue
             action = urljoin(current_url, form.get("action") or current_url)
