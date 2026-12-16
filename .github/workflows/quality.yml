@@ -23,7 +23,7 @@ on:
         default: "7"
         type: string
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '45 18 * * *'
 
 jobs:
   quality:
