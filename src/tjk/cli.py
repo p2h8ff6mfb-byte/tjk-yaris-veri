@@ -9,7 +9,7 @@ from .collector import TJKCollector, save_snapshots, save_race_winners, normaliz
 from .sources import SOURCES, source_url
 from .pagination import describe_controls
 from .pdf_archive import fetch_result_pdf, append_pdf_archive
-from .daily_archive import archive_date, archive_recent_days, archive_date_range\nfrom .secondary_archive import VENUES, fetch_results, append_records
+from .daily_archive import archive_date, archive_recent_days, archive_date_range\nfrom .secondary_archive import VENUES, fetch_results, append_records, fetch_horse_profile, append_profiles
 
 
 def parse_tjk_date(value: str) -> date:
@@ -170,17 +170,34 @@ def main() -> int:
         day = parse_tjk_date(args.date)
         report = {"source": "tjkbulten_secondary_public_archive",
                   "date": day.isoformat(), "venues": [], "records_exported": 0,
+                  "horse_profiles_seen": 0, "horse_profiles_added": 0,
                   "errors": []}
+        profile_export = args.export.replace(".jsonl", "-horses.jsonl")
+        horse_urls = {}
         for slug in VENUES:
             try:
                 result = fetch_results(day, slug, delay_seconds=args.delay, timeout=args.timeout)
                 added = append_records(result["records"], args.export)
                 report["records_exported"] += added
+                for row in result["records"]:
+                    if row.get("horse_profile_url"):
+                        horse_urls[row["horse_profile_url"]] = True
                 report["venues"].append({"venue": result["venue"],
                                          "records_seen": result["records_seen"],
                                          "records_added": added})
             except Exception as exc:
                 report["errors"].append({"venue": slug, "error": f"{type(exc).__name__}: {exc}"})
+        profiles = []
+        for horse_url in horse_urls:
+            try:
+                profiles.append(fetch_horse_profile(horse_url, delay_seconds=args.delay,
+                                                    timeout=args.timeout))
+            except Exception as exc:
+                report["errors"].append({"horse_profile": horse_url,
+                                         "error": f"{type(exc).__name__}: {exc}"})
+        report["horse_profiles_seen"] = len(profiles)
+        report["horse_profiles_added"] = append_profiles(profiles, profile_export)
+        report["horse_profile_export"] = profile_export
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if report["records_exported"] or not report["errors"] else 2
     if args.command == "archive-results-day":
