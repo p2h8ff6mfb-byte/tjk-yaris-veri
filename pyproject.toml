@@ -7,7 +7,7 @@ name = "tjk-yaris-veri"
 version = "0.2.0"
 description = "TJK horse racing historical data platform"
 requires-python = ">=3.11"
-dependencies = ["python-dotenv>=1.0,<2", "requests>=2.32,<3", "beautifulsoup4>=4.12,<5", "psycopg[binary]>=3.2,<4"]
+dependencies = ["python-dotenv>=1.0,<2", "requests>=2.32,<3", "beautifulsoup4>=4.12,<5", "psycopg[binary]>=3.2,<4", "pypdf>=5.0,<7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
