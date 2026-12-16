@@ -154,3 +154,20 @@ tjk-data crawl-source --source workout_stats --max-pages 10 --delay 12 --export 
 GitHub Actions also runs these two source crawls and commits non-empty JSONL archives back into the repository. To enable PostgreSQL persistence in Actions, add a repository secret named `DATABASE_URL` containing a PostgreSQL connection string. The workflow initializes `sql/schema.sql` when that secret is present; without it, the JSONL files remain the repository-backed archive. The manual workflow dispatch accepts `start_date`, `end_date`, and `max_days` inputs for bounded historical PDF backfill.
 
 Important: the new horse/workout command preserves the rows exposed by TJK's actual HTML tables; it does not yet transform every field into normalized horse/workout records. Likewise, result PDFs are currently archived as extracted page text. Runner-level PDF parsing and normalized entries/results/workout ingestion still require representative source samples and validation.
+
+
+## Secondary results archive
+
+When the official TJK site returns HTTP 429, the scheduled workflow also reads
+public result pages from tjkbulten.com using the `archive-results-mirror`
+command. This is an independent, non-official secondary source; each exported
+row retains its source URL and raw table cells. The adapter is paced, deduplicates
+rows, and does not claim that mirror data is an official TJK record. Official
+TJK PDFs remain the preferred source whenever accessible.
+
+Manual example:
+
+```bash
+tjk-data archive-results-mirror --date 16/12/2026 --delay 5 \
+  --export data/tjk-secondary-results.jsonl
+```
