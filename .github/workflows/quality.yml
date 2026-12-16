@@ -2,7 +2,7 @@ name: quality
 permissions:
   contents: write
 concurrency:
-  group: tjk-live-archive-v8
+  group: tjk-live-archive-v9
   cancel-in-progress: false
 on:
   push:
