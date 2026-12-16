@@ -98,7 +98,7 @@ def parse_horse_profile(html: str, source_url: str) -> dict:
     """Extract a horse's profile facts and visible career rows without guessing columns."""
     soup = BeautifulSoup(html, "html.parser")
     title = soup.find("h1")
-    text = soup.get_text("\\n", strip=True)
+    text = soup.get_text("\n", strip=True)
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     def after(label):
         try:
@@ -168,7 +168,7 @@ def append_profiles(profiles: list[dict], export_path: str) -> int:
             key = profile.get("source_url")
             if key in seen:
                 continue
-            stream.write(json.dumps(profile, ensure_ascii=False) + "\\n")
+            stream.write(json.dumps(profile, ensure_ascii=False) + "\n")
             seen.add(key)
             added += 1
     return added
@@ -193,7 +193,7 @@ def append_records(records: list[dict], export_path: str) -> int:
             key = (row.get("source_url"), row.get("race_number"), row.get("row_number"))
             if key in seen:
                 continue
-            stream.write(json.dumps(row, ensure_ascii=False) + "\\n")
+            stream.write(json.dumps(row, ensure_ascii=False) + "\n")
             seen.add(key)
             added += 1
     return added
