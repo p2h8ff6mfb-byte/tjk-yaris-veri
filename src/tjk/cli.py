@@ -47,7 +47,7 @@ def main() -> int:
                     archive.write(json.dumps({"source": page["source"], "page_url": page["url"],
                                               "page_sha256": page["sha256"], "raw": record,
                                               "normalized": normalized},
-                                             ensure_ascii=False, default=str) + "\\n")
+                                             ensure_ascii=False, default=str) + "\n")
                     exported += 1
         print(json.dumps({"pages_fetched": len(pages),
                           "records_seen": sum(len(p["records"]) for p in pages),
