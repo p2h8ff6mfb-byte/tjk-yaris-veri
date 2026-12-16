@@ -58,7 +58,7 @@ jobs:
         timeout-minutes: 2
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
-        run: tjk-data inspect-pagination --delay 20 --timeout 20 > tjk-pagination-diagnostic.json
+        run: tjk-data inspect-pagination --delay 0 --timeout 8 > tjk-pagination-diagnostic.json
       - name: Publish pagination diagnostic immediately
         if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]'))
         uses: actions/upload-artifact@v4
