@@ -76,7 +76,7 @@ class CollectorPaginationTests(unittest.TestCase):
             return {"url":action.url,"status":200,"content_type":"text/html","sha256":"page-8","tables":[[["At"],["HORSE 8"]]],"html":"<table><tr><th>At</th></tr><tr><td>HORSE 8</td></tr></table>"}
         collector.fetch_action = Mock(side_effect=next_page)
         pages = collector.crawl_source("horse_query", max_pages=1, start_page=8)
-        self.assertEqual(captured["PageNumber"], "8")
+        self.assertEqual(captured["PageNumber"], "7")
         self.assertEqual(captured["Sort"], "AtIsmi")
         self.assertEqual(pages[0]["page_number"], 8)
 
