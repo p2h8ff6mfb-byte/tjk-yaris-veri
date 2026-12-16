@@ -1,8 +1,16 @@
 import unittest
 import tempfile
 from pathlib import Path
-from tjk.pdf_archive import append_pdf_archive
-from tjk.pdf_archive import validate_pdf_url, extract_result_pdf
+from unittest.mock import patch
+
+import requests
+
+from tjk.pdf_archive import (
+    append_pdf_archive,
+    fetch_result_pdf,
+    validate_pdf_url,
+    extract_result_pdf,
+)
 
 
 class ResultPdfTests(unittest.TestCase):
@@ -24,6 +32,35 @@ class ResultPdfTests(unittest.TestCase):
     def test_rejects_non_pdf_bytes(self):
         with self.assertRaises(ValueError):
             extract_result_pdf(b"not a pdf", "https://medya-cdn.tjk.org/sample.pdf")
+
+    def test_pdf_fetch_retries_rate_limit_then_stops_after_bound(self):
+        class LimitedResponse:
+            status_code = 429
+            headers = {"Retry-After": "0"}
+
+            @staticmethod
+            def raise_for_status():
+                raise requests.HTTPError("429 Too Many Requests")
+
+        class FakeSession:
+            def __init__(self):
+                self.headers = {}
+                self.calls = 0
+
+            def get(self, url, timeout):
+                self.calls += 1
+                return LimitedResponse()
+
+        session = FakeSession()
+        with patch("tjk.pdf_archive.time.sleep"):
+            with self.assertRaises(requests.HTTPError):
+                fetch_result_pdf(
+                    "https://medya-cdn.tjk.org/sample.pdf",
+                    session=session,
+                    delay_seconds=0,
+                    max_attempts=2,
+                )
+        self.assertEqual(session.calls, 2)
 
 
 if __name__ == "__main__":
