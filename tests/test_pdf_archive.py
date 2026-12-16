@@ -84,7 +84,7 @@ class ResultPdfTests(unittest.TestCase):
         from io import BytesIO
         class FakePage:
             def extract_text(self):
-                return "1. KOŞU\\n1 1 FAST HORSE 4y d a 58 JOCKEY"
+                return "1. KOŞU\n1 1 FAST HORSE 4y d a 58 JOCKEY"
         class FakeReader:
             def __init__(self, _):
                 self.pages = [FakePage()]
