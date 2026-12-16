@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tjk.ganyanmetrik_archive import append_profiles, parse_profile
+from tjk.ganyanmetrik_archive import (append_profiles, parse_profile, parse_result_day, parse_results_index)
 
 
 class GanyanMetrikArchiveTests(unittest.TestCase):
@@ -20,7 +20,19 @@ class GanyanMetrikArchiveTests(unittest.TestCase):
         self.assertEqual([x["kind"] for x in profile["tables"]], ["career", "workouts"])
         self.assertEqual(profile["tables"][1]["rows"][0]["400"], "24.50")
 
-    def test_rejects_non_profile_url(self):
+
+    def test_discovers_date_venue_pages_from_results_index(self):
+        html = '<a href="/y/adana/2026-12-16">Adana 16 Aralık</a><a href="/y/istanbul/2026-12-16">İstanbul</a>'
+        rows = parse_results_index(html)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["race_date"], "2026-12-16")
+
+    def test_extracts_all_horse_profile_links_from_daily_results(self):
+        html = '<h1>Adana 16 Aralık</h1><a href="/at/horse-one-12">HORSE ONE</a><a href="/at/horse-two-13">HORSE TWO</a>'
+        result = parse_result_day(html, "https://www.ganyanmetrik.com/y/adana/2026-12-16")
+        self.assertEqual(len(result["horses"]), 2)
+        self.assertEqual(result["horses"][0]["horse_name"], "HORSE ONE")
+\n    def test_rejects_non_profile_url(self):
         with self.assertRaises(ValueError):
             parse_profile("<h1>test</h1>", "https://www.ganyanmetrik.com/")
 
