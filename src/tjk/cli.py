@@ -11,6 +11,7 @@ from .pagination import describe_controls
 from .pdf_archive import fetch_result_pdf, append_pdf_archive
 from .daily_archive import archive_date, archive_recent_days, archive_date_range
 from .secondary_archive import VENUES, fetch_results, append_records, fetch_horse_profile, append_profiles
+from .ganyanmetrik_archive import fetch_results_index, fetch_result_day, fetch_profile as fetch_ganyan_profile, append_profiles as append_ganyan_profiles
 
 
 def parse_tjk_date(value: str) -> date:
@@ -22,13 +23,13 @@ def parse_tjk_date(value: str) -> date:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
-    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "crawl-source", "workouts", "archive-results-pdf", "archive-results-day", "archive-results-mirror"])
+    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "crawl-source", "workouts", "archive-results-pdf", "archive-results-day", "archive-results-mirror", "archive-ganyanmetrik"])
     parser.add_argument("--delay", type=float, default=12.0)
     parser.add_argument("--retry-rate-limits", action="store_true", help="Wait and retry TJK HTTP 429 responses instead of failing fast")
     parser.add_argument("--timeout", type=float, default=15.0, help="HTTP timeout in seconds")
     parser.add_argument("--horse", help="Horse name for TJK workout search")
     parser.add_argument("--source", help="TJK source key, e.g. horse_query or workout_stats")
-    parser.add_argument("--url", help="Exact official TJK daily-results PDF URL")
+    parser.add_argument("--url", help="Exact official TJK daily-results PDF URL")\n    parser.add_argument("--profile-delay", type=float, default=0.5, help="Delay between third-party horse profile requests")
     parser.add_argument("--date", help="One date as DD/MM/YYYY")
     parser.add_argument("--start-date", help="Inclusive historical backfill start date DD/MM/YYYY")
     parser.add_argument("--end-date", help="Inclusive historical backfill end date DD/MM/YYYY")
@@ -201,6 +202,51 @@ def main() -> int:
         report["horse_profile_export"] = profile_export
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if report["records_exported"] or not report["errors"] else 2
+
+    if args.command == "archive-ganyanmetrik":
+        if not args.date:
+            parser.error("archive-ganyanmetrik requires --date DD/MM/YYYY")
+        day = parse_tjk_date(args.date)
+        day_key = day.isoformat()
+        report = {"source": "ganyanmetrik_independent_public_archive",
+                  "date": day_key, "result_pages_seen": 0,
+                  "horse_profiles_seen": 0, "horse_profiles_added": 0,
+                  "result_pages_added": 0, "errors": []}
+        try:
+            index = fetch_results_index()
+            day_pages = [item for item in index if item["race_date"] == day_key]
+            report["result_pages_seen"] = len(day_pages)
+            result_rows = []
+            horse_urls = {}
+            for item in day_pages:
+                try:
+                    page = fetch_result_day(item["source_url"])
+                    result_rows.append(page)
+                    for horse in page["horses"]:
+                        horse_urls[horse["horse_profile_url"]] = horse["horse_name"]
+                except Exception as exc:
+                    report["errors"].append({"result_page": item["source_url"],
+                                             "error": f"{type(exc).__name__}: {exc}"})
+            result_export = args.export
+            report["result_pages_added"] = append_ganyan_profiles(result_rows, result_export)
+            profiles = []
+            for url, horse_name in horse_urls.items():
+                try:
+                    profile = fetch_ganyan_profile(url, delay_seconds=args.profile_delay,
+                                                   timeout=int(args.timeout))
+                    profile["horse_name"] = profile.get("horse_name") or horse_name
+                    profiles.append(profile)
+                except Exception as exc:
+                    report["errors"].append({"horse_profile": url,
+                                             "error": f"{type(exc).__name__}: {exc}"})
+            report["horse_profiles_seen"] = len(profiles)
+            profile_export = args.export.replace(".jsonl", "-horses.jsonl")
+            report["horse_profiles_added"] = append_ganyan_profiles(profiles, profile_export)
+            report["profile_export"] = profile_export
+        except Exception as exc:
+            report["errors"].append({"index": f"{type(exc).__name__}: {exc}"})
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if report["result_pages_added"] or report["horse_profiles_added"] else 2
     if args.command == "archive-results-day":
         if args.start_date or args.end_date:
             if not (args.start_date and args.end_date):
