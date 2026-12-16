@@ -47,11 +47,16 @@ def main() -> int:
         return 0 if all(x.get("ok") for x in report) else 2
     if args.command == "inspect-pagination":
         report = []
-        for source in (next(item for item in SOURCES if item.key == "race_query"),):
-            page = collector.fetch(source_url(settings.tjk_base_url, source))
-            report.append({"source": source.key, "url": page["url"],
-                           "table_count": page["table_count"],
-                           "controls": describe_controls(page["html"])})
+        for key in ("race_query", "horse_query", "workout_stats"):
+            source = next(item for item in SOURCES if item.key == key)
+            try:
+                page = collector.fetch(source_url(settings.tjk_base_url, source))
+                report.append({"source": source.key, "url": page["url"],
+                               "table_count": page["table_count"],
+                               "record_count": len(collector.table_records(page)),
+                               "controls": describe_controls(page["html"])})
+            except Exception as exc:
+                report.append({"source": key, "error": f"{type(exc).__name__}: {exc}"})
         print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
         return 0
     if args.command == "crawl-races":
@@ -129,7 +134,7 @@ def main() -> int:
             "records_seen": sum(len(p.get("records", [])) for p in pages),
             "records_exported": exported, "duplicate_records_skipped": duplicates,
             "snapshots_saved": snapshots_saved, "database_configured": bool(settings.database_url),
-            "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")],
+            "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")],\n            "pagination_diagnostics": [p.get("pagination_controls") for p in pages],
             "export_file": args.export,
         }, ensure_ascii=False, indent=2))
         return 0
