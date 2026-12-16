@@ -197,7 +197,7 @@ jobs:
                       details = data.get("totals", data)
                       brief = ", ".join(f"{k}={v}" for k, v in details.items()
                                         if k in {"pdfs_archived", "pdfs_found", "venues_discovered", "runner_rows_exported",
-                                                 "pages_fetched", "records_exported", "records_seen",
+                                                 "pages_fetched", "records_exported", "records_seen", "result_pages_seen", "result_pages_added", "horse_profiles_seen", "horse_profiles_added",
                                                  "exit_code", "errors"})
                       lines.append(f"| {name} | {brief or data.get('error', 'report present')} |")
               except Exception as exc:
@@ -220,6 +220,9 @@ jobs:
             data/tjk-daily-results-pdfs-runners.jsonl
             data/tjk-secondary-results.jsonl
             tjk-secondary-archive-report.json
+            data/ganyanmetrik-results.jsonl
+            data/ganyanmetrik-results-horses.jsonl
+            ganyanmetrik-archive-report.json
             data/tjk-horses.jsonl
             data/tjk-workouts.jsonl
             tjk-horses-report.json
