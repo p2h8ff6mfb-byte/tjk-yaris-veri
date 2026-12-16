@@ -106,3 +106,29 @@ CREATE INDEX IF NOT EXISTS idx_races_date_track ON races(race_date, hippodrome);
 CREATE INDEX IF NOT EXISTS idx_entries_horse ON entries(horse_id);
 CREATE INDEX IF NOT EXISTS idx_workouts_horse_date ON workouts(horse_id, workout_date DESC);
 CREATE INDEX IF NOT EXISTS idx_snapshots_source_date ON raw_snapshots(source, fetched_at DESC);
+
+
+-- Search-page historical winners are normalized separately because TJK's
+-- race-query grid is a winner-level archive, not a complete starters table.
+CREATE TABLE IF NOT EXISTS race_winners (
+    id BIGSERIAL PRIMARY KEY,
+    race_date DATE NOT NULL,
+    hippodrome TEXT NOT NULL,
+    race_number INTEGER NOT NULL,
+    age_group TEXT,
+    race_type TEXT,
+    distance_m INTEGER,
+    surface TEXT,
+    carried_weight_kg NUMERIC(5,2),
+    pedigree TEXT,
+    prize_money NUMERIC(14,2),
+    winner_name TEXT NOT NULL,
+    winner_age_sex TEXT,
+    winning_time TEXT,
+    handicap_rating NUMERIC(7,2),
+    source_snapshot_id BIGINT REFERENCES raw_snapshots(id),
+    UNIQUE(race_date, hippodrome, race_number)
+);
+CREATE INDEX IF NOT EXISTS idx_race_winners_date ON race_winners(race_date DESC);
+CREATE INDEX IF NOT EXISTS idx_race_winners_horse ON race_winners(winner_name);
+CREATE INDEX IF NOT EXISTS idx_race_winners_track_surface ON race_winners(hippodrome, surface, distance_m);
