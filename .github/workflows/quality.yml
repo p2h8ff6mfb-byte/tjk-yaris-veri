@@ -2,7 +2,7 @@ name: quality
 permissions:
   contents: write
 concurrency:
-  group: tjk-live-archive-v4
+  group: tjk-live-archive-v5
   cancel-in-progress: false
 on:
   push:
@@ -62,12 +62,20 @@ jobs:
             exit 2
           fi
       - name: Crawl live TJK historical races
-        timeout-minutes: 12
+        timeout-minutes: 90
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         run: |
           mkdir -p data
           tjk-data crawl-races --max-pages 10 --export data/tjk-race-archive.jsonl > tjk-crawl-report.json
+      - name: Crawl horse master and workout archives
+        timeout-minutes: 90
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          tjk-data crawl-source --source horse_query --max-pages 10 --delay 12 --export data/tjk-horses.jsonl > tjk-horses-report.json
+          tjk-data crawl-source --source workout_stats --max-pages 10 --delay 12 --export data/tjk-workouts.jsonl > tjk-workouts-report.json
       - name: Persist newly collected race rows
         if: always() && github.event_name != 'pull_request'
         run: |
@@ -89,6 +97,10 @@ jobs:
             tjk-pagination-diagnostic.json
             data/tjk-race-archive.jsonl
             data/tjk-daily-results-pdfs.jsonl
+            data/tjk-horses.jsonl
+            data/tjk-workouts.jsonl
+            tjk-horses-report.json
+            tjk-workouts-report.json
             tjk-pdf-archive-report.json
             tjk-crawl-report.json
           if-no-files-found: warn
