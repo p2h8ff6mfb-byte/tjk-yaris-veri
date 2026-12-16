@@ -9,7 +9,7 @@ from .pagination import describe_controls
 def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
     parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "workouts"])
-    parser.add_argument("--delay", type=float, default=2.0)
+    parser.add_argument("--delay", type=float, default=10.0)
     parser.add_argument("--horse", help="Horse name for TJK workout search")
     parser.add_argument("--max-pages", type=int, default=10, help="Maximum consecutive TJK pages to collect")
     parser.add_argument("--export", default="tjk-race-archive.jsonl", help="JSONL archive output path for crawl-races")
@@ -27,7 +27,7 @@ def main() -> int:
         return 0 if all(x.get("ok") for x in report) else 2
     if args.command == "inspect-pagination":
         report = []
-        for source in SOURCES:
+        for source in (next(item for item in SOURCES if item.key == "race_query"),):
             page = collector.fetch(source_url(settings.tjk_base_url, source))
             report.append({"source": source.key, "url": page["url"],
                            "table_count": page["table_count"],
