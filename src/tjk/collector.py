@@ -65,24 +65,27 @@ class TJKCollector:
         raise RuntimeError("TJK request retry loop exhausted")
 
 
-    def probe_data_rows(self, source: Source) -> dict[str, Any]:
-        """Probe the observed TJK DataRows route pattern without assuming it works."""
-        from urllib.parse import urlparse, urlunparse
-        page_url = source_url(self.base_url, source)
-        parsed = urlparse(page_url)
-        candidate_path = source.path.replace("/Query/Page/", "/Query/DataRows/")
-        candidate = urlunparse((parsed.scheme, parsed.netloc, candidate_path, "", parsed.query, ""))
-        response = self._request("GET", candidate)
-        soup = BeautifulSoup(response.text, "html.parser")
-        tables = soup.find_all("table")
+    def probe_data_rows(self, source: Source, page_html: str | None = None,
+                        page_url: str | None = None) -> dict[str, Any]:
+        """Submit the exact DataRows form discovered in the source page HTML."""
+        if page_html is None or page_url is None:
+            page_url = source_url(self.base_url, source)
+            page = self.fetch(page_url)
+            page_html = page["html"]
+            page_url = page["url"]
+        action = discover_page_action(page_html, page_url)
+        if action is None:
+            return {"source": source.key, "action_found": False,
+                    "reason": "No explicit next-page form or link in the fetched HTML"}
+        page = self.fetch_action(action)
         return {
-            "candidate_url": candidate,
-            "status_code": response.status_code,
-            "content_type": response.headers.get("Content-Type", ""),
-            "html_title": soup.title.get_text(" ", strip=True) if soup.title else "",
-            "table_count": len(tables),
-            "row_count": sum(len(table.find_all("tr")) for table in tables),
-            "response_preview": response.text[:1200],
+            "source": source.key, "action_found": True,
+            "method": action.method, "action_url": action.url,
+            "submitted_fields": action.data, "status_code": page["status"],
+            "content_type": page["content_type"], "table_count": page["table_count"],
+            "record_count": len(self.table_records(page)),
+            "next_action": str(discover_page_action(page["html"], page["url"])),
+            "response_preview": page["html"][:1200],
         }
 
     def fetch(self, url: str) -> dict[str, Any]:
@@ -159,8 +162,12 @@ class TJKCollector:
         parsed = urlparse(action.url)
         if parsed.scheme != "https" or parsed.hostname not in {"www.tjk.org", "tjk.org"}:
             raise ValueError(f"Refusing non-TJK or non-HTTPS action: {action.url}")
+        action_path = parsed.path
+        page_path = action_path.replace("/Query/DataRows/", "/Query/Page/")
+        if page_path == action_path:
+            page_path = action_path
         headers = {
-            "Referer": self.base_url + "/TR/YarisSever/Query/Page/KosuSorgulama",
+            "Referer": self.base_url + page_path,
             "X-Requested-With": "XMLHttpRequest",
             "Accept": "text/html, application/json, */*",
         }
