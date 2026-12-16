@@ -35,6 +35,16 @@ class CollectorPaginationTests(unittest.TestCase):
         self.assertEqual(pages[0]["records"][0]["At Adı"], "TEST ATI")
         self.assertEqual(pages[1]["records"][0]["At Adı"], "İKİNCİ AT")
 
+    def test_429_fail_fast_mode_does_not_retry(self):
+        import requests
+        collector = TJKCollector("https://www.tjk.org", delay_seconds=1.5, retry_rate_limits=False)
+        response = Mock(status_code=429, headers={"Retry-After": "120"})
+        response.raise_for_status.side_effect = requests.HTTPError("429")
+        collector.session.request = Mock(return_value=response)
+        with self.assertRaises(requests.HTTPError):
+            collector._request("GET", "https://www.tjk.org/TR/YarisSever/Query/Page/Atlar")
+        collector.session.request.assert_called_once()
+
     def test_rejects_non_tjk_start_url(self):
         collector = TJKCollector("https://www.tjk.org")
         with self.assertRaises(ValueError):
