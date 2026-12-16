@@ -2,7 +2,8 @@ import unittest
 from datetime import date
 from unittest.mock import patch
 
-from tjk.daily_archive import archive_date_range
+from tjk.daily_archive import archive_date_range, _get
+import requests
 
 
 class DateRangeArchiveTests(unittest.TestCase):
@@ -22,6 +23,22 @@ class DateRangeArchiveTests(unittest.TestCase):
         self.assertEqual(report["days_processed"], 2)
         self.assertEqual(report["days_remaining"], 3)
         self.assertEqual(report["totals"]["pdfs_archived"], 2)
+
+    def test_get_fails_fast_on_rate_limit(self):
+        class LimitedResponse:
+            status_code = 429
+            def raise_for_status(self):
+                raise requests.HTTPError("429 Too Many Requests")
+        class FakeSession:
+            def __init__(self):
+                self.calls = 0
+            def get(self, url, timeout):
+                self.calls += 1
+                return LimitedResponse()
+        session = FakeSession()
+        with self.assertRaises(requests.HTTPError):
+            _get(session, "https://www.tjk.org/test", delay_seconds=0)
+        self.assertEqual(session.calls, 1)
 
     def test_rejects_reversed_range(self):
         with self.assertRaises(ValueError):
