@@ -11,6 +11,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from .sources import SOURCES, source_url
+from .pagination import discover_page_action
 
 USER_AGENT = "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.2; +https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri)"
 
@@ -99,6 +100,65 @@ class TJKCollector:
             except Exception as exc:
                 report.append({"source": source.key, "url": url, "ok": False, "error": str(exc)})
         return report
+
+
+    def fetch_action(self, action) -> dict[str, Any]:
+        """Submit a page action discovered from TJK's own HTML; never invent parameters."""
+        parsed = urlparse(action.url)
+        if parsed.scheme != "https" or parsed.hostname not in {"www.tjk.org", "tjk.org"}:
+            raise ValueError(f"Refusing non-TJK or non-HTTPS action: {action.url}")
+        wait = self.delay_seconds - (time.monotonic() - self._last_request)
+        if wait > 0:
+            time.sleep(wait)
+        if action.method == "POST":
+            response = self.session.post(action.url, data=action.data, timeout=self.timeout)
+        elif action.method == "GET":
+            response = self.session.get(action.url, params=action.data, timeout=self.timeout)
+        else:
+            raise ValueError(f"Unsupported form method: {action.method}")
+        self._last_request = time.monotonic()
+        response.raise_for_status()
+        body = response.text
+        soup = BeautifulSoup(body, "html.parser")
+        tables = []
+        for table in soup.find_all("table"):
+            rows = []
+            for tr in table.find_all("tr"):
+                cells = [c.get_text(" ", strip=True).replace("\\xa0", " ") for c in tr.find_all(["th", "td"])]
+                if cells:
+                    rows.append(cells)
+            if rows:
+                tables.append(rows)
+        headings = [h.get_text(" ", strip=True) for h in soup.find_all(["h1", "h2", "h3"])]
+        return {"url": response.url, "fetched_at": datetime.now(timezone.utc).isoformat(),
+                "status": response.status_code, "content_type": response.headers.get("content-type", ""),
+                "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+                "title": soup.title.get_text(" ", strip=True) if soup.title else "",
+                "headings": headings, "table_count": len(tables), "tables": tables, "html": body}
+
+    def crawl_source(self, source_key: str, max_pages: int = 100) -> list[dict[str, Any]]:
+        """Collect consecutive pages using only pagination actions exposed by TJK HTML."""
+        if max_pages < 1:
+            raise ValueError("max_pages must be at least 1")
+        source = next((item for item in SOURCES if item.key == source_key), None)
+        if source is None:
+            raise ValueError(f"Unknown source: {source_key}")
+        page = self.fetch(source_url(self.base_url, source))
+        pages = []
+        seen = set()
+        for _ in range(max_pages):
+            digest = page["sha256"]
+            if digest in seen:
+                break
+            seen.add(digest)
+            pages.append({"source": source.key, "url": page["url"], "status": page["status"],
+                          "content_type": page["content_type"], "sha256": digest,
+                          "records": self.table_records(page), "html": page["html"]})
+            action = discover_page_action(page["html"], page["url"])
+            if action is None:
+                break
+            page = self.fetch_action(action)
+        return pages
 
     def workouts_for_horse(self, horse_name: str) -> dict[str, Any]:
         if not horse_name.strip():
