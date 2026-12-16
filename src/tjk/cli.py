@@ -3,10 +3,12 @@ import argparse
 import json
 from .config import get_settings
 from .collector import TJKCollector, save_snapshots
+from .sources import SOURCES, source_url
+from .pagination import describe_controls
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
-    parser.add_argument("command", choices=["check-config", "audit-sources", "workouts"])
+    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "workouts"])
     parser.add_argument("--delay", type=float, default=2.0)
     parser.add_argument("--horse", help="Horse name for TJK workout search")
     args = parser.parse_args()
@@ -21,6 +23,15 @@ def main() -> int:
         print(json.dumps([{k:v for k,v in x.items() if k != "html"} for x in report], ensure_ascii=False, indent=2))
         print(f"Raw snapshots newly saved: {save_snapshots(report, settings.database_url)}")
         return 0 if all(x.get("ok") for x in report) else 2
+    if args.command == "inspect-pagination":
+        report = []
+        for source in SOURCES:
+            page = collector.fetch(source_url(settings.tjk_base_url, source))
+            report.append({"source": source.key, "url": page["url"],
+                           "table_count": page["table_count"],
+                           "controls": describe_controls(page["html"])})
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
     if args.command == "workouts":
         if not args.horse:
             parser.error("workouts command requires --horse")
