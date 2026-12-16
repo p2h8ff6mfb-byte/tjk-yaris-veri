@@ -187,3 +187,6 @@ The scheduled archive now includes an independent GanyanMetrik collector:
 Pegadrom and UAT Racing are additional verification/enrichment sources. Source provenance is retained; third-party presentation does not imply that the underlying racing data was independently measured. GanyanMetrik states that its race histories and workout information are collected from public TJK data.
 
 The daily GanyanMetrik collector is enabled in the scheduled GitHub Actions workflow. Missing dates or profiles are reported as source gaps rather than fabricated.
+
+
+<!-- Live third-party archive verification trigger -->
