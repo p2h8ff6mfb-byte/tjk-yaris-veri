@@ -17,7 +17,7 @@ from .pagination import discover_page_action
 USER_AGENT = "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.2; +https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri)"
 
 class TJKCollector:
-    def __init__(self, base_url: str, timeout: int = 30, delay_seconds: float = 2.0):
+    def __init__(self, base_url: str, timeout: int = 45, delay_seconds: float = 10.0):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.delay_seconds = max(1.5, delay_seconds)
@@ -29,16 +29,33 @@ class TJKCollector:
         })
         self._last_request = 0.0
 
+    def _request(self, method: str, url: str, **kwargs):
+        """Retry throttled/transient TJK responses and respect Retry-After."""
+        for attempt in range(6):
+            wait = self.delay_seconds - (time.monotonic() - self._last_request)
+            if wait > 0:
+                time.sleep(wait)
+            response = self.session.request(method, url, timeout=self.timeout, **kwargs)
+            self._last_request = time.monotonic()
+            if response.status_code == 429 or response.status_code in {500, 502, 503, 504}:
+                if attempt == 5:
+                    response.raise_for_status()
+                retry_after = response.headers.get("Retry-After")
+                try:
+                    pause = float(retry_after) if retry_after else min(120.0, 10.0 * (2 ** attempt))
+                except ValueError:
+                    pause = min(120.0, 10.0 * (2 ** attempt))
+                time.sleep(max(self.delay_seconds, pause))
+                continue
+            response.raise_for_status()
+            return response
+        raise RuntimeError("TJK request retry loop exhausted")
+
     def fetch(self, url: str) -> dict[str, Any]:
         parsed = urlparse(url)
         if parsed.scheme != "https" or parsed.hostname not in {"www.tjk.org", "tjk.org"}:
             raise ValueError(f"Refusing non-TJK or non-HTTPS URL: {url}")
-        wait = self.delay_seconds - (time.monotonic() - self._last_request)
-        if wait > 0:
-            time.sleep(wait)
-        response = self.session.get(url, timeout=self.timeout)
-        self._last_request = time.monotonic()
-        response.raise_for_status()
+        response = self._request("GET", url)
         body = response.text
         soup = BeautifulSoup(body, "html.parser")
         tables = []
@@ -108,17 +125,13 @@ class TJKCollector:
         parsed = urlparse(action.url)
         if parsed.scheme != "https" or parsed.hostname not in {"www.tjk.org", "tjk.org"}:
             raise ValueError(f"Refusing non-TJK or non-HTTPS action: {action.url}")
-        wait = self.delay_seconds - (time.monotonic() - self._last_request)
-        if wait > 0:
-            time.sleep(wait)
+        headers = {"Referer": self.base_url + "/TR/YarisSever/Query/Page/KosuSorgulama"}
         if action.method == "POST":
-            response = self.session.post(action.url, data=action.data, timeout=self.timeout)
+            response = self._request("POST", action.url, data=action.data, headers=headers)
         elif action.method == "GET":
-            response = self.session.get(action.url, params=action.data, timeout=self.timeout)
+            response = self._request("GET", action.url, params=action.data, headers=headers)
         else:
             raise ValueError(f"Unsupported form method: {action.method}")
-        self._last_request = time.monotonic()
-        response.raise_for_status()
         body = response.text
         soup = BeautifulSoup(body, "html.parser")
         tables = []
