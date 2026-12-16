@@ -77,7 +77,7 @@ jobs:
         run: |
           mkdir -p data
           if [ -n "$TJK_START_DATE" ] && [ -n "$TJK_END_DATE" ]; then
-            tjk-data archive-results-day --start-date "$TJK_START_DATE" --end-date "$TJK_END_DATE" --max-days "${TJK_MAX_DAYS:-7}" --delay 12 --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json
+            tjk-data archive-results-day --start-date "$TJK_START_DATE" --end-date "$TJK_END_DATE" --max-days "${TJK_MAX_DAYS:-7}" --delay 60 --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json
           elif [ -z "$TJK_START_DATE" ] && [ -z "$TJK_END_DATE" ]; then
             tjk-data archive-results-day --days-back 1 --delay 60 --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json
           else
