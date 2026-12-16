@@ -14,6 +14,54 @@ from pypdf import PdfReader
 
 ALLOWED_HOSTS = {"medya-cdn.tjk.org"}
 USER_AGENT = "Mozilla/5.0 (compatible; TJKHistoricalResearch/0.4)"
+import re
+
+RUNNER_LINE_RE = re.compile(
+    r"^\\s*(?P<cloth>\\d{1,2})\\s+(?P<start>\\d{1,2})\\s+"
+    r"(?P<horse>.+?)\\s+(?P<age>\\d{1,2}\\s*(?:y|ya\\u015fl\\u0131)\\s+"
+    r"[A-Za-zÇĞİÖŞÜçğıöşü]+(?:\\s+[A-Za-zÇĞİÖŞÜçğıöşü]+)?)"
+    r"(?P<tail>.*)$",
+    re.IGNORECASE,
+)
+RACE_HEADING_RE = re.compile(r"(\\d{1,2})\\s*\\.?\\s*KO\\u015eU", re.IGNORECASE)
+
+
+def parse_result_runners(text: str, source_url: str = "") -> list[dict]:
+    """Extract conservative runner-level rows from TJK PDF text.
+
+    Original lines are always retained. Only cloth/start numbers, horse name and
+    age are promoted to fields until a layout-specific parser can validate the
+    remaining columns.
+    """
+    runners = []
+    race_number = None
+    for page_number, page in enumerate(text.split("\\f"), start=1):
+        for line_number, raw_line in enumerate(page.splitlines(), start=1):
+            heading = RACE_HEADING_RE.search(raw_line)
+            if heading:
+                race_number = int(heading.group(1))
+            match = RUNNER_LINE_RE.match(raw_line.strip())
+            if not match:
+                continue
+            horse = " ".join(match.group("horse").split()).strip(" -")
+            if not horse or len(horse) < 2:
+                continue
+            runners.append({
+                "source": "tjk_daily_results_pdf",
+                "source_url": source_url,
+                "race_number": race_number,
+                "page_number": page_number,
+                "line_number": line_number,
+                "cloth_number": int(match.group("cloth")),
+                "start_number": int(match.group("start")),
+                "horse_name": horse,
+                "age_text": " ".join(match.group("age").split()),
+                "unparsed_columns": " ".join(match.group("tail").split()),
+                "raw_line": raw_line.strip(),
+                "parse_status": "partial",
+            })
+    return runners
+
 
 
 def validate_pdf_url(url: str) -> None:
@@ -37,6 +85,7 @@ def extract_result_pdf(pdf_bytes: bytes, url: str) -> dict:
         "page_count": len(pages),
         "pages": pages,
         "text": "\n".join(pages),
+        "runners": parse_result_runners("\n\f\n".join(pages), url),
     }
 
 
