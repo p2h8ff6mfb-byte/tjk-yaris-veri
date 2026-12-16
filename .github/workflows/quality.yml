@@ -18,12 +18,14 @@ jobs:
         run: python -m compileall -q src tests
       - name: Unit tests
         run: python -m unittest discover -s tests -v
-      - name: Live TJK historical crawl (first 10 pages)
+      - name: Inspect live TJK pagination
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
-        run: |
-          tjk-data inspect-pagination > tjk-pagination-diagnostic.json
-          tjk-data crawl-races --max-pages 10 --export tjk-race-archive.jsonl > tjk-crawl-report.json
+        run: tjk-data inspect-pagination > tjk-pagination-diagnostic.json
+      - name: Crawl live TJK historical races
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: tjk-data crawl-races --max-pages 10 --export tjk-race-archive.jsonl > tjk-crawl-report.json
       - name: Upload TJK crawl output
         if: always()
         uses: actions/upload-artifact@v4
