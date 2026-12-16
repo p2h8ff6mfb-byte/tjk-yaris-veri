@@ -37,30 +37,15 @@ def links(html):
 
 
 def _get(session, url, delay_seconds=12.0):
-    """Respect TJK throttling; retry 429 only after a substantial cool-down."""
+    """Respect pacing and fail fast on rate limits so one request cannot stall a full batch."""
     last = getattr(session, "_tjk_last_request", 0.0)
     wait = max(0.0, delay_seconds - (time.monotonic() - last))
     if wait:
         time.sleep(wait)
-    for attempt in range(4):
-        response = session.get(url, timeout=60)
-        session._tjk_last_request = time.monotonic()
-        if response.status_code == 429:
-            if attempt == 3:
-                response.raise_for_status()
-            retry_after = response.headers.get("Retry-After")
-            try:
-                pause = max(60.0, float(retry_after)) if retry_after else 90.0 * (attempt + 1)
-            except ValueError:
-                pause = 90.0 * (attempt + 1)
-            time.sleep(min(pause, 600.0))
-            continue
-        if response.status_code in {500, 502, 503, 504} and attempt < 3:
-            time.sleep(30.0 * (attempt + 1))
-            continue
-        response.raise_for_status()
-        return response
-    raise RuntimeError("TJK request retry loop exhausted")
+    response = session.get(url, timeout=60)
+    session._tjk_last_request = time.monotonic()
+    response.raise_for_status()
+    return response
 
 
 def discover_venues(day, session, delay_seconds=12.0):
@@ -110,7 +95,7 @@ def archive_date(day, export_path, delay_seconds=12.0, session=None):
             for pdf_url in pdfs:
                 try:
                     record = fetch_result_pdf(
-                        pdf_url, session=client, delay_seconds=delay_seconds
+                        pdf_url, session=client, delay_seconds=delay_seconds, max_attempts=1
                     )
                     record["race_date"] = day.isoformat()
                     record["hippodrome"] = city
