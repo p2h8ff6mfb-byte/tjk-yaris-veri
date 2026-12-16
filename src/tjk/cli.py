@@ -9,7 +9,8 @@ from .collector import TJKCollector, save_snapshots, save_race_winners, normaliz
 from .sources import SOURCES, source_url
 from .pagination import describe_controls
 from .pdf_archive import fetch_result_pdf, append_pdf_archive
-from .daily_archive import archive_date, archive_recent_days, archive_date_range\nfrom .secondary_archive import VENUES, fetch_results, append_records, fetch_horse_profile, append_profiles
+from .daily_archive import archive_date, archive_recent_days, archive_date_range
+from .secondary_archive import VENUES, fetch_results, append_records, fetch_horse_profile, append_profiles
 
 
 def parse_tjk_date(value: str) -> date:
