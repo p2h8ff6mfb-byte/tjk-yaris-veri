@@ -167,7 +167,7 @@ def append_runner_archive(runners: list[dict], export_path: str) -> int:
             key = (runner.get("source_url"), runner.get("page_number"), runner.get("line_number"))
             if key in seen:
                 continue
-            stream.write(json.dumps(runner, ensure_ascii=False) + "\\n")
+            stream.write(json.dumps(runner, ensure_ascii=False) + "\n")
             seen.add(key)
             added += 1
     return added
