@@ -236,6 +236,7 @@ def main() -> int:
                     profile = fetch_ganyan_profile(url, delay_seconds=args.profile_delay,
                                                    timeout=int(args.timeout))
                     profile["horse_name"] = profile.get("horse_name") or horse_name
+                    profile["snapshot_date"] = day_key
                     profiles.append(profile)
                 except Exception as exc:
                     report["errors"].append({"horse_profile": url,
