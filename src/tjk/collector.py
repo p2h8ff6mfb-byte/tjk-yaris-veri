@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from datetime import date
 from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urlparse
@@ -173,6 +174,86 @@ class TJKCollector:
             "records": self.table_records(page), "html": page["html"],
             "status": page["status"], "content_type": page["content_type"],
         }
+
+
+def _field(record: dict[str, str], *labels: str) -> str | None:
+    folded = {key.casefold().replace("ı", "i").strip(): value.strip()
+              for key, value in record.items()}
+    for label in labels:
+        value = folded.get(label.casefold().replace("ı", "i").strip())
+        if value:
+            return value
+    return None
+
+
+def _number(value: str | None, integer: bool = False):
+    if not value:
+        return None
+    cleaned = value.strip().replace(".", "").replace(",", ".") if "," in value else value.strip()
+    try:
+        number = float(cleaned)
+        return int(number) if integer else number
+    except ValueError:
+        return None
+
+
+def normalize_race_winner(record: dict[str, str]) -> dict[str, Any] | None:
+    """Map TJK's published winner-grid columns into a conservative typed row."""
+    date_text = _field(record, "Tarih")
+    venue = _field(record, "Şehir", "Sehir")
+    race_no = _number(_field(record, "Koşu", "Kosu"), integer=True)
+    winner = _field(record, "Birinci")
+    if not date_text or not venue or not race_no or not winner:
+        return None
+    try:
+        race_date = datetime.strptime(date_text, "%d.%m.%Y").date()
+    except ValueError:
+        return None
+    return {
+        "race_date": race_date, "hippodrome": venue, "race_number": race_no,
+        "age_group": _field(record, "Grup"), "race_type": _field(record, "Koşu Cinsi", "Kosu Cinsi"),
+        "distance_m": _number(_field(record, "Mesafe"), integer=True),
+        "surface": _field(record, "Pist"),
+        "carried_weight_kg": _number(_field(record, "Sıklet")),
+        "pedigree": _field(record, "Orijin (Baba-Anne)"),
+        "prize_money": _number(_field(record, "İkramiye")),
+        "winner_name": winner, "winner_age_sex": _field(record, "Yaş"),
+        "winning_time": _field(record, "Derece"),
+        "handicap_rating": _number(_field(record, "H. Puanı")),
+    }
+
+
+def save_race_winners(pages: list[dict[str, Any]], database_url: str | None) -> int:
+    if not database_url:
+        return 0
+    import psycopg
+    saved = 0
+    sql = """INSERT INTO race_winners
+        (race_date,hippodrome,race_number,age_group,race_type,distance_m,surface,
+         carried_weight_kg,pedigree,prize_money,winner_name,winner_age_sex,
+         winning_time,handicap_rating)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+        ON CONFLICT (race_date,hippodrome,race_number) DO UPDATE SET
+        age_group=EXCLUDED.age_group,race_type=EXCLUDED.race_type,
+        distance_m=EXCLUDED.distance_m,surface=EXCLUDED.surface,
+        carried_weight_kg=EXCLUDED.carried_weight_kg,pedigree=EXCLUDED.pedigree,
+        prize_money=EXCLUDED.prize_money,winner_name=EXCLUDED.winner_name,
+        winner_age_sex=EXCLUDED.winner_age_sex,winning_time=EXCLUDED.winning_time,
+        handicap_rating=EXCLUDED.handicap_rating"""
+    with psycopg.connect(database_url) as conn:
+        with conn.cursor() as cur:
+            for page in pages:
+                for record in page.get("records", []):
+                    row = normalize_race_winner(record)
+                    if row is None:
+                        continue
+                    cur.execute(sql, tuple(row[k] for k in (
+                        "race_date","hippodrome","race_number","age_group","race_type",
+                        "distance_m","surface","carried_weight_kg","pedigree","prize_money",
+                        "winner_name","winner_age_sex","winning_time","handicap_rating")))
+                    saved += 1
+        conn.commit()
+    return saved
 
 def save_snapshots(items: list[dict[str, Any]], database_url: str | None) -> int:
     if not database_url:
