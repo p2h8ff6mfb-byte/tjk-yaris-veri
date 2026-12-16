@@ -37,16 +37,18 @@ class GanyanMetrikArchiveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_profile("<h1>test</h1>", "https://www.ganyanmetrik.com/")
 
-    def test_archive_deduplicates_by_source_url(self):
+    def test_archive_deduplicates_per_day_but_keeps_new_profile_snapshots(self):
         profile = {"source_url": "https://www.ganyanmetrik.com/at/test-horse-123",
-                   "horse_name": "TEST HORSE", "tables": []}
+                   "horse_name": "TEST HORSE", "tables": [], "snapshot_date": "2026-12-16"}
+        next_day = dict(profile, snapshot_date="2026-12-17")
         with tempfile.TemporaryDirectory() as directory:
             target = str(Path(directory) / "ganyanmetrik.jsonl")
             self.assertEqual(append_profiles([profile], target), 1)
             self.assertEqual(append_profiles([profile], target), 0)
+            self.assertEqual(append_profiles([next_day], target), 1)
             saved = [json.loads(x) for x in Path(target).read_text(encoding="utf-8").splitlines()]
-            self.assertEqual(len(saved), 1)
-
+            self.assertEqual(len(saved), 2)
+            self.assertEqual({x["snapshot_date"] for x in saved}, {"2026-12-16", "2026-12-17"})
 
 if __name__ == "__main__":
     unittest.main()
