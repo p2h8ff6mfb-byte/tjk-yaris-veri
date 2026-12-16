@@ -102,3 +102,7 @@ tjk-data archive-results-pdf --url "https://medya-cdn.tjk.org/raporftp/TJKPDF/..
 ```
 
 This stores searchable text for all PDF pages. Structured per-horse row parsing is a separate validation step; extracted text is not yet claimed to be a fully normalized result database.
+
+### TJK rate-limit handling
+
+The collector stops immediately when TJK returns HTTP 429 instead of retrying against an explicit rate limit. Previously fetched pages are retained by the crawl when a later pagination request is throttled. Transient server errors (HTTP 5xx) still use bounded retries.
