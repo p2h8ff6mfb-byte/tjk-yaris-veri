@@ -10,6 +10,7 @@ from tjk.pdf_archive import (
     fetch_result_pdf,
     validate_pdf_url,
     extract_result_pdf,
+    parse_result_runners,
 )
 
 
@@ -61,6 +62,35 @@ class ResultPdfTests(unittest.TestCase):
                     max_attempts=2,
                 )
         self.assertEqual(session.calls, 2)
+
+    def test_parse_runner_rows_preserves_source_and_race_context(self):
+        sample = """1. KOŞU
+1 1 FAST HORSE 4y d a 58 JOCKEY NAME 1.23.45
+2 4 BLUE STAR 5y a k 55 OTHER JOCKEY 1.24.10
+2. KOŞU
+1 3 THIRD HORSE 3y d e 57 RIDER
+"""
+        rows = parse_result_runners(sample, "https://medya-cdn.tjk.org/sample.pdf")
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["horse_name"], "FAST HORSE")
+        self.assertEqual(rows[0]["race_number"], 1)
+        self.assertEqual(rows[1]["start_number"], 4)
+        self.assertEqual(rows[2]["race_number"], 2)
+        self.assertIn("raw_line", rows[0])
+        self.assertEqual(rows[0]["parse_status"], "partial")
+
+    def test_pdf_record_includes_runner_level_rows(self):
+        from unittest.mock import patch
+        from io import BytesIO
+        class FakePage:
+            def extract_text(self):
+                return "1. KOŞU\\n1 1 FAST HORSE 4y d a 58 JOCKEY"
+        class FakeReader:
+            def __init__(self, _):
+                self.pages = [FakePage()]
+        with patch("tjk.pdf_archive.PdfReader", FakeReader):
+            record = extract_result_pdf(b"%PDF-test", "https://medya-cdn.tjk.org/sample.pdf")
+        self.assertEqual(record["runners"][0]["horse_name"], "FAST HORSE")
 
 
 if __name__ == "__main__":
