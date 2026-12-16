@@ -85,3 +85,7 @@ The PostgreSQL schema and raw snapshot writer are ready, but a persistent archiv
 ### Historical race crawl and normalization
 
 Apply `sql/schema.sql` to the configured PostgreSQL database before the first run. Then set `DATABASE_URL` and run `tjk-data crawl-races --max-pages 10`. The crawler follows only a next-page link or HTML form action actually present in the TJK response, stops on repeated page hashes, archives each raw page, and upserts the winner-level fields from the historical race grid into `race_winners`. Increase `--max-pages` gradually after verifying the pagination controls. This is a bounded crawl, not an assertion that the entire 144k-row archive has already been downloaded.
+
+## Kalıcı, artımlı arşiv
+
+GitHub Actions çalışmaları arasında kaybolmaması için canlı yarış taraması `data/tjk-race-archive.jsonl` dosyasına eklemeli yazar. Aynı sayfa yeniden taranırsa sayfa özeti ve satır sırasına göre mevcut satırlar atlanır. Workflow yeni satırları depoya geri commit eder; böylece sonraki zamanlanmış çalışmada mevcut arşiv korunur. Bu mekanizma TJK'nın erişim sınırlarını aşmaz ve yalnızca gerçekten alınabilen kayıtları saklar. PostgreSQL ayrıca bağlanırsa normalize tablolar da doldurulabilir.
