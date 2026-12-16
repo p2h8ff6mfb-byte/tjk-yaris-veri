@@ -45,10 +45,10 @@ jobs:
       - name: Persist newly collected race rows
         if: always() && github.event_name != 'pull_request'
         run: |
-          if [ -s data/tjk-race-archive.jsonl ]; then
+          if [ -s data/tjk-race-archive.jsonl ] || [ -s data/tjk-daily-results-pdfs.jsonl ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/tjk-race-archive.jsonl data/tjk-daily-results-pdfs.jsonl
+            git add -A data/
             if ! git diff --cached --quiet; then
               git commit -m "Archive newly collected TJK race rows [skip ci]"
               git push
