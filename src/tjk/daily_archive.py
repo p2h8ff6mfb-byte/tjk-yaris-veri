@@ -75,11 +75,11 @@ def discover_pdfs(city_url, session, delay_seconds=12.0):
 
 
 def archive_date(day, export_path, delay_seconds=12.0, session=None):
-    from .pdf_archive import fetch_result_pdf, append_pdf_archive
+    from .pdf_archive import fetch_result_pdf, append_pdf_archive, append_runner_archive
     client = session or requests.Session()
     client.headers.update({"User-Agent": USER_AGENT, "Accept-Language": "tr-TR,tr;q=0.9"})
     report = {"date": day.isoformat(), "venues_discovered": 0,
-              "pdfs_found": 0, "pdfs_archived": 0, "pdfs_duplicate": 0,
+              "pdfs_found": 0, "pdfs_archived": 0, "pdfs_duplicate": 0, "runner_rows_exported": 0,
               "venue_reports": [], "errors": []}
     try:
         venues = discover_venues(day, client, delay_seconds)
@@ -103,6 +103,10 @@ def archive_date(day, export_path, delay_seconds=12.0, session=None):
                         report["pdfs_archived"] += 1
                     else:
                         report["pdfs_duplicate"] += 1
+                    runner_path = str(export_path).replace(".jsonl", "-runners.jsonl")
+                    report["runner_rows_exported"] += append_runner_archive(
+                        record.get("runners", []), runner_path
+                    )
                 except Exception as exc:
                     report["errors"].append({"city": city, "url": pdf_url, "error": str(exc)})
         except Exception as exc:
@@ -138,6 +142,7 @@ def archive_date_range(start_date: date, end_date: date, export_path: str,
             "pdfs_archived": sum(x["pdfs_archived"] for x in reports),
             "pdfs_duplicate": sum(x["pdfs_duplicate"] for x in reports),
             "errors": sum(len(x["errors"]) for x in reports),
+            "runner_rows_exported": sum(x.get("runner_rows_exported", 0) for x in reports),
         },
         "daily_reports": reports,
     }
