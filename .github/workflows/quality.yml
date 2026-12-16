@@ -3,6 +3,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
 
 jobs:
   quality:
@@ -19,11 +21,11 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Inspect live TJK pagination
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         run: tjk-data inspect-pagination > tjk-pagination-diagnostic.json
       - name: Crawl live TJK historical races
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         run: tjk-data crawl-races --max-pages 10 --export tjk-race-archive.jsonl > tjk-crawl-report.json
       - name: Upload TJK crawl output
