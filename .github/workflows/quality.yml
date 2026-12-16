@@ -90,7 +90,12 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p data
-          tjk-data crawl-races --max-pages 30 --delay 60 --export data/tjk-race-archive.jsonl > tjk-crawl-report.json
+          if tjk-data crawl-races --max-pages 30 --delay 60 --export data/tjk-race-archive.jsonl > tjk-crawl-report.json; then
+            echo "Race crawl command completed."
+          else
+            status=$?
+            printf '{"exit_code":%s,"error":"race crawl command failed; inspect step logs"}\n' "$status" > tjk-crawl-report.json
+          fi
       - name: Crawl horse master and workout archives
         timeout-minutes: 60
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
@@ -98,10 +103,18 @@ jobs:
         run: |
           mkdir -p data
           set +e
-          tjk-data crawl-source --source horse_query --max-pages 30 --delay 60 --export data/tjk-horses.jsonl > tjk-horses-report.json
-          horse_status=$?
-          tjk-data crawl-source --source workout_stats --max-pages 30 --delay 60 --export data/tjk-workouts.jsonl > tjk-workouts-report.json
-          workout_status=$?
+          if tjk-data crawl-source --source horse_query --max-pages 30 --delay 60 --export data/tjk-horses.jsonl > tjk-horses-report.json; then
+            horse_status=0
+          else
+            horse_status=$?
+            printf '{"exit_code":%s,"error":"horse crawl command failed; inspect step logs"}\n' "$horse_status" > tjk-horses-report.json
+          fi
+          if tjk-data crawl-source --source workout_stats --max-pages 30 --delay 60 --export data/tjk-workouts.jsonl > tjk-workouts-report.json; then
+            workout_status=0
+          else
+            workout_status=$?
+            printf '{"exit_code":%s,"error":"workout crawl command failed; inspect step logs"}\n' "$workout_status" > tjk-workouts-report.json
+          fi
           echo "{\"horse_query_exit\":$horse_status,\"workout_stats_exit\":$workout_status}"
           test -s data/tjk-horses.jsonl || touch data/tjk-horses.jsonl
           test -s data/tjk-workouts.jsonl || touch data/tjk-workouts.jsonl
