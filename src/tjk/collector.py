@@ -189,7 +189,11 @@ def _field(record: dict[str, str], *labels: str) -> str | None:
 def _number(value: str | None, integer: bool = False):
     if not value:
         return None
-    cleaned = value.strip().replace(".", "").replace(",", ".") if "," in value else value.strip()
+    cleaned = value.strip()
+        if "," in cleaned:
+            cleaned = cleaned.replace(".", "").replace(",", ".")
+        elif cleaned.count(".") == 1 and len(cleaned.rsplit(".", 1)[1]) == 3:
+            cleaned = cleaned.replace(".", "")
     try:
         number = float(cleaned)
         return int(number) if integer else number
