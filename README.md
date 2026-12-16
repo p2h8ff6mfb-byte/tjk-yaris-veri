@@ -1,1 +1,51 @@
-# tjk-yaris-veri
+# TJK Yarış Veri Platformu
+
+TJK yarış verilerini tarihsel olarak saklamak, kalite kontrollerinden geçirmek ve daha sonra istatistiksel analizlerde kullanmak için başlangıç altyapısı.
+
+## Hedef kapsam
+- Yarış programı, koşular, katılımcılar ve sonuçlar
+- At kimliği, yaş, orijin (baba/anne), jokey, antrenör ve sahip
+- Taşınan kilo, ekipman/takı değişiklikleri
+- Galop/idman kayıtları ve dereceleri
+- Pist, zemin, mesafe, hipodrom ve koşu sınıfı
+- Bulunabildiği ölçüde hava koşulları ve oran/AGF verileri
+- At-jokey, pist-mesafe ve rakip karşılaştırmaları
+- Sürpriz adayları ve kazanma olasılığı için geriye dönük modelleme
+
+## Önemli durum
+Bu depo şu an **altyapı iskeletidir**. TJK'nin bütün tarihsel verilerinin çekildiği veya çalışan bir kazıyıcının bulunduğu iddia edilmez. Her veri kaynağı için erişim, tarihsel kapsama, kullanım şartları, eksik alanlar ve istek sınırları ayrıca doğrulanmalıdır.
+
+## Mimari
+- Python 3.11+
+- PostgreSQL (kalıcı veritabanı)
+- Kaynak yanıtlarını değiştirmeden saklamak için `raw_snapshots`
+- Normalize tablolar ve kalite sorunları kaydı
+- GitHub Actions ile kod kalite kontrolü
+
+GitHub Actions çalışma alanı geçicidir. Kalıcı veri için PostgreSQL gibi harici bir veritabanı gerekir; veritabanı parolalarını GitHub Secrets içinde saklayın.
+
+## Kurulum
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+`.env` içindeki `DATABASE_URL` değerini kendi PostgreSQL bağlantınızla doldurun.
+
+## Komutlar
+```bash
+python -m tjk.cli check-config
+```
+
+## Geliştirme sırası
+1. TJK sayfalarının/servislerinin envanterini ve kullanım şartlarını doğrula.
+2. Her veri türü için örnek kayıtlar ve tarih aralığı kapsama testi yap.
+3. Kaynak yanıtını ham haliyle kaydet; sonra normalize et.
+4. Yinelenen kayıtları kaynak kimliği ve doğal anahtarlarla önle.
+5. Eksik veri raporu üret.
+6. Yeterli tarihsel kapsama ulaştıktan sonra tahmin modellerini eğit ve zaman bazlı test et.
+
+## Analiz ilkeleri
+AGF/oran tek başına seçim ölçütü değildir. Galop, geçmiş performans, kilo, ekipman, jokey, orijin, pist/zemin, mesafe ve rakip seviyesi ayrı ayrı değerlendirilmelidir. Gelecek yarış tahminlerinde yalnızca yarış öncesi bilinen veriler kullanılmalı; sonuç sonrası veriler modele sızdırılmamalıdır.
