@@ -6,13 +6,17 @@ from .collector import TJKCollector, save_snapshots, save_race_winners, normaliz
 from .sources import SOURCES, source_url
 from .pagination import describe_controls
 from .pdf_archive import fetch_result_pdf, append_pdf_archive
+from .daily_archive import archive_date, archive_recent_days
+from datetime import date
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
-    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "workouts", "archive-results-pdf"])
+    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "workouts", "archive-results-pdf", "archive-results-day"])
     parser.add_argument("--delay", type=float, default=10.0)
     parser.add_argument("--horse", help="Horse name for TJK workout search")
     parser.add_argument("--url", help="Exact official TJK daily-results PDF URL")
+    parser.add_argument("--date", help="Date as DD/MM/YYYY")
+    parser.add_argument("--days-back", type=int, default=0, help="Also archive N previous dates")
     parser.add_argument("--max-pages", type=int, default=10, help="Maximum consecutive TJK pages to collect")
     parser.add_argument("--export", default="tjk-race-archive.jsonl", help="JSONL archive output path for crawl-races")
     args = parser.parse_args()
@@ -77,6 +81,16 @@ def main() -> int:
                           "database_configured": bool(settings.database_url),
                           "page_hashes": [p["sha256"] for p in pages],
                           "pagination_errors": [p["pagination_error"] for p in pages if p.get("pagination_error")]}, ensure_ascii=False, indent=2))
+        return 0
+    if args.command == "archive-results-day":
+        if args.days_back:
+            report = archive_recent_days(args.days_back, args.export, args.delay)
+        else:
+            day = date.today()
+            if args.date:
+                day = date.fromisoformat(args.date[6:10] + "-" + args.date[3:5] + "-" + args.date[0:2])
+            report = [archive_date(day, args.export, args.delay)]
+        print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     if args.command == "archive-results-pdf":
         if not args.url:

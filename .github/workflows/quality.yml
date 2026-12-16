@@ -29,7 +29,14 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         run: tjk-data inspect-pagination > tjk-pagination-diagnostic.json
+      - name: Archive all TJK venues and result PDFs
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          tjk-data archive-results-day --days-back 3 --delay 3 --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json
       - name: Archive verified official TJK results PDF
+        if: false
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         run: |
