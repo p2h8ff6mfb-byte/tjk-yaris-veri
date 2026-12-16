@@ -105,7 +105,7 @@ This stores searchable text for all PDF pages. Structured per-horse row parsing 
 
 ### TJK rate-limit handling
 
-The collector stops immediately when TJK returns HTTP 429 instead of retrying against an explicit rate limit. Previously fetched pages are retained by the crawl when a later pagination request is throttled. Transient server errors (HTTP 5xx) still use bounded retries.
+The collector honors TJK HTTP 429 responses with a bounded cool-down and retry policy. It does not attempt to bypass rate limits; if the retry budget is exhausted, the crawl records the error and retains already archived pages. Transient server errors (HTTP 5xx) also use bounded retries.
 
 
 ## All-venue daily result archive
@@ -125,10 +125,32 @@ Latest collector maintenance: polite TJK rate-limit backoff and serializable pag
 
 ### All-venue daily results PDF archive
 
-The daily results collector discovers the venue tabs published by TJK for each date, then follows only official result-PDF links hosted on `medya-cdn.tjk.org`. It records the date and venue with each PDF text extraction and deduplicates documents by SHA-256. The scheduled job checks the current day and the previous three days:
+The daily results collector discovers the venue tabs published by TJK for each date, then follows only official result-PDF links hosted on `medya-cdn.tjk.org`. It records the date and venue with each PDF text extraction and deduplicates documents by SHA-256. The scheduled job checks the current day and the previous day:
 
 ```bash
 tjk-data archive-results-day --days-back 3 --delay 12 --export data/tjk-daily-results-pdfs.jsonl
 ```
 
 TJK may return HTTP 429 when its public pages are busy or rate-limited. The all-venue collector now applies long cool-down retries and spaces requests; if access remains limited, the date report records the failure rather than claiming a complete archive. This daily rolling capture is not an all-years backfill. Historical dates still need to be enumerated in bounded batches and verified venue by venue. PDF text extraction is archived first; full runner-level structured parsing is a separate validation step.
+
+
+## Historical backfill and horse/workout archives
+
+A bounded inclusive date-range command is available for historical result PDFs:
+
+```bash
+tjk-data archive-results-day --start-date 01/01/2020 --end-date 31/12/2020 --max-days 7 --delay 12 --export data/tjk-daily-results-pdfs.jsonl
+```
+
+Use repeated batches, advancing the start date to the first unprocessed day reported in the JSON output. The archive appends each successfully fetched PDF immediately and deduplicates by SHA-256, so rerunning an overlapping batch does not duplicate identical documents. Respect the 12-second default spacing and TJK's retry cool-downs.
+
+The generic paginated source archiver can preserve horse master and workout table rows:
+
+```bash
+tjk-data crawl-source --source horse_query --max-pages 10 --delay 12 --export data/tjk-horses.jsonl
+tjk-data crawl-source --source workout_stats --max-pages 10 --delay 12 --export data/tjk-workouts.jsonl
+```
+
+GitHub Actions also runs these two source crawls and commits non-empty JSONL archives back into the repository. To enable PostgreSQL persistence in Actions, add a repository secret named `DATABASE_URL` containing a PostgreSQL connection string. The workflow initializes `sql/schema.sql` when that secret is present; without it, the JSONL files remain the repository-backed archive. The manual workflow dispatch accepts `start_date`, `end_date`, and `max_days` inputs for bounded historical PDF backfill.
+
+Important: the new horse/workout command preserves the rows exposed by TJK's actual HTML tables; it does not yet transform every field into normalized horse/workout records. Likewise, result PDFs are currently archived as extracted page text. Runner-level PDF parsing and normalized entries/results/workout ingestion still require representative source samples and validation.
