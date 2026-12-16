@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date
+from urllib.parse import urljoin
 import time
 from pathlib import Path
 
@@ -91,3 +93,54 @@ def append_profiles(profiles: list[dict], export_path: str) -> int:
             seen.add(key)
             added += 1
     return added
+
+
+def parse_results_index(html: str) -> list[dict]:
+    """Discover date/venue result pages published by GanyanMetrik."""
+    soup = BeautifulSoup(html, "html.parser")
+    found = {}
+    for anchor in soup.find_all("a", href=True):
+        href = anchor["href"]
+        match = re.fullmatch(r"/y/([a-z-]+)/([0-9]{4}-[0-9]{2}-[0-9]{2})", href)
+        if not match:
+            continue
+        url = urljoin(BASE, href)
+        found[url] = {"source_url": url, "venue_slug": match.group(1),
+                      "race_date": match.group(2),
+                      "label": anchor.get_text(" ", strip=True)}
+    return list(found.values())
+
+
+def parse_result_day(html: str, source_url: str) -> dict:
+    """Extract every linked horse profile from a GanyanMetrik daily result page."""
+    if not source_url.startswith(BASE + "/y/"):
+        raise ValueError("Only GanyanMetrik result-day URLs are accepted")
+    soup = BeautifulSoup(html, "html.parser")
+    horses = {}
+    for anchor in soup.find_all("a", href=True):
+        href = anchor["href"]
+        if not re.fullmatch(r"/at/[a-z0-9-]+-[0-9]+", href):
+            continue
+        url = urljoin(BASE, href)
+        horses[url] = {"horse_name": anchor.get_text(" ", strip=True),
+                       "horse_profile_url": url}
+    return {"source": "ganyanmetrik_daily_results",
+            "source_url": source_url, "horses": list(horses.values()),
+            "visible_text": soup.get_text("\\n", strip=True)}
+
+
+def fetch_results_index(session=None, timeout: int = 20) -> list[dict]:
+    client = session or requests.Session()
+    response = client.get(BASE + "/sonuclar", timeout=timeout,
+                          headers={"User-Agent": USER_AGENT})
+    response.raise_for_status()
+    return parse_results_index(response.text)
+
+
+def fetch_result_day(url: str, session=None, timeout: int = 20) -> dict:
+    if not url.startswith(BASE + "/y/"):
+        raise ValueError("Only GanyanMetrik result-day URLs are accepted")
+    client = session or requests.Session()
+    response = client.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
+    response.raise_for_status()
+    return parse_result_day(response.text, url)
