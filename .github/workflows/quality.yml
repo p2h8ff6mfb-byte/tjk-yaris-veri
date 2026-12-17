@@ -100,20 +100,20 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p data
-          if tjk-data archive-ganyanmetrik --date "$(date +%d/%m/%Y)" --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json; then
+          if tjk-data archive-ganyanmetrik --date "$(TZ=Europe/Istanbul date +%d/%m/%Y)" --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json; then
             echo "GanyanMetrik archive completed."
           else
             status=$?
             printf '{"exit_code":%s,"error":"GanyanMetrik archive failed; inspect step logs"}\\n' "$status" > ganyanmetrik-archive-report.json
           fi
       - name: Archive results from secondary public mirror
-        timeout-minutes: 5
+        timeout-minutes: 10
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         run: |
           mkdir -p data
-          today="$(date +%d/%m/%Y)"
-          if tjk-data archive-results-mirror --date "$today" --delay 1 --timeout 20 --export data/tjk-secondary-results.jsonl > tjk-secondary-archive-report.json; then
+          today="$(TZ=Europe/Istanbul date +%d/%m/%Y)"
+          if tjk-data archive-results-mirror --date "$today" --delay 0.5 --timeout 20 --export data/tjk-secondary-results.jsonl > tjk-secondary-archive-report.json; then
             echo "Secondary results archive completed."
           else
             status=$?
