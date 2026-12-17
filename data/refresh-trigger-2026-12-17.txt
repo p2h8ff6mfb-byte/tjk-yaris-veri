@@ -1,0 +1,1 @@
+Trigger full archive refresh after Pegadrom metadata parser fix.
