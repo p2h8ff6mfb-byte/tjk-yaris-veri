@@ -165,3 +165,43 @@ def fetch_result_day(url: str, session=None, timeout: int = 20) -> dict:
     response = client.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
     response.raise_for_status()
     return parse_result_day(response.text, url)
+
+
+def append_workout_rows(profiles: list[dict], export_path: str) -> int:
+    """Flatten preserved workout-table rows into a separately searchable JSONL archive."""
+    path = Path(export_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    seen = set()
+    if path.exists():
+        with path.open(encoding="utf-8") as stream:
+            for line in stream:
+                try:
+                    item = json.loads(line)
+                    row_key = json.dumps(item.get("workout", {}), ensure_ascii=False, sort_keys=True)
+                    seen.add((item.get("source_url"), item.get("snapshot_date"), row_key))
+                except (json.JSONDecodeError, AttributeError, TypeError):
+                    continue
+    added = 0
+    with path.open("a", encoding="utf-8") as stream:
+        for profile in profiles:
+            for table in profile.get("tables", []):
+                if table.get("kind") != "workouts":
+                    continue
+                for row_index, row in enumerate(table.get("rows", [])):
+                    row_key = json.dumps(row, ensure_ascii=False, sort_keys=True)
+                    key = (profile.get("source_url"), profile.get("snapshot_date"), row_key)
+                    if not key[0] or key in seen:
+                        continue
+                    record = {
+                        "source": "ganyanmetrik_workout_row",
+                        "source_url": profile.get("source_url"),
+                        "horse_name": profile.get("horse_name"),
+                        "snapshot_date": profile.get("snapshot_date"),
+                        "table_headers": table.get("headers", []),
+                        "row_index": row_index,
+                        "workout": row,
+                    }
+                    stream.write(json.dumps(record, ensure_ascii=False) + "\\n")
+                    seen.add(key)
+                    added += 1
+    return added
