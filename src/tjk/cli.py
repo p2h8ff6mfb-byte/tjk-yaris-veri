@@ -12,7 +12,7 @@ from .pagination import describe_controls
 from .pdf_archive import fetch_result_pdf, append_pdf_archive
 from .daily_archive import archive_date, archive_recent_days, archive_date_range
 from .secondary_archive import VENUES, fetch_results, append_records, fetch_horse_profile, append_profiles
-from .ganyanmetrik_archive import fetch_results_index, fetch_result_day, fetch_profile as fetch_ganyan_profile, append_profiles as append_ganyan_profiles
+from .ganyanmetrik_archive import fetch_results_index, fetch_result_day, fetch_profile as fetch_ganyan_profile, append_profiles as append_ganyan_profiles, select_backfill_pages
 
 
 def parse_tjk_date(value: str) -> date:
@@ -33,6 +33,7 @@ def main() -> int:
     parser.add_argument("--url", help="Exact official TJK daily-results PDF URL")
     parser.add_argument("--profile-delay", type=float, default=0.5, help="Delay between third-party horse profile requests")
     parser.add_argument("--max-profiles", type=int, default=100, help="Maximum new horse profiles to fetch in one mirror batch")
+    parser.add_argument("--backfill", action="store_true", help="Automatically process oldest unarchived GanyanMetrik result dates first")
     parser.add_argument("--date", help="One date as DD/MM/YYYY")
     parser.add_argument("--start-date", help="Inclusive historical backfill start date DD/MM/YYYY")
     parser.add_argument("--end-date", help="Inclusive historical backfill end date DD/MM/YYYY")
@@ -266,7 +267,22 @@ def main() -> int:
         try:
             ganyan_session = requests.Session()
             index = fetch_results_index(session=ganyan_session)
-            day_pages = [item for item in index if start_key <= item["race_date"] <= end_key]
+            if args.backfill:
+                archived_urls = set()
+                result_path = __import__("pathlib").Path(result_export)
+                if result_path.exists():
+                    with result_path.open(encoding="utf-8") as existing:
+                        for line in existing:
+                            try:
+                                archived_urls.add(json.loads(line).get("source_url"))
+                            except (json.JSONDecodeError, AttributeError):
+                                continue
+                day_pages = select_backfill_pages(index, archived_urls, args.max_days or 7)
+                report["backfill_mode"] = "oldest_unarchived_then_recent_refresh"
+                report["selected_dates"] = sorted({item["race_date"] for item in day_pages})
+            else:
+                day_pages = [item for item in index if start_key <= item["race_date"] <= end_key]
+                report["backfill_mode"] = "explicit_date_range"
             report["result_pages_seen"] = len(day_pages)
             result_rows, horse_urls = [], {}
             for item in day_pages:
