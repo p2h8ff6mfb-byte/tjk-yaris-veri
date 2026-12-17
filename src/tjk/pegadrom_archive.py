@@ -33,7 +33,7 @@ def parse_profile_links(html: str, source_url: str) -> list[str]:
         url = urljoin(BASE, anchor["href"])
         parsed = urlsplit(url)
         if parsed.netloc in {"pegadrom.com", "www.pegadrom.com"} and re.fullmatch(r"/at/[0-9]+/?", parsed.path):
-            links.add(url.rstrip("/"))
+            links.add("https://www.pegadrom.com" + parsed.path.rstrip("/"))
     return sorted(links)
 
 
