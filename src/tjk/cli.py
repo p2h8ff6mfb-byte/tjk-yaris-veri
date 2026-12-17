@@ -243,7 +243,10 @@ def main() -> int:
         return 0 if report["records_exported"] or not report["errors"] else 2
 
     if args.command == "archive-ganyanmetrik":
-        if args.start_date or args.end_date:
+        if args.backfill and not args.start_date and not args.end_date and not args.date:
+            end_day = datetime.now(ZoneInfo("Europe/Istanbul")).date()
+            start_day = end_day - timedelta(days=max(1, args.max_days or 7) - 1)
+        elif args.start_date or args.end_date:
             if not (args.start_date and args.end_date):
                 parser.error("archive-ganyanmetrik requires both --start-date and --end-date")
             start_day, end_day = parse_tjk_date(args.start_date), parse_tjk_date(args.end_date)
