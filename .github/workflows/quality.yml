@@ -112,6 +112,13 @@ jobs:
             echo '{"error":"start_date and end_date must both be supplied"}' > ganyanmetrik-archive-report.json
             exit 2
           fi
+      - name: Archive Pegadrom horse profiles, pedigrees and workouts
+        timeout-minutes: 5
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          tjk-data archive-pegadrom --max-profiles 100 --timeout 15 --profile-delay 0.5 --export data/pegadrom-results.jsonl > pegadrom-archive-report.json
       - name: Archive results from secondary public mirror
         timeout-minutes: 20
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
@@ -232,7 +239,7 @@ jobs:
                       brief = ", ".join(f"{k}={v}" for k, v in details.items()
                                         if k in {"pdfs_archived", "pdfs_found", "venues_discovered", "runner_rows_exported",
                                                  "pages_fetched", "records_exported", "records_seen", "result_pages_seen", "result_pages_added", "horse_profiles_seen", "horse_profiles_added",
-                                                 "workout_rows_added", "exit_code", "errors"})
+                                                 "workout_rows_added", "profiles_seen", "profiles_added", "profile_candidates", "exit_code", "errors"})
                       lines.append(f"| {name} | {brief or data.get('error', 'report present')} |")
               except Exception as exc:
                   lines.append(f"| {name} | unreadable: {exc} |")
