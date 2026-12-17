@@ -243,11 +243,18 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
         for idx in date_positions:
             date_match = DATE_LINE.match(lines[idx])
             date_text, remainder = date_match.groups()
-            detail_line = remainder or ""
-            total_time_match = re.search(r"(\d+\.\d{2}\.\d{2})", detail_line)
-            distance_match = re.search(r"(\d{3,4})\s*m", detail_line, re.I)
-            metadata_line = lines[idx + 1] if idx + 1 < len(lines) else ""
-            split_line = lines[idx + 2] if idx + 2 < len(lines) else ""
+            # Pegadrom renders workout date, time, distance, metadata and
+            # split times in separate visual rows on some pages. Search the
+            # nearby block instead of assuming a fixed line order.
+            context_lines = [remainder or ""] + lines[idx + 1:idx + 6]
+            context_text = " ".join(context_lines)
+            total_time_match = re.search(r"(?<![0-9])(?:\d+\.\d{2}\.\d{2}|\d+\.\d{2})(?![0-9])", context_text)
+            distance_match = re.search(r"\b(\d{3,4})\s*m\b", context_text, re.I)
+            split_line = next((line for line in context_lines
+                               if re.search(r"(?:1200|1000|800|600|400|200)\s*:", line)), "")
+            metadata_line = next((line for line in context_lines
+                                  if "/" in line and any(ch.isalpha() for ch in line)
+                                  and not re.search(r"(?:1200|1000|800|600|400|200)\s*:", line)), "")
             metadata = [part.strip() for part in metadata_line.split("/") if part.strip()]
             remaining = metadata[3:]
             condition_terms = {"HAFİF", "NORMAL", "NEMLİ", "ISLAK", "AĞIR", "ÇOK AĞIR"}
