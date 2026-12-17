@@ -249,40 +249,49 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
             next_date = next((pos for pos in date_positions if pos > idx), len(lines))
             context_lines = [remainder or ""] + lines[idx + 1:next_date]
             context_text = " ".join(context_lines)
-            total_time_match = re.search(r"(?<![0-9])(?:\d+\.\d{2}\.\d{2}|\d+\.\d{2})(?![0-9])", context_text)
-            distance_match = re.search(r"\b(\d{3,4})\s*m\b", context_text, re.I)
-            split_line = next((line for line in context_lines
-                               if re.search(r"\b(?:1200|1000|800|600|400|200)\s*:", line)), "")
-            # Choose the slash-delimited row containing both a known surface
-            # and workout type; exclude jockey/weight and split-time rows.
-            surface_terms = ("kum", "çim", "cim", "sentetik")
-            type_terms = ("galop", "sprint", "kenter", "canter")
-            metadata_candidates = []
-            for line in context_lines:
-                if "/" not in line or re.search(r"\bkg\b", line, re.I):
-                    continue
-                if re.search(r"\b(?:1200|1000|800|600|400|200)\s*:", line):
-                    continue
-                parts = [part.strip() for part in line.split("/") if part.strip()]
-                folded = line.casefold()
-                if len(parts) >= 3 and any(term in folded for term in surface_terms) and any(term in folded for term in type_terms):
-                    metadata_candidates.append((len(parts), line))
-            metadata_line = max(metadata_candidates, default=(0, ""))[1]
-            metadata = []
-            for part in metadata_line.split("/"):
-                part = part.strip()
-                if not part:
-                    continue
-                if re.fullmatch(r"(?:\d+\.\d{2}(?:\.\d{2})?|\d{3,4}\s*m)", part, re.I):
-                    continue
-                metadata.append(part)
-            remaining = metadata[3:]
-            condition_terms = {"HAFİF", "NORMAL", "NEMLİ", "ISLAK", "AĞIR", "ÇOK AĞIR"}
-            condition = next((part for part in remaining if part.upper() in condition_terms), None)
-            inside_outside = next((part for part in remaining if part.upper() in {"İÇ", "DIŞ", "DIS"}), None)
-            effort = next((part for part in reversed(remaining)
-                           if any(term in part.casefold() for term in ("rahat", "çalış", "calis"))), None)
+            # Pegadrom's live cards vary by layout: time/distance can be on
+            # the date line, a following line, or embedded in the metadata row.
+            time_matches = re.findall(r"(?<![0-9])([0-9]{1,2}\.[0-9]{2}(?:\.[0-9]{2})?)(?![0-9])", context_text)
+            total_time = time_matches[0] if time_matches else None
+            distance_match = re.search(r"\b([0-9]{3,4})\s*m\b", context_text, re.I)
+            split_line = " ".join(line for line in context_lines
+                                  if re.search(r"\b(?:1200|1000|800|600|400|200)\s*:", line))
             split_times = {f"{m.group(1)}m": m.group(2) for m in SPLIT_TIME.finditer(split_line)}
+            if not distance_match and split_times:
+                inferred_distance = max(int(k[:-1]) for k in split_times)
+            else:
+                inferred_distance = int(distance_match.group(1)) if distance_match else None
+            surface_terms = {"kum": "Kum", "çim": "Çim", "cim": "Çim", "sentetik": "Sentetik"}
+            type_terms = {"galop": "Galop", "sprint": "Sprint", "kenter": "Kenter", "canter": "Canter"}
+            condition_terms = {"hafif": "Hafif", "normal": "Normal", "nemli": "Nemli",
+                               "ıslak": "Islak", "islak": "Islak", "ağır": "Ağır",
+                               "agir": "Ağır", "çok ağır": "Çok ağır", "cok agir": "Çok ağır"}
+            metadata_line = ""
+            for line in context_lines:
+                folded = line.casefold()
+                has_surface = any(term in folded for term in surface_terms)
+                has_type = any(term in folded for term in type_terms)
+                if has_surface and has_type and not re.search(r"\bkg\b", line, re.I):
+                    metadata_line = line
+                    break
+            metadata_parts = [part.strip() for part in metadata_line.split("/") if part.strip()]
+            metadata_parts = [part for part in metadata_parts
+                              if not re.fullmatch(r"(?:[0-9]{1,2}\.[0-9]{2}(?:\.[0-9]{2})?|[0-9]{3,4}\s*m)", part, re.I)]
+            venue_and_track = next((part for part in metadata_parts
+                                    if part.casefold() not in surface_terms
+                                    and part.casefold() not in type_terms
+                                    and part.casefold() not in condition_terms
+                                    and part.casefold() not in {"iç", "ic", "dış", "dis", "rahat", "çalışarak", "calisarak"}), None)
+            surface = next((label for part in metadata_parts for term, label in surface_terms.items()
+                            if term == part.casefold()), None)
+            workout_type = next((label for part in metadata_parts for term, label in type_terms.items()
+                                 if term == part.casefold()), None)
+            condition = next((label for part in metadata_parts for term, label in condition_terms.items()
+                              if part.casefold() == term), None)
+            inside_outside = next((part for part in metadata_parts
+                                   if part.casefold() in {"iç", "ic", "dış", "dis"}), None)
+            effort = next((part for part in reversed(metadata_parts)
+                           if any(term in part.casefold() for term in ("rahat", "çalış", "calis"))), None)
             records.append({
                 "source": "pegadrom_daily_galop_feed",
                 "source_url": source_url,
@@ -292,16 +301,15 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
                 "horse_name": horse_name,
                 "horse_profile_url": profile_url,
                 "workout_date": _date_iso(date_text),
-                "total_time": total_time_match.group(0) if total_time_match else None,
-                "distance_m": int(distance_match.group(1)) if distance_match else
-                               (max((int(k[:-1]) for k in split_times), default=None)),
-                "venue_and_track": metadata[0] if metadata else None,
-                "surface": metadata[1] if len(metadata) > 1 else None,
-                "workout_type": metadata[2] if len(metadata) > 2 else None,
+                "total_time": total_time,
+                "distance_m": inferred_distance,
+                "venue_and_track": venue_and_track,
+                "surface": surface,
+                "workout_type": workout_type,
                 "track_condition": condition,
                 "inside_outside": inside_outside,
                 "effort": effort,
-                "metadata_parts": metadata,
+                "metadata_parts": metadata_parts,
                 "split_times": split_times,
                 "jockey": jockey,
                 "carried_weight": carried_weight,
