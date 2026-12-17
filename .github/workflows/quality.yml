@@ -106,6 +106,10 @@ jobs:
             status=$?
             echo "Secondary archive returned exit code $status; preserving its detailed JSON report."
           fi
+      - name: Build compact mobile dashboard search index
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          python scripts/build_dashboard.py
       - name: Persist newly collected race rows
         if: always() && github.event_name != 'pull_request'
         run: |
