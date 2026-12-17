@@ -107,7 +107,7 @@ jobs:
           if [ -n "$TJK_START_DATE" ] && [ -n "$TJK_END_DATE" ]; then
             tjk-data archive-ganyanmetrik --start-date "$TJK_START_DATE" --end-date "$TJK_END_DATE" --max-days "${TJK_MAX_DAYS:-7}" --max-profiles 300 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
           elif [ -z "$TJK_START_DATE" ] && [ -z "$TJK_END_DATE" ]; then
-            tjk-data archive-ganyanmetrik --backfill --max-days "${TJK_MAX_DAYS:-30}" --max-profiles 100 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
+            tjk-data archive-ganyanmetrik --backfill --max-days "${TJK_MAX_DAYS:-30}" --max-profiles 300 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
           else
             echo '{"error":"start_date and end_date must both be supplied"}' > ganyanmetrik-archive-report.json
             exit 2
@@ -216,7 +216,7 @@ jobs:
           from pathlib import Path
           files = ["tjk-pdf-archive-report.json", "tjk-secondary-archive-report.json", "tjk-crawl-report.json",
                    "tjk-horses-report.json", "tjk-workouts-report.json", "ganyanmetrik-archive-report.json",
-                   "tjk-pagination-diagnostic.json"]
+                   "pegadrom-archive-report.json", "tjk-pagination-diagnostic.json"]
           lines = ["## TJK archive run summary", "", "| Report | Status / key counts |", "|---|---|"]
           failures = 0
           for name in files:
@@ -264,6 +264,9 @@ jobs:
             data/ganyanmetrik-results.jsonl
             data/ganyanmetrik-results-horses.jsonl
             data/ganyanmetrik-results-workouts.jsonl
+            data/pegadrom-results-horses.jsonl
+            data/pegadrom-results-workouts.jsonl
+            pegadrom-archive-report.json
             ganyanmetrik-archive-report.json
             data/tjk-horses.jsonl
             data/tjk-workouts.jsonl
