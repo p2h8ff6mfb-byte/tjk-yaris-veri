@@ -249,19 +249,19 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
             next_date = next((pos for pos in date_positions if pos > idx), len(lines))
             context_lines = [remainder or ""] + lines[idx + 1:next_date]
             context_text = " ".join(context_lines)
-            total_time_match = re.search(r"(?<![0-9])(?:\\d+\\.\\d{2}\\.\\d{2}|\\d+\\.\\d{2})(?![0-9])", context_text)
-            distance_match = re.search(r"\\b(\\d{3,4})\\s*m\\b", context_text, re.I)
+            total_time_match = re.search(r"(?<![0-9])(?:\d+\.\d{2}\.\d{2}|\d+\.\d{2})(?![0-9])", context_text)
+            distance_match = re.search(r"\b(\d{3,4})\s*m\b", context_text, re.I)
             split_line = next((line for line in context_lines
-                               if re.search(r"\\b(?:1200|1000|800|600|400|200)\\s*:", line)), "")
+                               if re.search(r"\b(?:1200|1000|800|600|400|200)\s*:", line)), "")
             # Choose the slash-delimited row containing both a known surface
             # and workout type; exclude jockey/weight and split-time rows.
             surface_terms = ("kum", "çim", "cim", "sentetik")
             type_terms = ("galop", "sprint", "kenter", "canter")
             metadata_candidates = []
             for line in context_lines:
-                if "/" not in line or re.search(r"\\bkg\\b", line, re.I):
+                if "/" not in line or re.search(r"\bkg\b", line, re.I):
                     continue
-                if re.search(r"\\b(?:1200|1000|800|600|400|200)\\s*:", line):
+                if re.search(r"\b(?:1200|1000|800|600|400|200)\s*:", line):
                     continue
                 parts = [part.strip() for part in line.split("/") if part.strip()]
                 folded = line.casefold()
@@ -273,7 +273,7 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
                 part = part.strip()
                 if not part:
                     continue
-                if re.fullmatch(r"(?:\\d+\\.\\d{2}(?:\\.\\d{2})?|\\d{3,4}\\s*m)", part, re.I):
+                if re.fullmatch(r"(?:\d+\.\d{2}(?:\.\d{2})?|\d{3,4}\s*m)", part, re.I):
                     continue
                 metadata.append(part)
             remaining = metadata[3:]
