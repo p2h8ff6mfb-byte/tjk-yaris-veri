@@ -54,49 +54,9 @@ jobs:
               conn.commit()
           print("PostgreSQL schema initialized.")
           PY
-      - name: Inspect live TJK pagination
-        timeout-minutes: 2
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
-        continue-on-error: true
-        run: tjk-data inspect-pagination --delay 0 --timeout 8 > tjk-pagination-diagnostic.json
-      - name: Publish pagination diagnostic immediately
-        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]'))
-        uses: actions/upload-artifact@v4
-        with:
-          name: tjk-pagination-diagnostic-early
-          path: tjk-pagination-diagnostic.json
-          if-no-files-found: warn
-      - name: Archive all TJK venues and result PDFs
-        timeout-minutes: 5
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
-        continue-on-error: true
-        env:
-          TJK_START_DATE: ${{ inputs.start_date }}
-          TJK_END_DATE: ${{ inputs.end_date }}
-          TJK_MAX_DAYS: ${{ inputs.max_days }}
-        run: |
-          mkdir -p data
-          if [ -n "$TJK_START_DATE" ] && [ -n "$TJK_END_DATE" ]; then
-            if tjk-data archive-results-day --start-date "$TJK_START_DATE" --end-date "$TJK_END_DATE" --max-days "${TJK_MAX_DAYS:-7}" --delay 20 --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json; then
-              echo "PDF archive command completed."
-            else
-              status=$?
-              printf '{"exit_code":%s,"error":"PDF archive command failed; inspect step logs"}\n' "$status" > tjk-pdf-archive-report.json
-            fi
-          elif [ -z "$TJK_START_DATE" ] && [ -z "$TJK_END_DATE" ]; then
-            if tjk-data archive-results-day --days-back 1 --delay 20 --export data/tjk-daily-results-pdfs.jsonl > tjk-pdf-archive-report.json; then
-              echo "PDF archive command completed."
-            else
-              status=$?
-              printf '{"exit_code":%s,"error":"PDF archive command failed; inspect step logs"}\n' "$status" > tjk-pdf-archive-report.json
-            fi
-          else
-            echo '{"error":"start_date and end_date must both be supplied"}' > tjk-pdf-archive-report.json
-            exit 2
-          fi
       - name: Archive GanyanMetrik historical results, horse histories and workouts
         timeout-minutes: 15
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-archive]')
         continue-on-error: true
         env:
           TJK_START_DATE: ${{ inputs.start_date }}
@@ -114,14 +74,14 @@ jobs:
           fi
       - name: Archive Pegadrom horse profiles, pedigrees and workouts
         timeout-minutes: 5
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-archive]')
         continue-on-error: true
         run: |
           mkdir -p data
           tjk-data archive-pegadrom --max-profiles 100 --max-galop-pages 50 --timeout 15 --profile-delay 0.5 --export data/pegadrom-results.jsonl > pegadrom-archive-report.json
       - name: Archive results from secondary public mirror
         timeout-minutes: 20
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-archive]')
         continue-on-error: true
         env:
           TJK_START_DATE: ${{ inputs.start_date }}
@@ -146,45 +106,10 @@ jobs:
             status=$?
             echo "Secondary archive returned exit code $status; preserving its detailed JSON report."
           fi
-      - name: Crawl live TJK historical races
-        timeout-minutes: 10
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
-        continue-on-error: true
-        run: |
-          mkdir -p data
-          if tjk-data crawl-races --max-pages 30 --delay 5 --export data/tjk-race-archive.jsonl > tjk-crawl-report.json; then
-            echo "Race crawl command completed."
-          else
-            status=$?
-            printf '{"exit_code":%s,"error":"race crawl command failed; inspect step logs"}\n' "$status" > tjk-crawl-report.json
-          fi
-      - name: Crawl horse master and workout archives
-        timeout-minutes: 20
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
-        continue-on-error: true
-        run: |
-          mkdir -p data
-          set +e
-          if tjk-data crawl-source --source horse_query --max-pages 30 --delay 5 --export data/tjk-horses.jsonl > tjk-horses-report.json; then
-            horse_status=0
-          else
-            horse_status=$?
-            printf '{"exit_code":%s,"error":"horse crawl command failed; inspect step logs"}\n' "$horse_status" > tjk-horses-report.json
-          fi
-          if tjk-data crawl-source --source workout_stats --max-pages 30 --delay 5 --export data/tjk-workouts.jsonl > tjk-workouts-report.json; then
-            workout_status=0
-          else
-            workout_status=$?
-            printf '{"exit_code":%s,"error":"workout crawl command failed; inspect step logs"}\n' "$workout_status" > tjk-workouts-report.json
-          fi
-          echo "{\"horse_query_exit\":$horse_status,\"workout_stats_exit\":$workout_status}"
-          if [ "$horse_status" -ne 0 ] || [ "$workout_status" -ne 0 ]; then
-            exit 1
-          fi
       - name: Persist newly collected race rows
         if: always() && github.event_name != 'pull_request'
         run: |
-          if [ -s data/tjk-race-archive.jsonl ] || [ -s data/tjk-daily-results-pdfs.jsonl ] || [ -s data/tjk-daily-results-pdfs-runners.jsonl ] || [ -s data/tjk-secondary-results.jsonl ] || [ -s data/tjk-horses.jsonl ] || [ -s data/tjk-workouts.jsonl ] || [ -s data/ganyanmetrik-results.jsonl ] || [ -s data/ganyanmetrik-results-horses.jsonl ] || [ -s data/ganyanmetrik-results-workouts.jsonl ] || [ -s data/pegadrom-results-horses.jsonl ] || [ -s data/pegadrom-results-workouts.jsonl ] || [ -s data/pegadrom-results-galops.jsonl ]; then
+          if [ -s data/tjk-secondary-results.jsonl ] || [ -s data/ganyanmetrik-results.jsonl ] || [ -s data/ganyanmetrik-results-horses.jsonl ] || [ -s data/ganyanmetrik-results-workouts.jsonl ] || [ -s data/pegadrom-results-horses.jsonl ] || [ -s data/pegadrom-results-workouts.jsonl ] || [ -s data/pegadrom-results-galops.jsonl ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A data/
@@ -214,9 +139,8 @@ jobs:
           import json
           import os
           from pathlib import Path
-          files = ["tjk-pdf-archive-report.json", "tjk-secondary-archive-report.json", "tjk-crawl-report.json",
-                   "tjk-horses-report.json", "tjk-workouts-report.json", "ganyanmetrik-archive-report.json",
-                   "pegadrom-archive-report.json", "tjk-pagination-diagnostic.json"]
+          files = ["tjk-secondary-archive-report.json", "ganyanmetrik-archive-report.json",
+                   "pegadrom-archive-report.json"]
           lines = ["## TJK archive run summary", "", "| Report | Status / key counts |", "|---|---|"]
           failures = 0
           for name in files:
@@ -255,10 +179,6 @@ jobs:
         with:
           name: tjk-live-crawl
           path: |
-            tjk-pagination-diagnostic.json
-            data/tjk-race-archive.jsonl
-            data/tjk-daily-results-pdfs.jsonl
-            data/tjk-daily-results-pdfs-runners.jsonl
             data/tjk-secondary-results.jsonl
             tjk-secondary-archive-report.json
             data/ganyanmetrik-results.jsonl
@@ -269,10 +189,4 @@ jobs:
             data/pegadrom-results-galops.jsonl
             pegadrom-archive-report.json
             ganyanmetrik-archive-report.json
-            data/tjk-horses.jsonl
-            data/tjk-workouts.jsonl
-            tjk-horses-report.json
-            tjk-workouts-report.json
-            tjk-pdf-archive-report.json
-            tjk-crawl-report.json
           if-no-files-found: warn
