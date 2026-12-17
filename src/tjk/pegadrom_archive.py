@@ -251,8 +251,11 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
             context_text = " ".join(context_lines)
             # Pegadrom's live cards vary by layout: time/distance can be on
             # the date line, a following line, or embedded in the metadata row.
-            time_matches = re.findall(r"(?<![0-9])([0-9]{1,2}\.[0-9]{2}(?:\.[0-9]{2})?)(?![0-9])", context_text)
-            total_time = time_matches[0] if time_matches else None
+            time_line = next((line for line in context_lines
+                              if not re.search(r"\b(?:1200|1000|800|600|400|200)\s*:", line)
+                              and re.search(r"(?<![0-9])[0-9]{1,2}\.[0-9]{2}(?:\.[0-9]{2})?(?![0-9])", line)), "")
+            time_match = re.search(r"(?<![0-9])([0-9]{1,2}\.[0-9]{2}(?:\.[0-9]{2})?)(?![0-9])", time_line)
+            total_time = time_match.group(1) if time_match else None
             distance_match = re.search(r"\b([0-9]{3,4})\s*m\b", context_text, re.I)
             split_line = " ".join(line for line in context_lines
                                   if re.search(r"\b(?:1200|1000|800|600|400|200)\s*:", line))
@@ -278,12 +281,12 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
             metadata_parts = [part for part in metadata_parts
                               if not re.fullmatch(r"(?:[0-9]{1,2}\.[0-9]{2}(?:\.[0-9]{2})?|[0-9]{3,4}\s*m)", part, re.I)]
             venue_and_track = next((part for part in metadata_parts
-                                    if part.casefold() not in surface_terms
+                                    if not any(part.casefold().startswith(term) for term in surface_terms)
                                     and part.casefold() not in type_terms
                                     and part.casefold() not in condition_terms
                                     and part.casefold() not in {"iç", "ic", "dış", "dis", "rahat", "çalışarak", "calisarak"}), None)
             surface = next((label for part in metadata_parts for term, label in surface_terms.items()
-                            if term == part.casefold()), None)
+                            if part.casefold().startswith(term)), None)
             workout_type = next((label for part in metadata_parts for term, label in type_terms.items()
                                  if term == part.casefold()), None)
             condition = next((label for part in metadata_parts for term, label in condition_terms.items()
