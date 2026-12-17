@@ -291,7 +291,7 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
                                  if term == part.casefold()), None)
             condition = next((label for part in metadata_parts for term, label in condition_terms.items()
                               if part.casefold() == term), None)
-            inside_match = re.search(r"(?:^|/)\s*(iç|ic|dış|dis)\s*(?:/|$)", metadata_line, re.I)
+            inside_match = re.search(r"(?:^|[/\\-])\s*(iç|ic|dış|dis)\s*(?:[/\\-]|$)", metadata_line, re.I)
             inside_outside = inside_match.group(1).capitalize() if inside_match else None
             effort = next((part for part in reversed(metadata_parts)
                            if any(term in part.casefold() for term in ("rahat", "çalış", "calis"))), None)
