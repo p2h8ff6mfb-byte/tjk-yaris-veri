@@ -118,7 +118,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p data
-          tjk-data archive-pegadrom --max-profiles 100 --timeout 15 --profile-delay 0.5 --export data/pegadrom-results.jsonl > pegadrom-archive-report.json
+          tjk-data archive-pegadrom --max-profiles 100 --max-galop-pages 50 --timeout 15 --profile-delay 0.5 --export data/pegadrom-results.jsonl > pegadrom-archive-report.json
       - name: Archive results from secondary public mirror
         timeout-minutes: 20
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
@@ -184,7 +184,7 @@ jobs:
       - name: Persist newly collected race rows
         if: always() && github.event_name != 'pull_request'
         run: |
-          if [ -s data/tjk-race-archive.jsonl ] || [ -s data/tjk-daily-results-pdfs.jsonl ] || [ -s data/tjk-daily-results-pdfs-runners.jsonl ] || [ -s data/tjk-secondary-results.jsonl ] || [ -s data/tjk-horses.jsonl ] || [ -s data/tjk-workouts.jsonl ] || [ -s data/ganyanmetrik-results.jsonl ] || [ -s data/ganyanmetrik-results-horses.jsonl ] || [ -s data/ganyanmetrik-results-workouts.jsonl ] || [ -s data/pegadrom-results-horses.jsonl ] || [ -s data/pegadrom-results-workouts.jsonl ]; then
+          if [ -s data/tjk-race-archive.jsonl ] || [ -s data/tjk-daily-results-pdfs.jsonl ] || [ -s data/tjk-daily-results-pdfs-runners.jsonl ] || [ -s data/tjk-secondary-results.jsonl ] || [ -s data/tjk-horses.jsonl ] || [ -s data/tjk-workouts.jsonl ] || [ -s data/ganyanmetrik-results.jsonl ] || [ -s data/ganyanmetrik-results-horses.jsonl ] || [ -s data/ganyanmetrik-results-workouts.jsonl ] || [ -s data/pegadrom-results-horses.jsonl ] || [ -s data/pegadrom-results-workouts.jsonl ] || [ -s data/pegadrom-results-galops.jsonl ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A data/
@@ -239,7 +239,7 @@ jobs:
                       brief = ", ".join(f"{k}={v}" for k, v in details.items()
                                         if k in {"pdfs_archived", "pdfs_found", "venues_discovered", "runner_rows_exported",
                                                  "pages_fetched", "records_exported", "records_seen", "result_pages_seen", "result_pages_added", "horse_profiles_seen", "horse_profiles_added",
-                                                 "workout_rows_added", "profiles_seen", "profiles_added", "profile_candidates", "exit_code", "errors"})
+                                                 "workout_rows_added", "profiles_seen", "profiles_added", "profile_candidates", "galop_pages_attempted", "galop_records_seen", "galop_rows_added", "exit_code", "errors"})
                       lines.append(f"| {name} | {brief or data.get('error', 'report present')} |")
               except Exception as exc:
                   lines.append(f"| {name} | unreadable: {exc} |")
