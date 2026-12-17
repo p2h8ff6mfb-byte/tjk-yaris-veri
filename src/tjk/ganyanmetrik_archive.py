@@ -201,7 +201,7 @@ def append_workout_rows(profiles: list[dict], export_path: str) -> int:
                         "row_index": row_index,
                         "workout": row,
                     }
-                    stream.write(json.dumps(record, ensure_ascii=False) + "\\n")
+                    stream.write(json.dumps(record, ensure_ascii=False) + "\n")
                     seen.add(key)
                     added += 1
     return added
