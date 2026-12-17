@@ -98,14 +98,24 @@ jobs:
         timeout-minutes: 10
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
+        env:
+          TJK_START_DATE: ${{ inputs.start_date }}
+          TJK_END_DATE: ${{ inputs.end_date }}
+          TJK_MAX_DAYS: ${{ inputs.max_days }}
         run: |
           mkdir -p data
-          if tjk-data archive-ganyanmetrik --date "$(TZ=Europe/Istanbul date +%d/%m/%Y)" --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json; then
-            echo "GanyanMetrik archive completed."
+          today="$(TZ=Europe/Istanbul date +%d/%m/%Y)"
+          if [ -n "$TJK_START_DATE" ] && [ -n "$TJK_END_DATE" ]; then
+            start="$TJK_START_DATE"
+            end="$TJK_END_DATE"
+          elif [ -z "$TJK_START_DATE" ] && [ -z "$TJK_END_DATE" ]; then
+            start="$(TZ=Europe/Istanbul date -d '6 days ago' +%d/%m/%Y)"
+            end="$today"
           else
-            status=$?
-            echo "GanyanMetrik returned exit code $status; preserving its detailed JSON report."
+            echo '{"error":"start_date and end_date must both be supplied"}' > ganyanmetrik-archive-report.json
+            exit 2
           fi
+          tjk-data archive-ganyanmetrik --start-date "$start" --end-date "$end" --max-days "${TJK_MAX_DAYS:-7}" --max-profiles 75 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json || echo "GanyanMetrik archive returned a non-zero status; detailed report preserved."
       - name: Archive results from secondary public mirror
         timeout-minutes: 20
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
