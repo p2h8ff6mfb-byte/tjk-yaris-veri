@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tjk.ganyanmetrik_archive import (append_profiles, parse_profile, parse_result_day, parse_results_index)
+from tjk.ganyanmetrik_archive import (append_profiles, parse_profile, parse_result_day, parse_results_index, select_backfill_pages)
 
 
 class GanyanMetrikArchiveTests(unittest.TestCase):
@@ -41,6 +41,23 @@ class GanyanMetrikArchiveTests(unittest.TestCase):
         result = parse_result_day(html, "https://www.ganyanmetrik.com/y/adana/2026-12-16")
         self.assertEqual(len(result["horses"]), 2)
         self.assertEqual(result["horses"][0]["horse_name"], "HORSE ONE")
+
+
+    def test_backfill_selects_oldest_unarchived_dates_in_bounded_batches(self):
+        index = [
+            {"source_url": f"https://www.ganyanmetrik.com/y/ankara/2026-12-0{d}",
+             "race_date": f"2026-12-0{d}"} for d in (1, 2, 3, 4)
+        ]
+        selected = select_backfill_pages(index, {index[0]["source_url"]}, max_days=2)
+        self.assertEqual({x["race_date"] for x in selected}, {"2026-12-02", "2026-12-03"})
+
+    def test_backfill_refreshes_latest_dates_after_history_is_archived(self):
+        index = [
+            {"source_url": f"https://www.ganyanmetrik.com/y/ankara/2026-12-0{d}",
+             "race_date": f"2026-12-0{d}"} for d in (1, 2, 3, 4)
+        ]
+        selected = select_backfill_pages(index, {x["source_url"] for x in index}, max_days=2)
+        self.assertEqual({x["race_date"] for x in selected}, {"2026-12-03", "2026-12-04"})
 
     def test_rejects_non_profile_url(self):
         with self.assertRaises(ValueError):
