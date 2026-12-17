@@ -5,7 +5,8 @@ from datetime import date
 from pathlib import Path
 
 from tjk.pegadrom_archive import (
-    append_profiles, append_workout_rows, parse_profile, parse_profile_links, select_profiles_for_refresh,\n    parse_galop_page_links, parse_galop_page, append_galop_records,
+    append_profiles, append_workout_rows, parse_profile, parse_profile_links, select_profiles_for_refresh,
+    parse_galop_page_links, parse_galop_page, append_galop_records,
 )
 
 
