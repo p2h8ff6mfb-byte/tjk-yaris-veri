@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 
 from tjk.pegadrom_archive import (
-    append_profiles, append_workout_rows, parse_profile, parse_profile_links,\n    select_profiles_for_refresh,
+    append_profiles, append_workout_rows, parse_profile, parse_profile_links,
+    select_profiles_for_refresh,
 )
 
 
