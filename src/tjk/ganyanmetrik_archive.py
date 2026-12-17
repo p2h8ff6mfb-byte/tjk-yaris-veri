@@ -117,6 +117,19 @@ def parse_results_index(html: str) -> list[dict]:
     return list(found.values())
 
 
+
+def select_backfill_pages(index: list[dict], archived_urls: set[str],
+                          max_days: int = 7) -> list[dict]:
+    """Choose the oldest unarchived result dates; refresh recent dates when caught up."""
+    pending = [item for item in index if item.get("source_url") not in archived_urls]
+    if pending:
+        chosen_dates = sorted({item["race_date"] for item in pending})[:max_days]
+        return [item for item in pending if item["race_date"] in set(chosen_dates)]
+    recent_dates = sorted({item["race_date"] for item in index}, reverse=True)[:max_days]
+    recent_set = set(recent_dates)
+    return [item for item in index if item["race_date"] in recent_set]
+
+
 def parse_result_day(html: str, source_url: str) -> dict:
     """Extract every linked horse profile from a GanyanMetrik daily result page."""
     if not source_url.startswith(BASE + "/y/"):
