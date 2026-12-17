@@ -53,14 +53,17 @@ class SecondaryArchiveTests(unittest.TestCase):
         self.assertEqual(profile["owner"], "OWNER")
         self.assertEqual(profile["trainer"], "TRAINER")
 
-    def test_profile_archive_deduplicates(self):
-        profile = {"source_url": "https://tjkbulten.com/at/123/sample", "horse_name": "SAMPLE"}
+    def test_profile_archive_deduplicates_per_day_and_keeps_new_snapshots(self):
+        profile = {"source_url": "https://tjkbulten.com/at/123/sample",
+                   "horse_name": "SAMPLE", "snapshot_date": "2026-12-16"}
+        next_day = dict(profile, snapshot_date="2026-12-17")
         with tempfile.TemporaryDirectory() as directory:
             target = str(Path(directory) / "horses.jsonl")
             self.assertEqual(append_profiles([profile], target), 1)
             self.assertEqual(append_profiles([profile], target), 0)
+            self.assertEqual(append_profiles([next_day], target), 1)
             saved = [json.loads(line) for line in Path(target).read_text(encoding="utf-8").splitlines()]
-            self.assertEqual(len(saved), 1)
+            self.assertEqual(len(saved), 2)
 
 
 if __name__ == "__main__":
