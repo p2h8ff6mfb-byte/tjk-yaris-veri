@@ -13,7 +13,7 @@ table{width:100%;border-collapse:collapse;font-size:12px;display:block;overflow-
 </style></head><body>
 <header><div class="wrap"><h1>🏇 Yarış Veri Merkezi</h1><p>At geçmişi · galop/idman · sonuçlar · jokey · kilo · takı · orijin</p></div></header>
 <main class="wrap">
-<div class="stats"><div class="stat"><b id="horseCount">—</b><span>At profili</span></div><div class="stat"><b id="raceCount">—</b><span>Arşiv yarış satırı</span></div><div class="stat"><b id="workoutCount">—</b><span>At başına galop kaydı</span></div></div>
+<div class="stats"><div class="stat"><b id="horseCount">—</b><span>At profili</span></div><div class="stat"><b id="raceCount">—</b><span>Arşiv yarış satırı</span></div><div class="stat"><b id="workoutCount">—</b><span>Galop / idman kaydı</span></div></div>
 <div class="panel"><div class="row"><input id="search" placeholder="At adı ara (ör. STORMER)"><select id="venue"><option value="">Tüm hipodromlar</option></select></div><div class="tabs"><button id="horseTab" class="active">At arşivi</button><button id="raceTab">Yarış sonuçları</button></div><p id="status">Arşiv indeksi yükleniyor…</p></div>
 <section id="horses"></section><section id="races" class="hidden"></section>
 <p class="notice">Kaynaklar: GanyanMetrik, Pegadrom ve TJK Bülten ikincil sonuç aynası. Aynadaki kayıtlar resmî TJK doğrulaması değildir. Eksik alanlar tahmin edilmez. Veri güncellemesi GitHub Actions çalışmasına bağlıdır.</p>
@@ -27,11 +27,11 @@ function setTab(t){tab=t;$("horseTab").classList.toggle("active",t==="horses");$
 function render(){
  if(!data)return;const q=$("search").value.trim().toLocaleLowerCase("tr");const v=$("venue").value;
  if(tab==="horses"){
-  const list=data.horses.filter(h=>(!q||h.name.toLocaleLowerCase("tr").includes(q)||h.pedigree.toLocaleLowerCase("tr").includes(q))&&(!v||h.career.some(r=>(r["Hipodrom"]||r["Şehir"]||"")===v)));
+  const list=data.horses.filter(h=>(!q||String(h.name??"").toLocaleLowerCase("tr").includes(q)||String(h.pedigree??"").toLocaleLowerCase("tr").includes(q))&&(!v||h.career.some(r=>(r["Hipodrom"]||r["Şehir"]||"")===v)));
   $("horses").innerHTML=list.slice(0,100).map(h=>'<div class="panel"><div class="item"><strong>'+esc(h.name)+'</strong><div class="meta">'+esc(h.pedigree||"Orijin bilgisi yok")+'</div>'+h.sources.map(s=>'<span class="pill">'+esc(s)+'</span>').join("")+(h.profile?'<div class="meta"><a target="_blank" rel="noopener" href="'+esc(h.profile)+'">Kaynak profili ↗</a></div>':"")+'</div><b>Son yarış kayıtları</b>'+table(h.career.slice(0,5),["Tarih","Hipodrom","Mesafe","Jokey","Kilo","Sonuç","Derece","Gny"])+'<b>Son galop / idman</b>'+table(h.workouts.slice(0,6),["Tarih","Hipodrom","İdman","1000","800","600","400","Pist","İdman jokeyi"])+'</div>').join("")||'<div class="panel">Eşleşme bulunamadı.</div>';
   $("status").textContent=list.length+" at bulundu (ilk 100 gösterilir).";
  }else{
-  const list=data.races.filter(r=>(!q||r.horse.toLocaleLowerCase("tr").includes(q)||r.jockey.toLocaleLowerCase("tr").includes(q))&&(!v||r.venue===v));
+  const list=data.races.filter(r=>(!q||String(r.horse??"").toLocaleLowerCase("tr").includes(q)||String(r.jockey??"").toLocaleLowerCase("tr").includes(q))&&(!v||r.venue===v));
   $("races").innerHTML='<div class="panel">'+table(list.slice(0,300),["date","venue","race","horse","finish","jockey","weight","time","odds","agf","handicap","equipment"])+'</div>';
   $("status").textContent=list.length+" yarış satırı bulundu (ilk 300 gösterilir).";
  }
