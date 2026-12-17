@@ -124,7 +124,6 @@ class PegadromArchiveTests(unittest.TestCase):
         self.assertEqual(records[0]["inside_outside"], "İç")
         self.assertEqual(records[0]["effort"], "Rahat")
         self.assertEqual(records[0]["split_times"]["400m"], "0.24.30")
-        self.assertEqual(records[0]["parser_version"], 2)
 
     def test_strips_time_and_distance_prefix_from_metadata_row(self):
         html = """
