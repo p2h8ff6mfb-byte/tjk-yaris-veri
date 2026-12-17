@@ -53,9 +53,13 @@ def parse_profile(html: str, source_url: str) -> dict:
         if len(rows) < 2:
             continue
         headers = rows[0]
-        header_text = " ".join(headers).casefold()
-        kind = "workouts" if any(term in header_text for term in
-                                  ("galop", "çaba", "ara derece", "merkez", "iç/dış", "kilo/ap")) else "career"
+        header_text = " ".join(headers).casefold().replace("ı", "i")
+        workout_markers = ("galop", "idman", "calisma", "efor", "ara derece",
+                           "ic/dis", "kilo/ap", "merkez", "kaynak", "sure")
+        marker_hits = sum(term in header_text for term in workout_markers)
+        # Race-history tables also contain date/venue/distance/time; require
+        # multiple workout-specific columns to avoid false classification.
+        kind = "workouts" if marker_hits >= 2 else "career"
         mapped = []
         for values in rows[1:]:
             mapped.append({headers[i] if i < len(headers) else f"column_{i+1}": value
@@ -96,7 +100,23 @@ def fetch_page(url: str, session=None, delay_seconds: float = 1.0, timeout: int 
 def fetch_profile(url: str, session=None, delay_seconds: float = 1.0, timeout: int = 20) -> dict:
     if not _allowed_url(url, r"/at/[0-9]+/?"):
         raise ValueError("Only Pegadrom horse profile URLs are accepted")
-    return parse_profile(fetch_page(url, session, delay_seconds, timeout), url)
+    # Pegadrom separates career and galop content into profile tabs. Fetch
+    # both views explicitly; preserve the query-view provenance in each table.
+    career_html = fetch_page(url, session, delay_seconds, timeout)
+    profile = parse_profile(career_html, url)
+    galop_url = url.rstrip("/") + "?tab=galop"
+    try:
+        galop_html = fetch_page(galop_url, session, delay_seconds, timeout)
+        galop_profile = parse_profile(galop_html, url)
+        for table in galop_profile.get("tables", []):
+            if table.get("kind") == "workouts" and table not in profile["tables"]:
+                table["view"] = "galop"
+                profile["tables"].append(table)
+        profile["galop_view_fetched"] = True
+    except requests.RequestException as exc:
+        profile["galop_view_fetched"] = False
+        profile["galop_view_error"] = f"{type(exc).__name__}: {exc}"
+    return profile
 
 
 def append_profiles(profiles: list[dict], export_path: str) -> int:
