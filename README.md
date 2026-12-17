@@ -250,3 +250,13 @@ Pegadrom galop ayrıştırma ve indirme paketi düzeltmeleri doğrulama taramas�
 
 
 Galop parser regression fix verification run.
+
+## Mobil arayüz
+
+At geçmişi, galop/idman ve yarış sonuçlarını telefondan aramak için `docs/index.html` arayüzü eklendi. GitHub Actions, arşiv dosyalarından küçük bir arama indeksi (`data/dashboard-index.json`) üretir.
+
+**GitHub Pages'i bir kez açın:** Depoda **Settings → Pages → Build and deployment → Deploy from a branch** seçin; Branch olarak `main`, klasör olarak `/docs` seçip Save'e dokunun. Ardından site adresi:
+
+`https://p2h8ff6mfb-byte.github.io/tjk-yaris-veri/`
+
+İndeks, arşiv iş akışının sonraki başarılı çalışmasında üretilip depoya kaydedilir. Sayfa yüklenmezse önce [Actions](https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri/actions) içindeki en son `quality` çalışmasının tamamlanmasını bekleyin.
