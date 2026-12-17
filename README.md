@@ -225,3 +225,20 @@ runs enrich the archive from the profiles currently exposed on the index pages.
 
 
 <!-- Pegadrom archive activation [run-tjk] -->
+
+
+### Daily Pegadrom galop feed
+
+The Pegadrom adapter also reads the race-specific pages linked from
+`https://www.pegadrom.com/galoplar`. These pages expose runner-by-runner
+workout history with workout date, total time, distance, split times, venue,
+surface, workout type, track condition, inside/outside, effort, jockey, carried
+weight, recent form, and Pegadrom's derived score fields where displayed.
+
+The new output is `data/pegadrom-results-galops.jsonl`. It is deduplicated by
+horse and workout details across race pages, so the same workout shown for a
+horse entered in multiple races is stored once. The source page and horse
+profile URL remain attached for traceability. This feed is a third-party view
+of data Pegadrom identifies as originating from TJK; it is not an independent
+measurement source. The scheduled collector checks up to 50 linked race pages
+per run.
