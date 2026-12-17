@@ -264,7 +264,7 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
                 part = part.strip()
                 if not part:
                     continue
-                if re.fullmatch(r"(?:\\d+\\.\\d{2}(?:\\.\\d{2})?|\\d{3,4}\\s*m)", part, re.I):
+                if re.fullmatch(r"(?:\d+\.\d{2}(?:\.\d{2})?|\d{3,4}\s*m)", part, re.I):
                     continue
                 metadata.append(part)
             remaining = metadata[3:]
