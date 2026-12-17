@@ -13,7 +13,7 @@ from .pdf_archive import fetch_result_pdf, append_pdf_archive
 from .daily_archive import archive_date, archive_recent_days, archive_date_range
 from .secondary_archive import VENUES, fetch_results, append_records, fetch_horse_profile, append_profiles
 from .ganyanmetrik_archive import fetch_results_index, fetch_result_day, fetch_profile as fetch_ganyan_profile, append_profiles as append_ganyan_profiles, append_workout_rows, select_backfill_pages
-from .pegadrom_archive import fetch_page as fetch_pegadrom_page, fetch_profile as fetch_pegadrom_profile, parse_profile_links, append_profiles as append_pegadrom_profiles, append_workout_rows as append_pegadrom_workouts, select_profiles_for_refresh
+from .pegadrom_archive import fetch_page as fetch_pegadrom_page, fetch_profile as fetch_pegadrom_profile, parse_profile_links, append_profiles as append_pegadrom_profiles, append_workout_rows as append_pegadrom_workouts, select_profiles_for_refresh, parse_galop_page_links, parse_galop_page, append_galop_records
 
 
 def parse_tjk_date(value: str) -> date:
@@ -33,7 +33,7 @@ def main() -> int:
     parser.add_argument("--source", help="TJK source key, e.g. horse_query or workout_stats")
     parser.add_argument("--url", help="Exact official TJK daily-results PDF URL")
     parser.add_argument("--profile-delay", type=float, default=0.5, help="Delay between third-party horse profile requests")
-    parser.add_argument("--max-profiles", type=int, default=100, help="Maximum new horse profiles to fetch in one mirror batch")
+    parser.add_argument("--max-profiles", type=int, default=100, help="Maximum new horse profiles to fetch in one mirror batch")\n    parser.add_argument("--max-galop-pages", type=int, default=50, help="Maximum Pegadrom race-specific galop pages to fetch per run")
     parser.add_argument("--backfill", action="store_true", help="Automatically process oldest unarchived GanyanMetrik result dates first")
     parser.add_argument("--date", help="One date as DD/MM/YYYY")
     parser.add_argument("--start-date", help="Inclusive historical backfill start date DD/MM/YYYY")
@@ -394,9 +394,35 @@ def main() -> int:
         report["profiles_attempted"] = len(batch)
         report["profiles_seen"] = len(profiles)
         report["profiles_added"] = append_pegadrom_profiles(profiles, profile_export)
-        report["workout_rows_added"] = append_pegadrom_workouts(profiles, workout_export)
+        report["profile_workout_rows_added"] = append_pegadrom_workouts(profiles, workout_export)
+        # The dedicated daily galop pages contain more complete runner-level
+        # records (workout date, distance, splits, track, condition, effort).
+        galop_export = args.export.replace(".jsonl", "-galops.jsonl")
+        galop_urls = []
+        try:
+            index_html = fetch_pegadrom_page("https://www.pegadrom.com/galoplar",
+                                             session=session, delay_seconds=args.profile_delay,
+                                             timeout=int(args.timeout))
+            galop_urls = parse_galop_page_links(index_html)
+        except Exception as exc:
+            report["errors"].append({"galop_index": "https://www.pegadrom.com/galoplar",
+                                     "error": f"{type(exc).__name__}: {exc}"})
+        report["galop_page_candidates"] = len(galop_urls)
+        galop_records = []
+        for galop_url in galop_urls[:max(0, args.max_galop_pages)]:
+            try:
+                html = fetch_pegadrom_page(galop_url, session=session,
+                                           delay_seconds=args.profile_delay, timeout=int(args.timeout))
+                galop_records.extend(parse_galop_page(html, galop_url))
+            except Exception as exc:
+                report["errors"].append({"galop_url": galop_url,
+                                         "error": f"{type(exc).__name__}: {exc}"})
+        report["galop_pages_attempted"] = min(len(galop_urls), max(0, args.max_galop_pages))
+        report["galop_records_seen"] = len(galop_records)
+        report["galop_rows_added"] = append_galop_records(galop_records, galop_export)
+        report["profile_workout_export"] = workout_export
+        report["galop_export"] = galop_export
         report["profile_export"] = profile_export
-        report["workout_export"] = workout_export
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if profiles or not report["errors"] else 2
     if args.command == "archive-results-day":
