@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import date
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 import time
 from pathlib import Path
 
@@ -104,11 +104,13 @@ def parse_results_index(html: str) -> list[dict]:
     soup = BeautifulSoup(html, "html.parser")
     found = {}
     for anchor in soup.find_all("a", href=True):
-        href = anchor["href"]
-        match = re.fullmatch(r"/y/([a-z-]+)/([0-9]{4}-[0-9]{2}-[0-9]{2})", href)
+        url = urljoin(BASE, anchor["href"])
+        parsed = urlsplit(url)
+        if parsed.netloc not in {"www.ganyanmetrik.com", "ganyanmetrik.com"}:
+            continue
+        match = re.fullmatch(r"/y/([a-z-]+)/([0-9]{4}-[0-9]{2}-[0-9]{2})/?", parsed.path)
         if not match:
             continue
-        url = urljoin(BASE, href)
         found[url] = {"source_url": url, "venue_slug": match.group(1),
                       "race_date": match.group(2),
                       "label": anchor.get_text(" ", strip=True)}
@@ -122,15 +124,17 @@ def parse_result_day(html: str, source_url: str) -> dict:
     soup = BeautifulSoup(html, "html.parser")
     horses = {}
     for anchor in soup.find_all("a", href=True):
-        href = anchor["href"]
-        if not re.fullmatch(r"/at/[a-z0-9-]+-[0-9]+", href):
+        url = urljoin(BASE, anchor["href"])
+        parsed = urlsplit(url)
+        if parsed.netloc not in {"www.ganyanmetrik.com", "ganyanmetrik.com"}:
             continue
-        url = urljoin(BASE, href)
+        if not re.fullmatch(r"/at/[^/]+-[0-9]+/?", parsed.path):
+            continue
         horses[url] = {"horse_name": anchor.get_text(" ", strip=True),
                        "horse_profile_url": url}
     return {"source": "ganyanmetrik_daily_results",
             "source_url": source_url, "horses": list(horses.values()),
-            "visible_text": soup.get_text("\\n", strip=True)}
+            "visible_text": soup.get_text("\n", strip=True)}
 
 
 def fetch_results_index(session=None, timeout: int = 20) -> list[dict]:
