@@ -32,6 +32,7 @@ def main() -> int:
     parser.add_argument("--source", help="TJK source key, e.g. horse_query or workout_stats")
     parser.add_argument("--url", help="Exact official TJK daily-results PDF URL")
     parser.add_argument("--profile-delay", type=float, default=0.5, help="Delay between third-party horse profile requests")
+    parser.add_argument("--max-profiles", type=int, default=100, help="Maximum new horse profiles to fetch in one mirror batch")
     parser.add_argument("--date", help="One date as DD/MM/YYYY")
     parser.add_argument("--start-date", help="Inclusive historical backfill start date DD/MM/YYYY")
     parser.add_argument("--end-date", help="Inclusive historical backfill end date DD/MM/YYYY")
@@ -206,8 +207,25 @@ def main() -> int:
                 except Exception as exc:
                     report["errors"].append({"date": day.isoformat(), "venue": slug,
                                              "error": f"{type(exc).__name__}: {exc}"})
+        # Resume profile enrichment in bounded batches. Existing URLs are not
+        # fetched again on every daily run; the next run continues the backlog.
+        known_profile_urls = set()
+        profile_path = __import__("pathlib").Path(profile_export)
+        if profile_path.exists():
+            with profile_path.open(encoding="utf-8") as existing:
+                for line in existing:
+                    try:
+                        known_profile_urls.add(json.loads(line).get("source_url"))
+                    except (json.JSONDecodeError, AttributeError):
+                        continue
+        pending_urls = [url for url in horse_urls if url not in known_profile_urls]
+        report["horse_profile_candidates"] = len(horse_urls)
+        report["horse_profiles_already_archived"] = len(horse_urls) - len(pending_urls)
+        limit = max(0, args.max_profiles)
+        batch_urls = pending_urls[:limit]
+        report["horse_profiles_deferred"] = max(0, len(pending_urls) - len(batch_urls))
         profiles = []
-        for horse_url in horse_urls:
+        for horse_url in batch_urls:
             try:
                 profile = fetch_horse_profile(horse_url, session=mirror_session,
                                                delay_seconds=args.delay, timeout=args.timeout)
@@ -216,6 +234,7 @@ def main() -> int:
             except Exception as exc:
                 report["errors"].append({"horse_profile": horse_url,
                                          "error": f"{type(exc).__name__}: {exc}"})
+        report["horse_profiles_attempted"] = len(batch_urls)
         report["horse_profiles_seen"] = len(profiles)
         report["horse_profiles_added"] = append_profiles(profiles, profile_export)
         report["horse_profile_export"] = profile_export
