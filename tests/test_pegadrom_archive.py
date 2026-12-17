@@ -10,6 +10,7 @@ from tjk.pegadrom_archive import (
 )
 
 
+# Regression guard: workout rows may be split across separate lines.
 class PegadromArchiveTests(unittest.TestCase):
     def test_discovers_numeric_profile_ids_from_index(self):
         html = '<a href="/at/111631?tab=galop">HORSE</a><a href="https://www.pegadrom.com/at/106382/">OTHER</a>'
