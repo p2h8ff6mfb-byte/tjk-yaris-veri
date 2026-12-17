@@ -1,3 +1,5 @@
+> **Güncel durum (17.12.2026):** Bu depo artık yalnızca başlangıç iskeleti değildir. Alternatif kaynaklardan veri toplayan ve JSONL dosyalarını GitHub'a kaydeden otomatik arşiv hattı son doğrulamada başarılı çalıştı. Son doğrulanmış sayılar, kapsam sınırları ve telefondan kullanım için [GÜNCEL DURUM RAPORU](DURUM.md) sayfasına bakın. Bu, tüm tarihsel verinin tamamlandığı veya tahmin modelinin hazır olduğu anlamına gelmez.
+
 # TJK Yarış Veri Platformu
 
 TJK yarış verilerini tarihsel olarak saklamak, kalite kontrollerinden geçirmek ve daha sonra istatistiksel analizlerde kullanmak için başlangıç altyapısı.
