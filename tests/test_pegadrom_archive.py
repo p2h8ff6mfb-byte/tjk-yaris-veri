@@ -5,6 +5,7 @@ from pathlib import Path
 
 from tjk.pegadrom_archive import (
     append_profiles, append_workout_rows, parse_profile, parse_profile_links,
+    select_profiles_for_refresh,
 )
 
 
@@ -32,6 +33,20 @@ class PegadromArchiveTests(unittest.TestCase):
         self.assertIn("GOOD CURRY", profile["pedigree_text"])
         self.assertEqual([t["kind"] for t in profile["tables"]], ["career", "workouts"])
         self.assertEqual(profile["tables"][1]["rows"][0]["Pist durumu"], "NEMLİ")
+
+
+    def test_refreshes_only_new_or_stale_profiles(self):
+        discovered = {"https://www.pegadrom.com/at/1",
+                      "https://www.pegadrom.com/at/2",
+                      "https://www.pegadrom.com/at/3"}
+        latest = {
+            "https://www.pegadrom.com/at/1": "2026-12-17",
+            "https://www.pegadrom.com/at/2": "2026-12-01",
+        }
+        selected = select_profiles_for_refresh(
+            discovered, latest, __import__("datetime").date(2026, 12, 17), refresh_days=7)
+        self.assertEqual(selected, ["https://www.pegadrom.com/at/2",
+                                    "https://www.pegadrom.com/at/3"])
 
     def test_profile_and_workout_archives_deduplicate(self):
         profile = {
