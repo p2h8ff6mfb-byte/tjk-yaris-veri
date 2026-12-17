@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tjk.ganyanmetrik_archive import (append_profiles, parse_profile, parse_result_day, parse_results_index, select_backfill_pages)
+from tjk.ganyanmetrik_archive import (append_profiles, append_workout_rows, parse_profile, parse_result_day, parse_results_index, select_backfill_pages)
 
 
 class GanyanMetrikArchiveTests(unittest.TestCase):
@@ -58,6 +58,24 @@ class GanyanMetrikArchiveTests(unittest.TestCase):
         ]
         selected = select_backfill_pages(index, {x["source_url"] for x in index}, max_days=2)
         self.assertEqual({x["race_date"] for x in selected}, {"2026-12-03", "2026-12-04"})
+
+
+    def test_flattens_workout_rows_and_deduplicates_snapshots(self):
+        profile = {
+            "source_url": "https://www.ganyanmetrik.com/at/test-horse-123",
+            "horse_name": "TEST HORSE", "snapshot_date": "2026-12-17",
+            "tables": [{"kind": "workouts", "headers": ["Tarih", "800", "400"],
+                        "rows": [{"Tarih": "16.12.2026", "800": "50.00", "400": "24.00"}]},
+                       {"kind": "career", "rows": [{"Tarih": "01.12.2026"}]}]
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            target = str(Path(directory) / "workouts.jsonl")
+            self.assertEqual(append_workout_rows([profile], target), 1)
+            self.assertEqual(append_workout_rows([profile], target), 0)
+            saved = [json.loads(x) for x in Path(target).read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(saved), 1)
+            self.assertEqual(saved[0]["workout"]["800"], "50.00")
+            self.assertEqual(saved[0]["horse_name"], "TEST HORSE")
 
     def test_rejects_non_profile_url(self):
         with self.assertRaises(ValueError):
