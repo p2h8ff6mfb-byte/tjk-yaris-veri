@@ -1,0 +1,47 @@
+# Güncel sistem durumu
+
+Son doğrulanmış arşiv çalışması: **17 Aralık 2026**  
+GitHub Actions: [Run #50061998798](https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri/actions/runs/50061998798) — başarılı  
+Son veri commit'i: [79abebb](https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri/commit/79abebb58ccb8b56ec6ff8b539974d2c01a97ef6)
+
+## Arşivdeki kayıtlar
+
+Aşağıdaki sayılar depoda saklanan JSONL satırlarının toplamıdır; bu çalışmada eklenen kayıt sayısı değildir.
+
+| Dosya | Saklanan satır |
+|---|---:|
+| `data/tjk-secondary-results.jsonl` | 25.107 |
+| `data/tjk-secondary-results-horses.jsonl` | 1.338 |
+| `data/ganyanmetrik-results-horses.jsonl` | 3.751 |
+| `data/ganyanmetrik-results-workouts.jsonl` | 81.606 |
+| `data/pegadrom-results-horses.jsonl` | 67 |
+| `data/pegadrom-results-galops.jsonl` | 318 |
+
+## Son çalışmada eklenenler
+
+- İkincil yarış arşivi: 30 gün ve 10 hipodrom tarandı; **19.704 yeni yarış satırı** dışa aktarıldı.
+- GanyanMetrik: **951 at profili** işlendi; **21.011 yeni galop/idman satırı** eklendi.
+- Pegadrom: 9 galop sayfası denetlendi; 334 kayıt görüldü, yeni kayıt eklenmedi.
+- Çalışma raporlarında kaynak hatası bildirilmedi.
+- TJK doğrudan erişimi 429 nedeniyle ana veri kaynağı olarak kullanılmıyor. İkincil kaynak kayıtları resmî TJK kaydı olarak etiketlenmemelidir.
+
+## Kapsam ve eksikler — açık durum
+
+- Yarış sonuçlarının ikincil ayna kaynağı kapsaması son 30 gündür; tüm yıllar tamamlanmış değildir.
+- İkincil kaynakta 1.705 at profili adayı sonraki taramalara bırakılmıştır.
+- GanyanMetrik'te 105 sonuç sayfası görüldü; bu çalışmada yeni sonuç sayfası yoktu. Profil ve galop arşivi artımlı genişlemektedir.
+- Pegadrom at profillerinin 67 adayı zaten arşivdeydi; bu çalışmada yeni profil alınmadı.
+- PostgreSQL bağlı değildir; `DATABASE_URL` tanımlı olmadığı için şema kurulumu atlanır. Kalıcı kayıt şu an Git deposundaki JSONL dosyaları ve Actions artifact'larıdır.
+- Bu depo henüz tamamlanmış, doğrulanmış bir tahmin modeli veya kullanıcı arayüzü değildir. Eksik alanlar (orijin, takı değişimi, kilo, jokey, pist/mesafe, hava ve oran) kaynak bazında doğrulanmadan var sayılmaz.
+
+## Telefonda kullanma
+
+1. [Veri dosyaları](https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri/tree/main/data) bölümünden JSONL arşivlerini aç.
+2. En son toplama raporları için [Actions çalıştırmaları](https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri/actions) bölümünü aç.
+3. Çalışma çıktısını topluca almak için [son başarılı çalışmanın artifact'ı](https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri/actions/runs/50061998798) sayfasını açıp `tjk-live-crawl` artifact'ını indir.
+
+## Otomasyon
+
+GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya geri kaydeder. TJK 429 sınırını aşmaya çalışmaz; erişim engeli olursa üçüncü taraf kaynaklardan gelen veriyi kaynak adresiyle saklar. Üçüncü taraf kaynaklar resmî ve bağımsız ölçüm kaynağı olarak sunulmaz.
+
+**Sonuç:** Veri toplama ve JSONL arşivleme hattı çalışır durumda; tarihsel kapsam, at profili kuyruğu, normalize edilmiş birleşik veri modeli, PostgreSQL ve tahmin/kupon arayüzü tamamlanmış değildir.
