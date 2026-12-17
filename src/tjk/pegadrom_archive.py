@@ -332,27 +332,53 @@ def fetch_galop_page(url: str, session=None, delay_seconds: float = 1.0, timeout
 def append_galop_records(records: list[dict], export_path: str) -> int:
     path = Path(export_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    seen = set()
+    valid_venues = {"İstanbul", "Ankara", "İzmir", "Bursa", "Adana", "Kocaeli",
+                    "Antalya", "Elazığ", "Diyarbakır", "Şanlıurfa"}
+    valid_surfaces = {"Kum", "Çim", "Sentetik"}
+    valid_types = {"Galop", "Sprint", "Kenter", "Canter"}
+
+    def valid(item: dict) -> bool:
+        venue = item.get("venue_and_track")
+        return (
+            bool(item.get("horse_profile_url"))
+            and bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(item.get("workout_date", ""))))
+            and bool(re.fullmatch(r"\d{1,2}\.\d{2}(?:\.\d{2})?", str(item.get("total_time", ""))))
+            and item.get("distance_m") in {200, 400, 600, 800, 1000, 1200}
+            and item.get("surface") in valid_surfaces
+            and item.get("workout_type") in valid_types
+            and venue in valid_venues
+        )
+
+    # Remove malformed rows from earlier parser versions before deduplication.
+    existing = []
     if path.exists():
         with path.open(encoding="utf-8") as stream:
             for line in stream:
                 try:
                     item = json.loads(line)
-                    key = (item.get("horse_profile_url"), item.get("workout_date"),
-                           item.get("total_time"), item.get("distance_m"),
-                           item.get("venue_and_track"), item.get("surface"),
-                           item.get("workout_type"), item.get("effort"))
-                    seen.add(key)
-                except (json.JSONDecodeError, AttributeError):
+                    if valid(item):
+                        existing.append(item)
+                except (json.JSONDecodeError, AttributeError, TypeError):
                     continue
+    seen = set()
+    for item in existing:
+        key = (item.get("horse_profile_url"), item.get("workout_date"),
+               item.get("total_time"), item.get("distance_m"),
+               item.get("venue_and_track"), item.get("surface"),
+               item.get("workout_type"), item.get("effort"))
+        seen.add(key)
     added = 0
-    with path.open("a", encoding="utf-8") as stream:
+    with path.open("w", encoding="utf-8") as stream:
+        for item in existing:
+            stream.write(json.dumps(item, ensure_ascii=False) + "\n")
         for record in records:
+            if not valid(record):
+                continue
             key = (record.get("horse_profile_url"), record.get("workout_date"),
                    record.get("total_time"), record.get("distance_m"),
                    record.get("venue_and_track"), record.get("surface"),
                    record.get("workout_type"), record.get("effort"))
-            if not key[0] or key in seen:
+            if key in seen:
                 continue
             stream.write(json.dumps(record, ensure_ascii=False) + "\n")
             seen.add(key)
