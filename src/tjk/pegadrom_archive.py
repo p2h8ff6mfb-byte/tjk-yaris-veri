@@ -255,7 +255,18 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
             metadata_line = next((line for line in context_lines
                                   if "/" in line and any(ch.isalpha() for ch in line)
                                   and not re.search(r"(?:1200|1000|800|600|400|200)\s*:", line)), "")
-            metadata = [part.strip() for part in metadata_line.split("/") if part.strip()]
+            # Some Pegadrom cards prepend the workout time/distance to the
+            # slash-delimited metadata row (for example "0.49.50 / 800m /
+            # İzmir / Kum / Galop / Normal / İç / Rahat"). Strip those
+            # numeric tokens before assigning venue/surface/type fields.
+            metadata = []
+            for part in metadata_line.split("/"):
+                part = part.strip()
+                if not part:
+                    continue
+                if re.fullmatch(r"(?:\\d+\\.\\d{2}(?:\\.\\d{2})?|\\d{3,4}\\s*m)", part, re.I):
+                    continue
+                metadata.append(part)
             remaining = metadata[3:]
             condition_terms = {"HAFİF", "NORMAL", "NEMLİ", "ISLAK", "AĞIR", "ÇOK AĞIR"}
             condition = next((part for part in remaining if part.upper() in condition_terms), None)
