@@ -362,18 +362,24 @@ def main() -> int:
             except Exception as exc:
                 report["errors"].append({"index_url": index_url,
                                          "error": f"{type(exc).__name__}: {exc}"})
-        known = set()
+        latest_snapshot = {}
         path = Path(profile_export)
         if path.exists():
             with path.open(encoding="utf-8") as existing:
                 for line in existing:
                     try:
-                        known.add(json.loads(line).get("source_url"))
+                        saved = json.loads(line)
+                        url, stamp = saved.get("source_url"), saved.get("snapshot_date")
+                        if url and stamp and (url not in latest_snapshot or stamp > latest_snapshot[url]):
+                            latest_snapshot[url] = stamp
                     except (json.JSONDecodeError, AttributeError):
                         continue
-        pending = sorted(discovered - known)
+        pending = select_profiles_for_refresh(
+            discovered, latest_snapshot, datetime.strptime(snapshot, "%Y-%m-%d").date(), refresh_days=7)
         batch = pending[:max(0, args.max_profiles)]
         report["profile_candidates"] = len(discovered)
+        report["profiles_due"] = len(pending)
+        report["profiles_already_archived"] = len(discovered) - len(pending)
         report["profiles_deferred"] = max(0, len(pending) - len(batch))
         profiles = []
         for url in batch:
