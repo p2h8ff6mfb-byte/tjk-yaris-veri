@@ -12,7 +12,8 @@ from .pagination import describe_controls
 from .pdf_archive import fetch_result_pdf, append_pdf_archive
 from .daily_archive import archive_date, archive_recent_days, archive_date_range
 from .secondary_archive import VENUES, fetch_results, append_records, fetch_horse_profile, append_profiles
-from .ganyanmetrik_archive import fetch_results_index, fetch_result_day, fetch_profile as fetch_ganyan_profile, append_profiles as append_ganyan_profiles, append_workout_rows, select_backfill_pages\nfrom .pegadrom_archive import fetch_page as fetch_pegadrom_page, fetch_profile as fetch_pegadrom_profile, parse_profile_links, append_profiles as append_pegadrom_profiles, append_workout_rows as append_pegadrom_workouts
+from .ganyanmetrik_archive import fetch_results_index, fetch_result_day, fetch_profile as fetch_ganyan_profile, append_profiles as append_ganyan_profiles, append_workout_rows, select_backfill_pages
+from .pegadrom_archive import fetch_page as fetch_pegadrom_page, fetch_profile as fetch_pegadrom_profile, parse_profile_links, append_profiles as append_pegadrom_profiles, append_workout_rows as append_pegadrom_workouts
 
 
 def parse_tjk_date(value: str) -> date:
