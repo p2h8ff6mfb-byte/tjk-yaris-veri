@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>Yarış Veri Merkezi</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#26364d;--muted:#9aabc2;--text:#edf3fb;--accent:#69d2ad}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 16px 16px;background:#101a2b;border-bottom:1px solid var(--line)}h1{font-size:23px;margin:0 0 6px}p{margin:6px 0;color:var(--muted);line-height:1.45}.wrap{max-width:1000px;margin:auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px}.stat b{display:block;font-size:22px;color:var(--accent)}.stat span{font-size:12px;color:var(--muted)}
+input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);background:#0e1828;color:var(--text);padding:12px;width:100%}button{background:#1e765d;border:0;font-weight:650;margin-top:8px}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{width:auto;flex:1;background:#1a2940}.tabs button.active{background:#1e765d}
+.panel{margin:10px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{font-size:16px}.meta{font-size:12px;color:var(--muted);margin-top:4px}.pill{display:inline-block;border:1px solid #35506b;border-radius:20px;padding:3px 8px;font-size:11px;margin:3px 4px 0 0;color:#c5d5e8}
+table{width:100%;border-collapse:collapse;font-size:12px;display:block;overflow-x:auto;white-space:nowrap}td,th{text-align:left;border-bottom:1px solid var(--line);padding:8px 7px}th{color:var(--muted)}a{color:var(--accent)}.hidden{display:none}.notice{font-size:12px}
+@media(min-width:700px){.wrap{padding:22px}.stats{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<header><div class="wrap"><h1>🏇 Yarış Veri Merkezi</h1><p>At geçmişi · galop/idman · sonuçlar · jokey · kilo · takı · orijin</p></div></header>
+<main class="wrap">
+<div class="stats"><div class="stat"><b id="horseCount">—</b><span>At profili</span></div><div class="stat"><b id="raceCount">—</b><span>Arşiv yarış satırı</span></div><div class="stat"><b id="workoutCount">—</b><span>At başına galop kaydı</span></div></div>
+<div class="panel"><div class="row"><input id="search" placeholder="At adı ara (ör. STORMER)"><select id="venue"><option value="">Tüm hipodromlar</option></select></div><div class="tabs"><button id="horseTab" class="active">At arşivi</button><button id="raceTab">Yarış sonuçları</button></div><p id="status">Arşiv indeksi yükleniyor…</p></div>
+<section id="horses"></section><section id="races" class="hidden"></section>
+<p class="notice">Kaynaklar: GanyanMetrik, Pegadrom ve TJK Bülten ikincil sonuç aynası. Aynadaki kayıtlar resmî TJK doğrulaması değildir. Eksik alanlar tahmin edilmez. Veri güncellemesi GitHub Actions çalışmasına bağlıdır.</p>
+</main>
+<script>
+const DATA_URL="https://raw.githubusercontent.com/p2h8ff6mfb-byte/tjk-yaris-veri/main/data/dashboard-index.json";
+let data=null,tab="horses";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setTab(t){tab=t;$("horseTab").classList.toggle("active",t==="horses");$("raceTab").classList.toggle("active",t==="races");$("horses").classList.toggle("hidden",t!=="horses");$("races").classList.toggle("hidden",t!=="races");render()}
+function render(){
+ if(!data)return;const q=$("search").value.trim().toLocaleLowerCase("tr");const v=$("venue").value;
+ if(tab==="horses"){
+  const list=data.horses.filter(h=>(!q||h.name.toLocaleLowerCase("tr").includes(q)||h.pedigree.toLocaleLowerCase("tr").includes(q))&&(!v||h.career.some(r=>(r["Hipodrom"]||r["Şehir"]||"")===v)));
+  $("horses").innerHTML=list.slice(0,100).map(h=>'<div class="panel"><div class="item"><strong>'+esc(h.name)+'</strong><div class="meta">'+esc(h.pedigree||"Orijin bilgisi yok")+'</div>'+h.sources.map(s=>'<span class="pill">'+esc(s)+'</span>').join("")+(h.profile?'<div class="meta"><a target="_blank" rel="noopener" href="'+esc(h.profile)+'">Kaynak profili ↗</a></div>':"")+'</div><b>Son yarış kayıtları</b>'+table(h.career.slice(0,5),["Tarih","Hipodrom","Mesafe","Jokey","Kilo","Sonuç","Derece","Gny"])+'<b>Son galop / idman</b>'+table(h.workouts.slice(0,6),["Tarih","Hipodrom","İdman","1000","800","600","400","Pist","İdman jokeyi"])+'</div>').join("")||'<div class="panel">Eşleşme bulunamadı.</div>';
+  $("status").textContent=list.length+" at bulundu (ilk 100 gösterilir).";
+ }else{
+  const list=data.races.filter(r=>(!q||r.horse.toLocaleLowerCase("tr").includes(q)||r.jockey.toLocaleLowerCase("tr").includes(q))&&(!v||r.venue===v));
+  $("races").innerHTML='<div class="panel">'+table(list.slice(0,300),["date","venue","race","horse","finish","jockey","weight","time","odds","agf","handicap","equipment"])+'</div>';
+  $("status").textContent=list.length+" yarış satırı bulundu (ilk 300 gösterilir).";
+ }
+}
+function table(rows,keys){if(!rows||!rows.length)return '<p class="meta">Kayıt yok.</p>';return '<table><thead><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+keys.map(k=>'<td>'+esc(r[k]??"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table>'}
+$("horseTab").onclick=()=>setTab("horses");$("raceTab").onclick=()=>setTab("races");$("search").oninput=render;$("venue").onchange=render;
+fetch(DATA_URL).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{data=d;$("horseCount").textContent=d.counts.horses.toLocaleString("tr");$("raceCount").textContent=d.counts.race_rows.toLocaleString("tr");$("workoutCount").textContent=d.counts.workout_rows.toLocaleString("tr");const venues=[...new Set(d.races.map(r=>r.venue).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr"));venues.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;$("venue").append(o)});$("status").textContent="Son indeks: "+d.generated_at+" · Arşiv yüklendi.";render()}).catch(e=>{$("status").textContent="Arşiv indeksi yüklenemedi: "+e.message+". Önce GitHub Actions arşiv çalışmasının indeks üretmesini bekleyin."});
+</script></body></html>
