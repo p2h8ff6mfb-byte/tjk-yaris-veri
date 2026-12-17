@@ -161,7 +161,7 @@ class PegadromArchiveTests(unittest.TestCase):
         self.assertEqual(records[0]["distance_m"], 800)
         self.assertEqual(records[0]["venue_and_track"], "İstanbul")
         self.assertEqual(records[0]["surface"], "Kum")
-        self.assertEqual(records[0]["inside_outside"], "Kum - İç" if False else "Kum - İç")
+        self.assertEqual(records[0]["inside_outside"], "İç")
 
     def test_daily_galop_archive_deduplicates_same_workout_across_races(self):
         record = {"horse_profile_url": "https://www.pegadrom.com/at/111631",
