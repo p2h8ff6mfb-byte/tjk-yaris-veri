@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -117,6 +118,14 @@ def fetch_profile(url: str, session=None, delay_seconds: float = 1.0, timeout: i
         profile["galop_view_fetched"] = False
         profile["galop_view_error"] = f"{type(exc).__name__}: {exc}"
     return profile
+
+
+def select_profiles_for_refresh(discovered_urls: set[str], latest_snapshots: dict[str, str],
+                                as_of: date, refresh_days: int = 7) -> list[str]:
+    """Return new profiles and snapshots older than the refresh window."""
+    cutoff = (as_of - timedelta(days=refresh_days)).isoformat()
+    return sorted(url for url in discovered_urls
+                  if latest_snapshots.get(url, "0000-00-00") <= cutoff)
 
 
 def append_profiles(profiles: list[dict], export_path: str) -> int:
