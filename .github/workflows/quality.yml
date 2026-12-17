@@ -104,7 +104,7 @@ jobs:
             echo "GanyanMetrik archive completed."
           else
             status=$?
-            printf '{"exit_code":%s,"error":"GanyanMetrik archive failed; inspect step logs"}\\n' "$status" > ganyanmetrik-archive-report.json
+            echo "GanyanMetrik returned exit code $status; preserving its detailed JSON report."
           fi
       - name: Archive results from secondary public mirror
         timeout-minutes: 20
@@ -127,11 +127,11 @@ jobs:
             echo '{"error":"start_date and end_date must both be supplied"}' > tjk-secondary-archive-report.json
             exit 2
           fi
-          if tjk-data archive-results-mirror --start-date "$start" --end-date "$end" --max-days "${TJK_MAX_DAYS:-7}" --delay 0.5 --timeout 20 --export data/tjk-secondary-results.jsonl > tjk-secondary-archive-report.json; then
+          if tjk-data archive-results-mirror --start-date "$start" --end-date "$end" --max-days "${TJK_MAX_DAYS:-7}" --delay 0.5 --timeout 12 --max-profiles 75 --export data/tjk-secondary-results.jsonl > tjk-secondary-archive-report.json; then
             echo "Secondary historical results archive completed."
           else
             status=$?
-            printf '{"exit_code":%s,"error":"secondary results archive failed; inspect step logs"}\\n' "$status" > tjk-secondary-archive-report.json
+            echo "Secondary archive returned exit code $status; preserving its detailed JSON report."
           fi
       - name: Crawl live TJK historical races
         timeout-minutes: 10
