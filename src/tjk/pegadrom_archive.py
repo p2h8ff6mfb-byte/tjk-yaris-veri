@@ -272,7 +272,7 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
                 "horse_name": horse_name,
                 "horse_profile_url": profile_url,
                 "workout_date": _date_iso(date_text),
-                "total_time": total_time_match.group(1) if total_time_match else None,
+                "total_time": total_time_match.group(0) if total_time_match else None,
                 "distance_m": int(distance_match.group(1)) if distance_match else
                                (max((int(k[:-1]) for k in split_times), default=None)),
                 "venue_and_track": metadata[0] if metadata else None,
