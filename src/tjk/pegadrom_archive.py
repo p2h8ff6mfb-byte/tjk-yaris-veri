@@ -289,7 +289,7 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
             condition = next((label for part in metadata_parts for term, label in condition_terms.items()
                               if part.casefold() == term), None)
             inside_outside = next((part for part in metadata_parts
-                                   if part.casefold() in {"iç", "ic", "dış", "dis"}), None)
+                                   if part.casefold() in {"iç", "ic", "dış", "dis"} or part.casefold().endswith(" - iç") or part.casefold().endswith(" - dış")), None)
             effort = next((part for part in reversed(metadata_parts)
                            if any(term in part.casefold() for term in ("rahat", "çalış", "calis"))), None)
             records.append({
