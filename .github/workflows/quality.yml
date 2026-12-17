@@ -95,7 +95,7 @@ jobs:
             exit 2
           fi
       - name: Archive GanyanMetrik historical results, horse histories and workouts
-        timeout-minutes: 10
+        timeout-minutes: 15
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         env:
@@ -105,13 +105,20 @@ jobs:
         run: |
           mkdir -p data
           if [ -n "$TJK_START_DATE" ] && [ -n "$TJK_END_DATE" ]; then
-            tjk-data archive-ganyanmetrik --start-date "$TJK_START_DATE" --end-date "$TJK_END_DATE" --max-days "${TJK_MAX_DAYS:-7}" --max-profiles 100 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
+            tjk-data archive-ganyanmetrik --start-date "$TJK_START_DATE" --end-date "$TJK_END_DATE" --max-days "${TJK_MAX_DAYS:-7}" --max-profiles 300 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
           elif [ -z "$TJK_START_DATE" ] && [ -z "$TJK_END_DATE" ]; then
-            tjk-data archive-ganyanmetrik --backfill --max-days "${TJK_MAX_DAYS:-30}" --max-profiles 100 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
+            tjk-data archive-ganyanmetrik --backfill --max-days "${TJK_MAX_DAYS:-30}" --max-profiles 300 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
           else
             echo '{"error":"start_date and end_date must both be supplied"}' > ganyanmetrik-archive-report.json
             exit 2
           fi
+      - name: Archive Pegadrom horse profiles, pedigrees and workouts
+        timeout-minutes: 5
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          tjk-data archive-pegadrom --max-profiles 100 --timeout 15 --profile-delay 0.5 --export data/pegadrom-results.jsonl > pegadrom-archive-report.json
       - name: Archive results from secondary public mirror
         timeout-minutes: 20
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
@@ -177,7 +184,7 @@ jobs:
       - name: Persist newly collected race rows
         if: always() && github.event_name != 'pull_request'
         run: |
-          if [ -s data/tjk-race-archive.jsonl ] || [ -s data/tjk-daily-results-pdfs.jsonl ] || [ -s data/tjk-daily-results-pdfs-runners.jsonl ] || [ -s data/tjk-secondary-results.jsonl ] || [ -s data/tjk-horses.jsonl ] || [ -s data/tjk-workouts.jsonl ] || [ -s data/ganyanmetrik-results.jsonl ] || [ -s data/ganyanmetrik-results-horses.jsonl ] || [ -s data/ganyanmetrik-results-workouts.jsonl ]; then
+          if [ -s data/tjk-race-archive.jsonl ] || [ -s data/tjk-daily-results-pdfs.jsonl ] || [ -s data/tjk-daily-results-pdfs-runners.jsonl ] || [ -s data/tjk-secondary-results.jsonl ] || [ -s data/tjk-horses.jsonl ] || [ -s data/tjk-workouts.jsonl ] || [ -s data/ganyanmetrik-results.jsonl ] || [ -s data/ganyanmetrik-results-horses.jsonl ] || [ -s data/ganyanmetrik-results-workouts.jsonl ] || [ -s data/pegadrom-results-horses.jsonl ] || [ -s data/pegadrom-results-workouts.jsonl ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A data/
@@ -209,7 +216,7 @@ jobs:
           from pathlib import Path
           files = ["tjk-pdf-archive-report.json", "tjk-secondary-archive-report.json", "tjk-crawl-report.json",
                    "tjk-horses-report.json", "tjk-workouts-report.json", "ganyanmetrik-archive-report.json",
-                   "tjk-pagination-diagnostic.json"]
+                   "pegadrom-archive-report.json", "tjk-pagination-diagnostic.json"]
           lines = ["## TJK archive run summary", "", "| Report | Status / key counts |", "|---|---|"]
           failures = 0
           for name in files:
@@ -232,7 +239,7 @@ jobs:
                       brief = ", ".join(f"{k}={v}" for k, v in details.items()
                                         if k in {"pdfs_archived", "pdfs_found", "venues_discovered", "runner_rows_exported",
                                                  "pages_fetched", "records_exported", "records_seen", "result_pages_seen", "result_pages_added", "horse_profiles_seen", "horse_profiles_added",
-                                                 "workout_rows_added", "exit_code", "errors"})
+                                                 "workout_rows_added", "profiles_seen", "profiles_added", "profile_candidates", "exit_code", "errors"})
                       lines.append(f"| {name} | {brief or data.get('error', 'report present')} |")
               except Exception as exc:
                   lines.append(f"| {name} | unreadable: {exc} |")
@@ -257,6 +264,9 @@ jobs:
             data/ganyanmetrik-results.jsonl
             data/ganyanmetrik-results-horses.jsonl
             data/ganyanmetrik-results-workouts.jsonl
+            data/pegadrom-results-horses.jsonl
+            data/pegadrom-results-workouts.jsonl
+            pegadrom-archive-report.json
             ganyanmetrik-archive-report.json
             data/tjk-horses.jsonl
             data/tjk-workouts.jsonl

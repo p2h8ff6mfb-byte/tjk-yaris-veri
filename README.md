@@ -194,3 +194,31 @@ The daily GanyanMetrik collector is enabled in the scheduled GitHub Actions work
 ### Workout archive
 
 GanyanMetrik horse-profile snapshots are preserved in `data/ganyanmetrik-results-horses.jsonl`; workout-table rows are also flattened into `data/ganyanmetrik-results-workouts.jsonl` with source URL, horse name, snapshot date, headers, and original field values. The two files are refreshed by the scheduled archive workflow.
+
+
+## Pegadrom profile and workout archive
+
+The Pegadrom adapter discovers horse-profile links from the public `/yarislar`
+and `/atlar` pages, then stores profile tables, pedigree text, career history,
+and workout/galop rows separately. The original table headers and source URL are
+preserved. The adapter is deliberately limited to HTTPS Pegadrom pages and
+numeric `/at/{id}` profile URLs.
+
+Run a bounded batch with:
+
+```bash
+tjk-data archive-pegadrom --max-profiles 100 --profile-delay 1 \
+  --export data/pegadrom-results.jsonl
+```
+
+Outputs:
+- `data/pegadrom-results-horses.jsonl`: profile snapshots and preserved tables.
+- `data/pegadrom-results-workouts.jsonl`: flattened galop/workout rows.
+- `pegadrom-archive-report.json`: discovered candidates, fetched profiles,
+  deferred backlog, errors, and rows added.
+
+Pegadrom is a third-party data presentation source. It reports that workout
+statistics originate from TJK; it is not an independent timing authority.
+Missing or unlinked profiles are not guessed, and this bounded index scan does
+not claim that all 96k+ listed profiles have been downloaded. Repeated daily
+runs enrich the archive from the profiles currently exposed on the index pages.
