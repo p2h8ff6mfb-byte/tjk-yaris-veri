@@ -95,7 +95,7 @@ jobs:
             exit 2
           fi
       - name: Archive GanyanMetrik historical results, horse histories and workouts
-        timeout-minutes: 10
+        timeout-minutes: 15
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         env:
@@ -105,7 +105,7 @@ jobs:
         run: |
           mkdir -p data
           if [ -n "$TJK_START_DATE" ] && [ -n "$TJK_END_DATE" ]; then
-            tjk-data archive-ganyanmetrik --start-date "$TJK_START_DATE" --end-date "$TJK_END_DATE" --max-days "${TJK_MAX_DAYS:-7}" --max-profiles 100 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
+            tjk-data archive-ganyanmetrik --start-date "$TJK_START_DATE" --end-date "$TJK_END_DATE" --max-days "${TJK_MAX_DAYS:-7}" --max-profiles 300 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
           elif [ -z "$TJK_START_DATE" ] && [ -z "$TJK_END_DATE" ]; then
             tjk-data archive-ganyanmetrik --backfill --max-days "${TJK_MAX_DAYS:-30}" --max-profiles 100 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
           else
