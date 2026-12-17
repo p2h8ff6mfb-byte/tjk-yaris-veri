@@ -12,7 +12,7 @@ from .pagination import describe_controls
 from .pdf_archive import fetch_result_pdf, append_pdf_archive
 from .daily_archive import archive_date, archive_recent_days, archive_date_range
 from .secondary_archive import VENUES, fetch_results, append_records, fetch_horse_profile, append_profiles
-from .ganyanmetrik_archive import fetch_results_index, fetch_result_day, fetch_profile as fetch_ganyan_profile, append_profiles as append_ganyan_profiles, append_workout_rows, select_backfill_pages
+from .ganyanmetrik_archive import fetch_results_index, fetch_result_day, fetch_profile as fetch_ganyan_profile, append_profiles as append_ganyan_profiles, append_workout_rows, select_backfill_pages\nfrom .pegadrom_archive import fetch_page as fetch_pegadrom_page, fetch_profile as fetch_pegadrom_profile, parse_profile_links, append_profiles as append_pegadrom_profiles, append_workout_rows as append_pegadrom_workouts
 
 
 def parse_tjk_date(value: str) -> date:
@@ -24,7 +24,7 @@ def parse_tjk_date(value: str) -> date:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TJK racing data platform")
-    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "crawl-source", "workouts", "archive-results-pdf", "archive-results-day", "archive-results-mirror", "archive-ganyanmetrik"])
+    parser.add_argument("command", choices=["check-config", "audit-sources", "inspect-pagination", "crawl-races", "crawl-source", "workouts", "archive-results-pdf", "archive-results-day", "archive-results-mirror", "archive-ganyanmetrik", "archive-pegadrom"])
     parser.add_argument("--delay", type=float, default=12.0)
     parser.add_argument("--retry-rate-limits", action="store_true", help="Wait and retry TJK HTTP 429 responses instead of failing fast")
     parser.add_argument("--timeout", type=float, default=15.0, help="HTTP timeout in seconds")
@@ -340,6 +340,58 @@ def main() -> int:
             report["errors"].append({"index": f"{type(exc).__name__}: {exc}"})
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if not report["errors"] or report["result_pages_added"] or report["horse_profiles_added"] else 2
+    if args.command == "archive-pegadrom":
+        from pathlib import Path
+        snapshot = datetime.now(ZoneInfo("Europe/Istanbul")).date().isoformat()
+        report = {"source": "pegadrom_third_party_profiles_and_workouts",
+                  "snapshot_date": snapshot, "index_pages_seen": 0,
+                  "profile_candidates": 0, "profiles_attempted": 0,
+                  "profiles_deferred": 0, "profiles_seen": 0,
+                  "profiles_added": 0, "workout_rows_added": 0, "errors": []}
+        profile_export = args.export.replace(".jsonl", "-horses.jsonl")
+        workout_export = args.export.replace(".jsonl", "-workouts.jsonl")
+        session = requests.Session()
+        discovered = set()
+        for index_url in ("https://www.pegadrom.com/yarislar", "https://www.pegadrom.com/atlar"):
+            try:
+                html = fetch_pegadrom_page(index_url, session=session,
+                                           delay_seconds=args.profile_delay, timeout=int(args.timeout))
+                report["index_pages_seen"] += 1
+                discovered.update(parse_profile_links(html, index_url))
+            except Exception as exc:
+                report["errors"].append({"index_url": index_url,
+                                         "error": f"{type(exc).__name__}: {exc}"})
+        known = set()
+        path = Path(profile_export)
+        if path.exists():
+            with path.open(encoding="utf-8") as existing:
+                for line in existing:
+                    try:
+                        known.add(json.loads(line).get("source_url"))
+                    except (json.JSONDecodeError, AttributeError):
+                        continue
+        pending = sorted(discovered - known)
+        batch = pending[:max(0, args.max_profiles)]
+        report["profile_candidates"] = len(discovered)
+        report["profiles_deferred"] = max(0, len(pending) - len(batch))
+        profiles = []
+        for url in batch:
+            try:
+                profile = fetch_pegadrom_profile(url, session=session,
+                                                 delay_seconds=args.profile_delay, timeout=int(args.timeout))
+                profile["snapshot_date"] = snapshot
+                profiles.append(profile)
+            except Exception as exc:
+                report["errors"].append({"profile_url": url,
+                                         "error": f"{type(exc).__name__}: {exc}"})
+        report["profiles_attempted"] = len(batch)
+        report["profiles_seen"] = len(profiles)
+        report["profiles_added"] = append_pegadrom_profiles(profiles, profile_export)
+        report["workout_rows_added"] = append_pegadrom_workouts(profiles, workout_export)
+        report["profile_export"] = profile_export
+        report["workout_export"] = workout_export
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if profiles or not report["errors"] else 2
     if args.command == "archive-results-day":
         if args.start_date or args.end_date:
             if not (args.start_date and args.end_date):
