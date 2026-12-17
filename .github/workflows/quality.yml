@@ -109,7 +109,7 @@ jobs:
       - name: Persist newly collected race rows
         if: always() && github.event_name != 'pull_request'
         run: |
-          if [ -s data/tjk-secondary-results.jsonl ] || [ -s data/ganyanmetrik-results.jsonl ] || [ -s data/ganyanmetrik-results-horses.jsonl ] || [ -s data/ganyanmetrik-results-workouts.jsonl ] || [ -s data/pegadrom-results-horses.jsonl ] || [ -s data/pegadrom-results-workouts.jsonl ] || [ -s data/pegadrom-results-galops.jsonl ]; then
+          if [ -s data/tjk-secondary-results.jsonl ] || [ -s data/tjk-secondary-results-horses.jsonl ] || [ -s data/ganyanmetrik-results.jsonl ] || [ -s data/ganyanmetrik-results-horses.jsonl ] || [ -s data/ganyanmetrik-results-workouts.jsonl ] || [ -s data/pegadrom-results-horses.jsonl ] || [ -s data/pegadrom-results-workouts.jsonl ] || [ -s data/pegadrom-results-galops.jsonl ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A data/
@@ -180,6 +180,7 @@ jobs:
           name: tjk-live-crawl
           path: |
             data/tjk-secondary-results.jsonl
+            data/tjk-secondary-results-horses.jsonl
             tjk-secondary-archive-report.json
             data/ganyanmetrik-results.jsonl
             data/ganyanmetrik-results-horses.jsonl
