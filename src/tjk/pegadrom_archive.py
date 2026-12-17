@@ -157,10 +157,10 @@ def append_profiles(profiles: list[dict], export_path: str) -> int:
 
 
 
-GALOP_RACE_PATH = re.compile(r"/galoplar/(\\d{4}-\\d{2}-\\d{2})/([a-z0-9-]+)/(\\d+)-kosu/?", re.I)
-PROFILE_PATH = re.compile(r"/at/(\\d+)/?$", re.I)
-DATE_LINE = re.compile(r"^(\\d{2}\\.\\d{2}\\.\\d{4})(?:\\s+(.*))?$")
-SPLIT_TIME = re.compile(r"(1200|1000|800|600|400|200)\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)")
+GALOP_RACE_PATH = re.compile(r"/galoplar/(\d{4}-\d{2}-\d{2})/([a-z0-9-]+)/(\d+)-kosu/?", re.I)
+PROFILE_PATH = re.compile(r"/at/(\d+)/?$", re.I)
+DATE_LINE = re.compile(r"^(\d{2}\.\d{2}\.\d{4})(?:\s+(.*))?$")
+SPLIT_TIME = re.compile(r"(1200|1000|800|600|400|200)\s*:\s*([0-9]+(?:\.[0-9]+)?)")
 
 
 def parse_galop_page_links(html: str, source_url: str = BASE + "/galoplar") -> list[str]:
@@ -210,8 +210,8 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
                 1 for link in node.find_all("a", href=True)
                 if PROFILE_PATH.fullmatch(urlsplit(urljoin(BASE, link["href"])).path)
             )
-            candidate = node.get_text("\\n", strip=True)
-            if profile_count == 1 and re.search(r"\\d{2}\\.\\d{2}\\.\\d{4}", candidate):
+            candidate = node.get_text("\n", strip=True)
+            if profile_count == 1 and re.search(r"\d{2}\.\d{2}\.\d{4}", candidate):
                 block = candidate
                 break
         if not block:
@@ -226,17 +226,17 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
         for idx, line in enumerate(lines):
             if horse_name.casefold() in line.casefold():
                 for candidate in lines[idx + 1:idx + 4]:
-                    weight_match = re.search(r"([0-9]+(?:[.,][0-9]+)?)\\s*kg", candidate, re.I)
+                    weight_match = re.search(r"([0-9]+(?:[.,][0-9]+)?)\s*kg", candidate, re.I)
                     if weight_match:
                         carried_weight = weight_match.group(1).replace(",", ".")
                         jockey = candidate.split("/")[0].strip() if "/" in candidate else None
-                        form_match = re.search(r"Son:\\s*([^/]+)", candidate, re.I)
+                        form_match = re.search(r"Son:\s*([^/]+)", candidate, re.I)
                         recent_form = form_match.group(1).strip() if form_match else None
                         break
-            score_match = re.match(r"^(\\d{1,3})\\s+([A-Z][+-]?)$", line)
+            score_match = re.match(r"^(\d{1,3})\s+([A-Z][+-]?)$", line)
             if score_match and score is None:
                 score, grade = int(score_match.group(1)), score_match.group(2)
-            consistency_match = re.search(r"İstikrar\\s+(\\d+)", line, re.I)
+            consistency_match = re.search(r"İstikrar\s+(\d+)", line, re.I)
             if consistency_match:
                 consistency = int(consistency_match.group(1))
         date_positions = [i for i, line in enumerate(lines) if DATE_LINE.match(line)]
@@ -244,8 +244,8 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
             date_match = DATE_LINE.match(lines[idx])
             date_text, remainder = date_match.groups()
             detail_line = remainder or ""
-            total_time_match = re.search(r"(\\d+\\.\\d{2}\\.\\d{2})", detail_line)
-            distance_match = re.search(r"(\\d{3,4})\\s*m", detail_line, re.I)
+            total_time_match = re.search(r"(\d+\.\d{2}\.\d{2})", detail_line)
+            distance_match = re.search(r"(\d{3,4})\s*m", detail_line, re.I)
             metadata_line = lines[idx + 1] if idx + 1 < len(lines) else ""
             split_line = lines[idx + 2] if idx + 2 < len(lines) else ""
             metadata = [part.strip() for part in metadata_line.split("/") if part.strip()]
@@ -310,7 +310,7 @@ def append_galop_records(records: list[dict], export_path: str) -> int:
                    record.get("workout_type"), record.get("effort"))
             if not key[0] or key in seen:
                 continue
-            stream.write(json.dumps(record, ensure_ascii=False) + "\\n")
+            stream.write(json.dumps(record, ensure_ascii=False) + "\n")
             seen.add(key)
             added += 1
     return added
