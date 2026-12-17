@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import time
+import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -54,7 +55,8 @@ def parse_profile(html: str, source_url: str) -> dict:
         if len(rows) < 2:
             continue
         headers = rows[0]
-        header_text = " ".join(headers).casefold().replace("ı", "i")
+        header_text = unicodedata.normalize("NFKD", " ".join(headers).casefold().replace("ı", "i"))
+        header_text = "".join(ch for ch in header_text if not unicodedata.combining(ch))
         workout_markers = ("galop", "idman", "calisma", "efor", "ara derece",
                            "ic/dis", "kilo/ap", "merkez", "kaynak", "sure")
         marker_hits = sum(term in header_text for term in workout_markers)
@@ -69,9 +71,11 @@ def parse_profile(html: str, source_url: str) -> dict:
     visible_text = soup.get_text("\n", strip=True)
     pedigree = None
     for line in visible_text.splitlines():
-        if "×" in line and "/" in line:
-            pedigree = line.strip()
-            break
+        candidate = line.strip()
+        if "/" in candidate and ("×" in candidate or "-" in candidate or "–" in candidate):
+            if len(candidate) < 180 and any(ch.isalpha() for ch in candidate):
+                pedigree = candidate
+                break
     return {
         "source": "pegadrom_third_party_profile",
         "source_url": source_url.rstrip("/"),
