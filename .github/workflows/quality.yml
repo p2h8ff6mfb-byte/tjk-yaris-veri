@@ -266,6 +266,7 @@ jobs:
             data/ganyanmetrik-results-workouts.jsonl
             data/pegadrom-results-horses.jsonl
             data/pegadrom-results-workouts.jsonl
+            data/pegadrom-results-galops.jsonl
             pegadrom-archive-report.json
             ganyanmetrik-archive-report.json
             data/tjk-horses.jsonl
