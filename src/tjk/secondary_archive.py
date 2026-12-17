@@ -159,14 +159,15 @@ def append_profiles(profiles: list[dict], export_path: str) -> int:
         with path.open(encoding="utf-8") as stream:
             for line in stream:
                 try:
-                    seen.add(json.loads(line).get("source_url"))
+                    item = json.loads(line)
+                    seen.add((item.get("source_url"), item.get("snapshot_date")))
                 except (json.JSONDecodeError, AttributeError):
                     continue
     added = 0
     with path.open("a", encoding="utf-8") as stream:
         for profile in profiles:
-            key = profile.get("source_url")
-            if key in seen:
+            key = (profile.get("source_url"), profile.get("snapshot_date"))
+            if not key[0] or key in seen:
                 continue
             stream.write(json.dumps(profile, ensure_ascii=False) + "\n")
             seen.add(key)
