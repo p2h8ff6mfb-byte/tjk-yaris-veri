@@ -27,6 +27,15 @@ class GanyanMetrikArchiveTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["race_date"], "2026-12-16")
 
+    def test_accepts_absolute_and_trailing_slash_archive_links(self):
+        html = '<a href="https://www.ganyanmetrik.com/y/istanbul/2026-12-16/">İstanbul</a>'
+        rows = parse_results_index(html)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["race_date"], "2026-12-16")
+        daily = '<a href="https://www.ganyanmetrik.com/at/horse-one-12/">HORSE ONE</a>'
+        result = parse_result_day(daily, "https://www.ganyanmetrik.com/y/istanbul/2026-12-16")
+        self.assertEqual(len(result["horses"]), 1)
+
     def test_extracts_all_horse_profile_links_from_daily_results(self):
         html = '<h1>Adana 16 Aralık</h1><a href="/at/horse-one-12">HORSE ONE</a><a href="/at/horse-two-13">HORSE TWO</a>'
         result = parse_result_day(html, "https://www.ganyanmetrik.com/y/adana/2026-12-16")
