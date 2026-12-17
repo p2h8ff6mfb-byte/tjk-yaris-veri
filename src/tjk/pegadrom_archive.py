@@ -249,6 +249,12 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
             metadata_line = lines[idx + 1] if idx + 1 < len(lines) else ""
             split_line = lines[idx + 2] if idx + 2 < len(lines) else ""
             metadata = [part.strip() for part in metadata_line.split("/") if part.strip()]
+            remaining = metadata[3:]
+            condition_terms = {"HAFİF", "NORMAL", "NEMLİ", "ISLAK", "AĞIR", "ÇOK AĞIR"}
+            condition = next((part for part in remaining if part.upper() in condition_terms), None)
+            inside_outside = next((part for part in remaining if part.upper() in {"İÇ", "DIŞ", "DIS"}), None)
+            effort = next((part for part in reversed(remaining)
+                           if any(term in part.casefold() for term in ("rahat", "çalış", "calis"))), None)
             split_times = {f"{m.group(1)}m": m.group(2) for m in SPLIT_TIME.finditer(split_line)}
             records.append({
                 "source": "pegadrom_daily_galop_feed",
@@ -265,9 +271,9 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
                 "venue_and_track": metadata[0] if metadata else None,
                 "surface": metadata[1] if len(metadata) > 1 else None,
                 "workout_type": metadata[2] if len(metadata) > 2 else None,
-                "track_condition": metadata[3] if len(metadata) > 3 else None,
-                "inside_outside": metadata[4] if len(metadata) > 4 else None,
-                "effort": metadata[5] if len(metadata) > 5 else (metadata[-1] if len(metadata) > 3 else None),
+                "track_condition": condition,
+                "inside_outside": inside_outside,
+                "effort": effort,
                 "metadata_parts": metadata,
                 "split_times": split_times,
                 "jockey": jockey,
