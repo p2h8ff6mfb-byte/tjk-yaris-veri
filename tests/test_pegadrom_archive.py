@@ -100,6 +100,30 @@ class PegadromArchiveTests(unittest.TestCase):
         self.assertEqual(records[1]["distance_m"], 800)
         self.assertEqual(records[1]["split_times"]["400m"], "0.24.20")
 
+    def test_parses_galop_rows_when_time_metadata_and_splits_are_separate_lines(self):
+        html = """
+        <div class="horse-card">
+          <a href="/at/114042">AFA KHAN</a>
+          <div>BARAN ÇETİN / 57 kg</div>
+          <div>15.12.2026</div>
+          <div>0.49.50 800m</div>
+          <div>İzmir / Kum / Galop / Normal / İç / Rahat</div>
+          <div>800: 0.49.50 / 400: 0.24.30</div>
+        </div>
+        """
+        records = parse_galop_page(
+            html, "https://www.pegadrom.com/galoplar/2026-12-17/izmir/1-kosu")
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["total_time"], "0.49.50")
+        self.assertEqual(records[0]["distance_m"], 800)
+        self.assertEqual(records[0]["venue_and_track"], "İzmir")
+        self.assertEqual(records[0]["surface"], "Kum")
+        self.assertEqual(records[0]["workout_type"], "Galop")
+        self.assertEqual(records[0]["track_condition"], "Normal")
+        self.assertEqual(records[0]["inside_outside"], "İç")
+        self.assertEqual(records[0]["effort"], "Rahat")
+        self.assertEqual(records[0]["split_times"]["400m"], "0.24.30")
+
     def test_daily_galop_archive_deduplicates_same_workout_across_races(self):
         record = {"horse_profile_url": "https://www.pegadrom.com/at/111631",
                   "workout_date": "2026-12-10", "total_time": "0.22.20",
