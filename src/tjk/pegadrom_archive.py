@@ -252,9 +252,24 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
             distance_match = re.search(r"\b(\d{3,4})\s*m\b", context_text, re.I)
             split_line = next((line for line in context_lines
                                if re.search(r"(?:1200|1000|800|600|400|200)\s*:", line)), "")
-            metadata_line = next((line for line in context_lines
-                                  if "/" in line and any(ch.isalpha() for ch in line)
-                                  and not re.search(r"(?:1200|1000|800|600|400|200)\s*:", line)), "")
+            # Select the workout metadata row, not the nearby jockey/weight
+            # row (which also contains a slash).
+            workout_markers = (
+                "kum", "çim", "cim", "sentetik", "galop", "sprint",
+                "normal", "hafif", "nemli", "ıslak", "islak", "ağır",
+                "agir", "iç", "dış", "dis", "rahat", "çalış", "calis",
+            )
+            metadata_candidates = []
+            for line in context_lines:
+                if "/" not in line or re.search(r"\\bkg\\b", line, re.I):
+                    continue
+                if re.search(r"(?:1200|1000|800|600|400|200)\\s*:", line):
+                    continue
+                parts = [part.strip() for part in line.split("/") if part.strip()]
+                marker_hits = sum(marker in line.casefold() for marker in workout_markers)
+                if len(parts) >= 3 and marker_hits >= 2:
+                    metadata_candidates.append((marker_hits, len(parts), line))
+            metadata_line = max(metadata_candidates, default=(0, 0, ""))[2]
             # Some Pegadrom cards prepend the workout time/distance to the
             # slash-delimited metadata row (for example "0.49.50 / 800m /
             # İzmir / Kum / Galop / Normal / İç / Rahat"). Strip those
