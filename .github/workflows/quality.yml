@@ -55,7 +55,7 @@ jobs:
           print("PostgreSQL schema initialized.")
           PY
       - name: Archive GanyanMetrik historical results, horse histories and workouts
-        timeout-minutes: 25
+        timeout-minutes: 50
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-archive]')
         continue-on-error: true
         env:
@@ -65,22 +65,22 @@ jobs:
         run: |
           mkdir -p data
           if [ -n "$TJK_START_DATE" ] && [ -n "$TJK_END_DATE" ]; then
-            tjk-data archive-ganyanmetrik --start-date "$TJK_START_DATE" --end-date "$TJK_END_DATE" --max-days "${TJK_MAX_DAYS:-7}" --max-profiles 300 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
+            tjk-data archive-ganyanmetrik --start-date "$TJK_START_DATE" --end-date "$TJK_END_DATE" --max-days "${TJK_MAX_DAYS:-30}" --max-profiles 1000 --timeout 20 --profile-delay 0.25 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
           elif [ -z "$TJK_START_DATE" ] && [ -z "$TJK_END_DATE" ]; then
-            tjk-data archive-ganyanmetrik --backfill --max-days "${TJK_MAX_DAYS:-30}" --max-profiles 500 --timeout 20 --profile-delay 0.5 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
+            tjk-data archive-ganyanmetrik --backfill --max-days "${TJK_MAX_DAYS:-60}" --max-profiles 1000 --timeout 20 --profile-delay 0.25 --export data/ganyanmetrik-results.jsonl > ganyanmetrik-archive-report.json
           else
             echo '{"error":"start_date and end_date must both be supplied"}' > ganyanmetrik-archive-report.json
             exit 2
           fi
       - name: Archive Pegadrom horse profiles, pedigrees and workouts
-        timeout-minutes: 5
+        timeout-minutes: 15
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-archive]')
         continue-on-error: true
         run: |
           mkdir -p data
-          tjk-data archive-pegadrom --max-profiles 100 --max-galop-pages 50 --timeout 15 --profile-delay 0.5 --export data/pegadrom-results.jsonl > pegadrom-archive-report.json
+          tjk-data archive-pegadrom --max-profiles 200 --max-galop-pages 100 --timeout 15 --profile-delay 0.25 --export data/pegadrom-results.jsonl > pegadrom-archive-report.json
       - name: Archive results from secondary public mirror
-        timeout-minutes: 25
+        timeout-minutes: 50
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-archive]')
         continue-on-error: true
         env:
@@ -94,13 +94,13 @@ jobs:
             start="$TJK_START_DATE"
             end="$TJK_END_DATE"
           elif [ -z "$TJK_START_DATE" ] && [ -z "$TJK_END_DATE" ]; then
-            start="$(TZ=Europe/Istanbul date -d '6 days ago' +%d/%m/%Y)"
+            start="$(TZ=Europe/Istanbul date -d '29 days ago' +%d/%m/%Y)"
             end="$today"
           else
             echo '{"error":"start_date and end_date must both be supplied"}' > tjk-secondary-archive-report.json
             exit 2
           fi
-          if tjk-data archive-results-mirror --start-date "$start" --end-date "$end" --max-days "${TJK_MAX_DAYS:-7}" --delay 0.5 --timeout 12 --max-profiles 150 --export data/tjk-secondary-results.jsonl > tjk-secondary-archive-report.json; then
+          if tjk-data archive-results-mirror --start-date "$start" --end-date "$end" --max-days "${TJK_MAX_DAYS:-30}" --delay 0.25 --timeout 12 --max-profiles 300 --export data/tjk-secondary-results.jsonl > tjk-secondary-archive-report.json; then
             echo "Secondary historical results archive completed."
           else
             status=$?
