@@ -5,7 +5,7 @@ from datetime import date
 from pathlib import Path
 
 from tjk.pegadrom_archive import (
-    append_profiles, append_workout_rows, parse_profile, parse_profile_links, select_profiles_for_refresh,
+    append_profiles, append_workout_rows, parse_profile, parse_profile_links, select_profiles_for_refresh,\n    parse_galop_page_links, parse_galop_page, append_galop_records,
 )
 
 
@@ -60,6 +60,54 @@ class PegadromArchiveTests(unittest.TestCase):
         """
         profile = parse_profile(html, "https://www.pegadrom.com/at/777")
         self.assertEqual(profile["tables"][0]["kind"], "workouts")
+
+
+    def test_discovers_daily_galop_race_pages(self):
+        html = """
+        <a href="/galoplar/2026-12-17/istanbul/1-kosu">1 17:15</a>
+        <a href="https://www.pegadrom.com/galoplar/2026-12-17/adana/2-kosu">2 17:45</a>
+        <a href="/at/111631">horse</a>
+        """
+        self.assertEqual(
+            parse_galop_page_links(html),
+            ["https://www.pegadrom.com/galoplar/2026-12-17/adana/2-kosu",
+             "https://www.pegadrom.com/galoplar/2026-12-17/istanbul/1-kosu"],
+        )
+
+    def test_parses_daily_galop_rows_and_runner_context(self):
+        html = """
+        <div class="horse-card">
+          <a href="/at/111631">KIMDRAKA</a>
+          <div>MUHAMMED MİR BİLGİN / 60 kg / Son: K8C9K5</div>
+          <div>100 A+</div>
+          <div>Son 0.22.20 En iyi 0.22.20 İstikrar 82</div>
+          <div>10.12.2026 0.22.20 400m</div>
+          <div>İstanbul / Sentetik / Sprint / HAFİF / Rahat</div>
+          <div>400: 0.22.20</div>
+          <div>05.12.2026 0.48.20 800m</div>
+          <div>İstanbul / Sentetik / Galop / Rahat</div>
+          <div>800: 0.48.20 / 400: 0.24.20</div>
+        </div>
+        """
+        records = parse_galop_page(
+            html, "https://www.pegadrom.com/galoplar/2026-12-17/istanbul/1-kosu")
+        self.assertEqual(len(records), 2)
+        self.assertEqual(records[0]["horse_name"], "KIMDRAKA")
+        self.assertEqual(records[0]["jockey"], "MUHAMMED MİR BİLGİN")
+        self.assertEqual(records[0]["carried_weight"], "60")
+        self.assertEqual(records[0]["workout_date"], "2026-12-10")
+        self.assertEqual(records[1]["distance_m"], 800)
+        self.assertEqual(records[1]["split_times"]["400m"], "0.24.20")
+
+    def test_daily_galop_archive_deduplicates_same_workout_across_races(self):
+        record = {"horse_profile_url": "https://www.pegadrom.com/at/111631",
+                  "workout_date": "2026-12-10", "total_time": "0.22.20",
+                  "distance_m": 400, "venue_and_track": "İstanbul",
+                  "surface": "Sentetik", "workout_type": "Sprint", "effort": "Rahat"}
+        with tempfile.TemporaryDirectory() as directory:
+            path = str(Path(directory) / "galops.jsonl")
+            self.assertEqual(append_galop_records([record], path), 1)
+            self.assertEqual(append_galop_records([record], path), 0)
 
     def test_profile_and_workout_archives_deduplicate(self):
         profile = {
