@@ -242,21 +242,33 @@ def main() -> int:
         return 0 if report["records_exported"] or not report["errors"] else 2
 
     if args.command == "archive-ganyanmetrik":
-        if not args.date:
-            parser.error("archive-ganyanmetrik requires --date DD/MM/YYYY")
-        day = parse_tjk_date(args.date)
-        day_key = day.isoformat()
-        report = {"source": "ganyanmetrik_independent_public_archive",
-                  "date": day_key, "result_pages_seen": 0,
-                  "horse_profiles_seen": 0, "horse_profiles_added": 0,
-                  "result_pages_added": 0, "errors": []}
+        if args.start_date or args.end_date:
+            if not (args.start_date and args.end_date):
+                parser.error("archive-ganyanmetrik requires both --start-date and --end-date")
+            start_day, end_day = parse_tjk_date(args.start_date), parse_tjk_date(args.end_date)
+        elif args.date:
+            start_day = end_day = parse_tjk_date(args.date)
+        else:
+            parser.error("archive-ganyanmetrik requires --date or a --start-date/--end-date range")
+        if end_day < start_day:
+            parser.error("--end-date must be on or after --start-date")
+        if args.max_days and (end_day - start_day).days + 1 > args.max_days:
+            parser.error(f"Requested {(end_day - start_day).days + 1} days exceeds --max-days={args.max_days}")
+        start_key, end_key = start_day.isoformat(), end_day.isoformat()
+        report = {"source": "ganyanmetrik_public_horse_history_and_workout_archive",
+                  "start_date": start_key, "end_date": end_key,
+                  "result_pages_seen": 0, "result_pages_added": 0,
+                  "horse_profile_candidates": 0, "horse_profiles_attempted": 0,
+                  "horse_profiles_deferred": 0, "horse_profiles_seen": 0,
+                  "horse_profiles_added": 0, "workout_tables_seen": 0, "errors": []}
+        result_export = args.export
+        profile_export = args.export.replace(".jsonl", "-horses.jsonl")
         try:
             ganyan_session = requests.Session()
             index = fetch_results_index(session=ganyan_session)
-            day_pages = [item for item in index if item["race_date"] == day_key]
+            day_pages = [item for item in index if start_key <= item["race_date"] <= end_key]
             report["result_pages_seen"] = len(day_pages)
-            result_rows = []
-            horse_urls = {}
+            result_rows, horse_urls = [], {}
             for item in day_pages:
                 try:
                     page = fetch_result_day(item["source_url"], session=ganyan_session)
@@ -266,27 +278,46 @@ def main() -> int:
                 except Exception as exc:
                     report["errors"].append({"result_page": item["source_url"],
                                              "error": f"{type(exc).__name__}: {exc}"})
-            result_export = args.export
             report["result_pages_added"] = append_ganyan_profiles(result_rows, result_export)
+            latest_snapshot = {}
+            profile_path = __import__("pathlib").Path(profile_export)
+            if profile_path.exists():
+                with profile_path.open(encoding="utf-8") as existing:
+                    for line in existing:
+                        try:
+                            saved = json.loads(line)
+                            url, stamp = saved.get("source_url"), saved.get("snapshot_date")
+                            if url and stamp and (url not in latest_snapshot or stamp > latest_snapshot[url]):
+                                latest_snapshot[url] = stamp
+                        except (json.JSONDecodeError, AttributeError):
+                            continue
+            refresh_before = (end_day - timedelta(days=7)).isoformat()
+            pending = [url for url in horse_urls if latest_snapshot.get(url, "0000-00-00") <= refresh_before]
+            batch = pending[:max(0, args.max_profiles)]
+            report["horse_profile_candidates"] = len(horse_urls)
+            report["horse_profiles_due"] = len(pending)
+            report["horse_profiles_deferred"] = max(0, len(pending) - len(batch))
             profiles = []
-            for url, horse_name in horse_urls.items():
+            for url in batch:
                 try:
                     profile = fetch_ganyan_profile(url, session=ganyan_session,
                                                    delay_seconds=args.profile_delay, timeout=int(args.timeout))
-                    profile["horse_name"] = profile.get("horse_name") or horse_name
-                    profile["snapshot_date"] = day_key
+                    profile["horse_name"] = profile.get("horse_name") or horse_urls[url]
+                    profile["snapshot_date"] = end_key
                     profiles.append(profile)
+                    report["workout_tables_seen"] += sum(1 for table in profile.get("tables", [])
+                                                          if table.get("kind") == "workouts")
                 except Exception as exc:
                     report["errors"].append({"horse_profile": url,
                                              "error": f"{type(exc).__name__}: {exc}"})
+            report["horse_profiles_attempted"] = len(batch)
             report["horse_profiles_seen"] = len(profiles)
-            profile_export = args.export.replace(".jsonl", "-horses.jsonl")
             report["horse_profiles_added"] = append_ganyan_profiles(profiles, profile_export)
             report["profile_export"] = profile_export
         except Exception as exc:
             report["errors"].append({"index": f"{type(exc).__name__}: {exc}"})
         print(json.dumps(report, ensure_ascii=False, indent=2))
-        return 0 if report["result_pages_added"] or report["horse_profiles_added"] else 2
+        return 0 if not report["errors"] or report["result_pages_added"] or report["horse_profiles_added"] else 2
     if args.command == "archive-results-day":
         if args.start_date or args.end_date:
             if not (args.start_date and args.end_date):
