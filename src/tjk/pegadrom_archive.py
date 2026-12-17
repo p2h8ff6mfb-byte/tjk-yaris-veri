@@ -156,6 +156,166 @@ def append_profiles(profiles: list[dict], export_path: str) -> int:
     return added
 
 
+
+GALOP_RACE_PATH = re.compile(r"/galoplar/(\\d{4}-\\d{2}-\\d{2})/([a-z0-9-]+)/(\\d+)-kosu/?", re.I)
+PROFILE_PATH = re.compile(r"/at/(\\d+)/?$", re.I)
+DATE_LINE = re.compile(r"^(\\d{2}\\.\\d{2}\\.\\d{4})(?:\\s+(.*))?$")
+SPLIT_TIME = re.compile(r"(1200|1000|800|600|400|200)\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)")
+
+
+def parse_galop_page_links(html: str, source_url: str = BASE + "/galoplar") -> list[str]:
+    parsed_source = urlsplit(source_url)
+    if parsed_source.netloc not in {"pegadrom.com", "www.pegadrom.com"} or not parsed_source.path.rstrip("/").endswith("/galoplar"):
+        raise ValueError("Only Pegadrom galop index pages are accepted")
+    soup = BeautifulSoup(html, "html.parser")
+    links = set()
+    for anchor in soup.find_all("a", href=True):
+        url = urljoin(BASE, anchor["href"])
+        parsed = urlsplit(url)
+        if parsed.netloc not in {"pegadrom.com", "www.pegadrom.com"}:
+            continue
+        if GALOP_RACE_PATH.fullmatch(parsed.path):
+            links.add("https://www.pegadrom.com" + parsed.path.rstrip("/"))
+    return sorted(links)
+
+
+def _date_iso(value: str) -> str:
+    try:
+        return time.strptime(value, "%d.%m.%Y") and f"{value[6:10]}-{value[3:5]}-{value[0:2]}"
+    except ValueError:
+        return value
+
+
+def parse_galop_page(html: str, source_url: str) -> list[dict]:
+    match = GALOP_RACE_PATH.fullmatch(urlsplit(source_url).path)
+    if urlsplit(source_url).netloc not in {"pegadrom.com", "www.pegadrom.com"} or not match:
+        raise ValueError("Only Pegadrom dated race galop pages are accepted")
+    race_date, venue_slug, race_number = match.groups()
+    soup = BeautifulSoup(html, "html.parser")
+    records = []
+    anchors = [a for a in soup.find_all("a", href=True)
+               if PROFILE_PATH.fullmatch(urlsplit(urljoin(BASE, a["href"])).path)]
+    for anchor in anchors:
+        profile_url = "https://www.pegadrom.com" + urlsplit(urljoin(BASE, anchor["href"])).path.rstrip("/")
+        horse_name = anchor.get_text(" ", strip=True)
+        if not horse_name:
+            continue
+        node = anchor
+        block = ""
+        for _ in range(8):
+            node = node.parent
+            if node is None:
+                break
+            profile_count = sum(
+                1 for link in node.find_all("a", href=True)
+                if PROFILE_PATH.fullmatch(urlsplit(urljoin(BASE, link["href"])).path)
+            )
+            candidate = node.get_text("\\n", strip=True)
+            if profile_count == 1 and re.search(r"\\d{2}\\.\\d{2}\\.\\d{4}", candidate):
+                block = candidate
+                break
+        if not block:
+            continue
+        lines = [line.strip() for line in block.splitlines() if line.strip()]
+        jockey = None
+        carried_weight = None
+        recent_form = None
+        score = None
+        grade = None
+        consistency = None
+        for idx, line in enumerate(lines):
+            if horse_name.casefold() in line.casefold():
+                for candidate in lines[idx + 1:idx + 4]:
+                    weight_match = re.search(r"([0-9]+(?:[.,][0-9]+)?)\\s*kg", candidate, re.I)
+                    if weight_match:
+                        carried_weight = weight_match.group(1).replace(",", ".")
+                        jockey = candidate.split("/")[0].strip() if "/" in candidate else None
+                        form_match = re.search(r"Son:\\s*([^/]+)", candidate, re.I)
+                        recent_form = form_match.group(1).strip() if form_match else None
+                        break
+            score_match = re.match(r"^(\\d{1,3})\\s+([A-Z][+-]?)$", line)
+            if score_match and score is None:
+                score, grade = int(score_match.group(1)), score_match.group(2)
+            consistency_match = re.search(r"İstikrar\\s+(\\d+)", line, re.I)
+            if consistency_match:
+                consistency = int(consistency_match.group(1))
+        date_positions = [i for i, line in enumerate(lines) if DATE_LINE.match(line)]
+        for idx in date_positions:
+            date_match = DATE_LINE.match(lines[idx])
+            date_text, remainder = date_match.groups()
+            detail_line = remainder or ""
+            total_time_match = re.search(r"(\\d+\\.\\d{2}\\.\\d{2})", detail_line)
+            distance_match = re.search(r"(\\d{3,4})\\s*m", detail_line, re.I)
+            metadata_line = lines[idx + 1] if idx + 1 < len(lines) else ""
+            split_line = lines[idx + 2] if idx + 2 < len(lines) else ""
+            metadata = [part.strip() for part in metadata_line.split("/") if part.strip()]
+            split_times = {f"{m.group(1)}m": m.group(2) for m in SPLIT_TIME.finditer(split_line)}
+            records.append({
+                "source": "pegadrom_daily_galop_feed",
+                "source_url": source_url,
+                "race_date": race_date,
+                "venue": venue_slug,
+                "race_number": int(race_number),
+                "horse_name": horse_name,
+                "horse_profile_url": profile_url,
+                "workout_date": _date_iso(date_text),
+                "total_time": total_time_match.group(1) if total_time_match else None,
+                "distance_m": int(distance_match.group(1)) if distance_match else
+                               (max((int(k[:-1]) for k in split_times), default=None)),
+                "venue_and_track": metadata[0] if metadata else None,
+                "surface": metadata[1] if len(metadata) > 1 else None,
+                "workout_type": metadata[2] if len(metadata) > 2 else None,
+                "track_condition": metadata[3] if len(metadata) > 3 else None,
+                "inside_outside": metadata[4] if len(metadata) > 4 else None,
+                "effort": metadata[5] if len(metadata) > 5 else (metadata[-1] if len(metadata) > 3 else None),
+                "metadata_parts": metadata,
+                "split_times": split_times,
+                "jockey": jockey,
+                "carried_weight": carried_weight,
+                "recent_form": recent_form,
+                "pegadrom_score": score,
+                "pegadrom_grade": grade,
+                "consistency_score": consistency,
+            })
+    return records
+
+
+def fetch_galop_page(url: str, session=None, delay_seconds: float = 1.0, timeout: int = 20) -> list[dict]:
+    html = fetch_page(url, session=session, delay_seconds=delay_seconds, timeout=timeout)
+    return parse_galop_page(html, url)
+
+
+def append_galop_records(records: list[dict], export_path: str) -> int:
+    path = Path(export_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    seen = set()
+    if path.exists():
+        with path.open(encoding="utf-8") as stream:
+            for line in stream:
+                try:
+                    item = json.loads(line)
+                    key = (item.get("horse_profile_url"), item.get("workout_date"),
+                           item.get("total_time"), item.get("distance_m"),
+                           item.get("venue_and_track"), item.get("surface"),
+                           item.get("workout_type"), item.get("effort"))
+                    seen.add(key)
+                except (json.JSONDecodeError, AttributeError):
+                    continue
+    added = 0
+    with path.open("a", encoding="utf-8") as stream:
+        for record in records:
+            key = (record.get("horse_profile_url"), record.get("workout_date"),
+                   record.get("total_time"), record.get("distance_m"),
+                   record.get("venue_and_track"), record.get("surface"),
+                   record.get("workout_type"), record.get("effort"))
+            if not key[0] or key in seen:
+                continue
+            stream.write(json.dumps(record, ensure_ascii=False) + "\\n")
+            seen.add(key)
+            added += 1
+    return added
+
+
 def append_workout_rows(profiles: list[dict], export_path: str) -> int:
     path = Path(export_path)
     path.parent.mkdir(parents=True, exist_ok=True)
