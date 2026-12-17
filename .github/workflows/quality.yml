@@ -120,31 +120,31 @@ jobs:
             printf '{"exit_code":%s,"error":"secondary results archive failed; inspect step logs"}\\n' "$status" > tjk-secondary-archive-report.json
           fi
       - name: Crawl live TJK historical races
-        timeout-minutes: 15
+        timeout-minutes: 10
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         run: |
           mkdir -p data
-          if tjk-data crawl-races --max-pages 30 --delay 60 --export data/tjk-race-archive.jsonl > tjk-crawl-report.json; then
+          if tjk-data crawl-races --max-pages 30 --delay 5 --export data/tjk-race-archive.jsonl > tjk-crawl-report.json; then
             echo "Race crawl command completed."
           else
             status=$?
             printf '{"exit_code":%s,"error":"race crawl command failed; inspect step logs"}\n' "$status" > tjk-crawl-report.json
           fi
       - name: Crawl horse master and workout archives
-        timeout-minutes: 60
+        timeout-minutes: 20
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tjk]')
         continue-on-error: true
         run: |
           mkdir -p data
           set +e
-          if tjk-data crawl-source --source horse_query --max-pages 30 --delay 60 --export data/tjk-horses.jsonl > tjk-horses-report.json; then
+          if tjk-data crawl-source --source horse_query --max-pages 30 --delay 5 --export data/tjk-horses.jsonl > tjk-horses-report.json; then
             horse_status=0
           else
             horse_status=$?
             printf '{"exit_code":%s,"error":"horse crawl command failed; inspect step logs"}\n' "$horse_status" > tjk-horses-report.json
           fi
-          if tjk-data crawl-source --source workout_stats --max-pages 30 --delay 60 --export data/tjk-workouts.jsonl > tjk-workouts-report.json; then
+          if tjk-data crawl-source --source workout_stats --max-pages 30 --delay 5 --export data/tjk-workouts.jsonl > tjk-workouts-report.json; then
             workout_status=0
           else
             workout_status=$?
