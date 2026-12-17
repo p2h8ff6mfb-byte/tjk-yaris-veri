@@ -222,3 +222,6 @@ statistics originate from TJK; it is not an independent timing authority.
 Missing or unlinked profiles are not guessed, and this bounded index scan does
 not claim that all 96k+ listed profiles have been downloaded. Repeated daily
 runs enrich the archive from the profiles currently exposed on the index pages.
+
+
+<!-- Pegadrom archive activation [run-tjk] -->
