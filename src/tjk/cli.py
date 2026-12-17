@@ -1,6 +1,7 @@
 """Operational CLI for TJK data collection."""
 import argparse
 import json
+import requests
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -177,9 +178,10 @@ def main() -> int:
                   "errors": []}
         profile_export = args.export.replace(".jsonl", "-horses.jsonl")
         horse_urls = {}
+        mirror_session = requests.Session()
         for slug in VENUES:
             try:
-                result = fetch_results(day, slug, delay_seconds=args.delay, timeout=args.timeout)
+                result = fetch_results(day, slug, session=mirror_session, delay_seconds=args.delay, timeout=args.timeout)
                 added = append_records(result["records"], args.export)
                 report["records_exported"] += added
                 for row in result["records"]:
@@ -193,8 +195,10 @@ def main() -> int:
         profiles = []
         for horse_url in horse_urls:
             try:
-                profiles.append(fetch_horse_profile(horse_url, delay_seconds=args.delay,
-                                                    timeout=args.timeout))
+                profile = fetch_horse_profile(horse_url, session=mirror_session,
+                                               delay_seconds=args.delay, timeout=args.timeout)
+                profile["snapshot_date"] = day.isoformat()
+                profiles.append(profile)
             except Exception as exc:
                 report["errors"].append({"horse_profile": horse_url,
                                          "error": f"{type(exc).__name__}: {exc}"})
@@ -214,14 +218,15 @@ def main() -> int:
                   "horse_profiles_seen": 0, "horse_profiles_added": 0,
                   "result_pages_added": 0, "errors": []}
         try:
-            index = fetch_results_index()
+            ganyan_session = requests.Session()
+            index = fetch_results_index(session=ganyan_session)
             day_pages = [item for item in index if item["race_date"] == day_key]
             report["result_pages_seen"] = len(day_pages)
             result_rows = []
             horse_urls = {}
             for item in day_pages:
                 try:
-                    page = fetch_result_day(item["source_url"])
+                    page = fetch_result_day(item["source_url"], session=ganyan_session)
                     result_rows.append(page)
                     for horse in page["horses"]:
                         horse_urls[horse["horse_profile_url"]] = horse["horse_name"]
@@ -233,8 +238,8 @@ def main() -> int:
             profiles = []
             for url, horse_name in horse_urls.items():
                 try:
-                    profile = fetch_ganyan_profile(url, delay_seconds=args.profile_delay,
-                                                   timeout=int(args.timeout))
+                    profile = fetch_ganyan_profile(url, session=ganyan_session,
+                                                   delay_seconds=args.profile_delay, timeout=int(args.timeout))
                     profile["horse_name"] = profile.get("horse_name") or horse_name
                     profile["snapshot_date"] = day_key
                     profiles.append(profile)
