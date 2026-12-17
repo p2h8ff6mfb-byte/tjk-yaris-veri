@@ -190,3 +190,7 @@ The daily GanyanMetrik collector is enabled in the scheduled GitHub Actions work
 
 
 <!-- Live third-party archive verification trigger -->
+
+### Workout archive
+
+GanyanMetrik horse-profile snapshots are preserved in `data/ganyanmetrik-results-horses.jsonl`; workout-table rows are also flattened into `data/ganyanmetrik-results-workouts.jsonl` with source URL, horse name, snapshot date, headers, and original field values. The two files are refreshed by the scheduled archive workflow.
