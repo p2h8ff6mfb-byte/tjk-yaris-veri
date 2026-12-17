@@ -246,40 +246,34 @@ def parse_galop_page(html: str, source_url: str) -> list[dict]:
             # Pegadrom renders workout date, time, distance, metadata and
             # split times in separate visual rows on some pages. Search the
             # nearby block instead of assuming a fixed line order.
-            context_lines = [remainder or ""] + lines[idx + 1:idx + 6]
+            next_date = next((pos for pos in date_positions if pos > idx), len(lines))
+            context_lines = [remainder or ""] + lines[idx + 1:next_date]
             context_text = " ".join(context_lines)
-            total_time_match = re.search(r"(?<![0-9])(?:\d+\.\d{2}\.\d{2}|\d+\.\d{2})(?![0-9])", context_text)
-            distance_match = re.search(r"\b(\d{3,4})\s*m\b", context_text, re.I)
+            total_time_match = re.search(r"(?<![0-9])(?:\\d+\\.\\d{2}\\.\\d{2}|\\d+\\.\\d{2})(?![0-9])", context_text)
+            distance_match = re.search(r"\\b(\\d{3,4})\\s*m\\b", context_text, re.I)
             split_line = next((line for line in context_lines
-                               if re.search(r"(?:1200|1000|800|600|400|200)\s*:", line)), "")
-            # Select the workout metadata row, not the nearby jockey/weight
-            # row (which also contains a slash).
-            workout_markers = (
-                "kum", "çim", "cim", "sentetik", "galop", "sprint",
-                "normal", "hafif", "nemli", "ıslak", "islak", "ağır",
-                "agir", "iç", "dış", "dis", "rahat", "çalış", "calis",
-            )
+                               if re.search(r"\\b(?:1200|1000|800|600|400|200)\\s*:", line)), "")
+            # Choose the slash-delimited row containing both a known surface
+            # and workout type; exclude jockey/weight and split-time rows.
+            surface_terms = ("kum", "çim", "cim", "sentetik")
+            type_terms = ("galop", "sprint", "kenter", "canter")
             metadata_candidates = []
             for line in context_lines:
                 if "/" not in line or re.search(r"\\bkg\\b", line, re.I):
                     continue
-                if re.search(r"(?:1200|1000|800|600|400|200)\\s*:", line):
+                if re.search(r"\\b(?:1200|1000|800|600|400|200)\\s*:", line):
                     continue
                 parts = [part.strip() for part in line.split("/") if part.strip()]
-                marker_hits = sum(marker in line.casefold() for marker in workout_markers)
-                if len(parts) >= 3 and marker_hits >= 2:
-                    metadata_candidates.append((marker_hits, len(parts), line))
-            metadata_line = max(metadata_candidates, default=(0, 0, ""))[2]
-            # Some Pegadrom cards prepend the workout time/distance to the
-            # slash-delimited metadata row (for example "0.49.50 / 800m /
-            # İzmir / Kum / Galop / Normal / İç / Rahat"). Strip those
-            # numeric tokens before assigning venue/surface/type fields.
+                folded = line.casefold()
+                if len(parts) >= 3 and any(term in folded for term in surface_terms) and any(term in folded for term in type_terms):
+                    metadata_candidates.append((len(parts), line))
+            metadata_line = max(metadata_candidates, default=(0, ""))[1]
             metadata = []
             for part in metadata_line.split("/"):
                 part = part.strip()
                 if not part:
                     continue
-                if re.fullmatch(r"(?:\d+\.\d{2}(?:\.\d{2})?|\d{3,4}\s*m)", part, re.I):
+                if re.fullmatch(r"(?:\\d+\\.\\d{2}(?:\\.\\d{2})?|\\d{3,4}\\s*m)", part, re.I):
                     continue
                 metadata.append(part)
             remaining = metadata[3:]
