@@ -169,35 +169,49 @@ def main() -> int:
         }, ensure_ascii=False, indent=2, default=str))
         return 0
     if args.command == "archive-results-mirror":
-        if not args.date:
-            parser.error("archive-results-mirror requires --date DD/MM/YYYY")
-        day = parse_tjk_date(args.date)
+        if args.start_date or args.end_date:
+            if not (args.start_date and args.end_date):
+                parser.error("archive-results-mirror requires both --start-date and --end-date")
+            start_day, end_day = parse_tjk_date(args.start_date), parse_tjk_date(args.end_date)
+        elif args.date:
+            start_day = end_day = parse_tjk_date(args.date)
+        else:
+            parser.error("archive-results-mirror requires --date or a --start-date/--end-date range")
+        if end_day < start_day:
+            parser.error("--end-date must be on or after --start-date")
+        days = [start_day + timedelta(days=i) for i in range((end_day - start_day).days + 1)]
+        if args.max_days and len(days) > args.max_days:
+            parser.error(f"Requested {len(days)} days exceeds --max-days={args.max_days}")
         report = {"source": "tjkbulten_secondary_public_archive",
-                  "date": day.isoformat(), "venues": [], "records_exported": 0,
-                  "horse_profiles_seen": 0, "horse_profiles_added": 0,
-                  "errors": []}
+                  "start_date": start_day.isoformat(), "end_date": end_day.isoformat(),
+                  "days_processed": len(days), "venues": [], "records_seen": 0,
+                  "records_exported": 0, "horse_profiles_seen": 0,
+                  "horse_profiles_added": 0, "errors": []}
         profile_export = args.export.replace(".jsonl", "-horses.jsonl")
         horse_urls = {}
         mirror_session = requests.Session()
-        for slug in VENUES:
-            try:
-                result = fetch_results(day, slug, session=mirror_session, delay_seconds=args.delay, timeout=args.timeout)
-                added = append_records(result["records"], args.export)
-                report["records_exported"] += added
-                for row in result["records"]:
-                    if row.get("horse_profile_url"):
-                        horse_urls[row["horse_profile_url"]] = True
-                report["venues"].append({"venue": result["venue"],
-                                         "records_seen": result["records_seen"],
-                                         "records_added": added})
-            except Exception as exc:
-                report["errors"].append({"venue": slug, "error": f"{type(exc).__name__}: {exc}"})
+        for day in days:
+            for slug in VENUES:
+                try:
+                    result = fetch_results(day, slug, session=mirror_session,
+                                           delay_seconds=args.delay, timeout=args.timeout)
+                    added = append_records(result["records"], args.export)
+                    report["records_seen"] += result["records_seen"]
+                    report["records_exported"] += added
+                    for row in result["records"]:
+                        if row.get("horse_profile_url"):
+                            horse_urls[row["horse_profile_url"]] = True
+                    report["venues"].append({"date": day.isoformat(), "venue": result["venue"],
+                                             "records_seen": result["records_seen"], "records_added": added})
+                except Exception as exc:
+                    report["errors"].append({"date": day.isoformat(), "venue": slug,
+                                             "error": f"{type(exc).__name__}: {exc}"})
         profiles = []
         for horse_url in horse_urls:
             try:
                 profile = fetch_horse_profile(horse_url, session=mirror_session,
                                                delay_seconds=args.delay, timeout=args.timeout)
-                profile["snapshot_date"] = day.isoformat()
+                profile["snapshot_date"] = end_day.isoformat()
                 profiles.append(profile)
             except Exception as exc:
                 report["errors"].append({"horse_profile": horse_url,
