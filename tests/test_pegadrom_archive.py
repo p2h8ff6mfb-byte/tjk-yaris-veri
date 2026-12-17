@@ -1,10 +1,11 @@
 import json
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 from tjk.pegadrom_archive import (
-    append_profiles, append_workout_rows, parse_profile, parse_profile_links,
+    append_profiles, append_workout_rows, parse_profile, parse_profile_links, select_profiles_for_refresh,
 )
 
 
@@ -32,6 +33,33 @@ class PegadromArchiveTests(unittest.TestCase):
         self.assertIn("GOOD CURRY", profile["pedigree_text"])
         self.assertEqual([t["kind"] for t in profile["tables"]], ["career", "workouts"])
         self.assertEqual(profile["tables"][1]["rows"][0]["Pist durumu"], "NEMLİ")
+
+
+    def test_refreshes_new_and_stale_profiles_only(self):
+        discovered = {"https://www.pegadrom.com/at/1",
+                      "https://www.pegadrom.com/at/2",
+                      "https://www.pegadrom.com/at/3"}
+        latest = {
+            "https://www.pegadrom.com/at/1": "2026-12-17",
+            "https://www.pegadrom.com/at/2": "2026-12-01",
+        }
+        self.assertEqual(
+            select_profiles_for_refresh(discovered, latest, date(2026, 12, 17), 7),
+            ["https://www.pegadrom.com/at/2", "https://www.pegadrom.com/at/3"],
+        )
+
+    def test_detects_turkish_galop_headers(self):
+        html = """
+        <h1>AT TEST</h1>
+        <table><tr><th>Tarih</th><th>Merkez</th><th>Çalışma</th><th>Pist</th>
+        <th>Pist Durumu</th><th>İç/Dış</th><th>Efor</th><th>Kilo/AP</th>
+        <th>Mesafe</th><th>Süre</th><th>Ara Dereceler</th><th>Kaynak</th></tr>
+        <tr><td>17.12.2026</td><td>Ankara</td><td>Galop</td><td>Kum</td>
+        <td>Normal</td><td>İç</td><td>Rahat</td><td>55</td><td>800</td>
+        <td>0.52</td><td>400: 0.25</td><td>TJK</td></tr></table>
+        """
+        profile = parse_profile(html, "https://www.pegadrom.com/at/777")
+        self.assertEqual(profile["tables"][0]["kind"], "workouts")
 
     def test_profile_and_workout_archives_deduplicate(self):
         profile = {
