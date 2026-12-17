@@ -12,7 +12,7 @@ from .pagination import describe_controls
 from .pdf_archive import fetch_result_pdf, append_pdf_archive
 from .daily_archive import archive_date, archive_recent_days, archive_date_range
 from .secondary_archive import VENUES, fetch_results, append_records, fetch_horse_profile, append_profiles
-from .ganyanmetrik_archive import fetch_results_index, fetch_result_day, fetch_profile as fetch_ganyan_profile, append_profiles as append_ganyan_profiles, select_backfill_pages
+from .ganyanmetrik_archive import fetch_results_index, fetch_result_day, fetch_profile as fetch_ganyan_profile, append_profiles as append_ganyan_profiles, append_workout_rows, select_backfill_pages
 
 
 def parse_tjk_date(value: str) -> date:
@@ -332,7 +332,10 @@ def main() -> int:
             report["horse_profiles_attempted"] = len(batch)
             report["horse_profiles_seen"] = len(profiles)
             report["horse_profiles_added"] = append_ganyan_profiles(profiles, profile_export)
+            workout_export = args.export.replace(".jsonl", "-workouts.jsonl")
+            report["workout_rows_added"] = append_workout_rows(profiles, workout_export)
             report["profile_export"] = profile_export
+            report["workout_export"] = workout_export
         except Exception as exc:
             report["errors"].append({"index": f"{type(exc).__name__}: {exc}"})
         print(json.dumps(report, ensure_ascii=False, indent=2))
