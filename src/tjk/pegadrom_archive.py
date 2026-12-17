@@ -160,7 +160,7 @@ def append_profiles(profiles: list[dict], export_path: str) -> int:
 GALOP_RACE_PATH = re.compile(r"/galoplar/(\d{4}-\d{2}-\d{2})/([a-z0-9-]+)/(\d+)-kosu/?", re.I)
 PROFILE_PATH = re.compile(r"/at/(\d+)/?$", re.I)
 DATE_LINE = re.compile(r"^(\d{2}\.\d{2}\.\d{4})(?:\s+(.*))?$")
-SPLIT_TIME = re.compile(r"(1200|1000|800|600|400|200)\s*:\s*([0-9]+(?:\.[0-9]+)?)")
+SPLIT_TIME = re.compile(r"(1200|1000|800|600|400|200)\s*:\s*([0-9]+(?:\.[0-9]+){1,2})")
 
 
 def parse_galop_page_links(html: str, source_url: str = BASE + "/galoplar") -> list[str]:
