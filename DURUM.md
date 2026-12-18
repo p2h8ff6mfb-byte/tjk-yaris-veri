@@ -56,3 +56,15 @@ GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya 
 - **Dağıtım henüz doğrulanmadı.** GitHub Pages adresinin açıldığı ve Actions dağıtımının başarıyla bittiği teyit edilmeden canlı uygulama bağlantısı verilmemelidir. Gerekirse depo Settings → Pages bölümünde Source = GitHub Actions seçilmelidir.
 - Arayüz şu an indeks dosyasındaki 3.994 atın profil/özet kayıtlarını gösterir; kaynak JSONL arşivlerindeki tüm satırları tek tek arayüze yüklemez.
 - Tam tarihsel geri doldurma, PostgreSQL, pedigree/takı/kilo gibi alanların kapsamlı birleştirilmesi ve doğrulanmış kazanma olasılığı modeli hâlâ tamamlanmamıştır.
+
+
+## 18 Aralık 2026 — yarış arşivi ekranı güncellemesi
+
+- Mobil ekrana ayrıca **Yarış arşivi** bölümü eklendi.
+- Arşivde tarih, hipodrom, at adı, jokey ve koşu numarasıyla arama yapılabilir.
+- Listelenen kayıtlarda bitiriş sırası, jokey, kilo, derece, ganyan, AGF ve takı alanları kaynakta bulunduğu ölçüde gösterilir.
+- At profili arama ekranı korunmuştur.
+- README'deki eski “yalnızca altyapı iskeleti” açıklaması güncellendi.
+- Son kod commit'i: `3c9e2dc` (yarış ekranı) ve `8c2e94c` (dokümantasyon).
+- **Canlı Pages dağıtımı ve uygulama URL'si hâlâ doğrulanmadı.** Repo dosyalarının commit edilmesi, web uygulamasının yayınlandığını tek başına kanıtlamaz.
+- Tahmin/kupon motoru, tam tarihsel geri doldurma, tüm alanların at bazında birleştirilmesi ve PostgreSQL hâlâ tamamlanmamıştır.
