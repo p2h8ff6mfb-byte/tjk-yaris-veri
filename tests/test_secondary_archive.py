@@ -5,7 +5,7 @@ from datetime import date
 from pathlib import Path
 
 from tjk.secondary_archive import (
-    append_profiles, parse_horse_profile, parse_results_html, result_page_url,
+    append_profiles, append_records, parse_horse_profile, parse_results_html, result_page_url,
 )
 
 
@@ -64,6 +64,21 @@ class SecondaryArchiveTests(unittest.TestCase):
             self.assertEqual(append_profiles([next_day], target), 1)
             saved = [json.loads(line) for line in Path(target).read_text(encoding="utf-8").splitlines()]
             self.assertEqual(len(saved), 2)
+
+
+    def test_result_archive_updates_corrected_rows_without_duplicates(self):
+        original = {"source_url": "https://tjkbulten.com/result", "race_number": 1,
+                    "row_number": 1, "columns": {"Kg": "58", "Takı": "DB"}}
+        corrected = dict(original, columns={"Kg": "57", "Takı": "DB SK"})
+        with tempfile.TemporaryDirectory() as directory:
+            target = str(Path(directory) / "results.jsonl")
+            self.assertEqual(append_records([original], target), 1)
+            self.assertEqual(append_records([original], target), 0)
+            self.assertEqual(append_records([corrected], target), 1)
+            saved = [json.loads(line) for line in Path(target).read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(saved), 1)
+            self.assertEqual(saved[0]["columns"]["Kg"], "57")
+            self.assertEqual(saved[0]["columns"]["Takı"], "DB SK")
 
 
 if __name__ == "__main__":
