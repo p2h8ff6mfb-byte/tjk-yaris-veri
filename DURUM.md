@@ -77,3 +77,17 @@ GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya 
 - Değişiklik: `scripts/build_dashboard.py`, commit `b8f56de`.
 - İndeks, sonraki başarılı `quality` Actions çalışmasında arşiv dosyalarından yeniden üretilecek. Bu oturumda GitHub Actions çalışmasının tamamlandığı doğrulanamadı.
 - Bu geliştirme veri görünürlüğünü artırır; henüz galop/pedigree/jokey/kilo/pist değişkenlerinden kalibre edilmiş kazanma olasılığı veya kupon üreten bir model değildir.
+
+
+## 18 Aralık 2026 — günlük kayıt ve sonuç düzeltmesi
+
+- Zamanlanmış arşiv işi her gün 18:45 UTC'de (Türkiye saatiyle yaklaşık 21:45) çalışacak şekilde korunuyor.
+- Günlük sonuç taraması son 30 günlük tarih aralığını yeniden kontrol ediyor; böylece gecikmeli yayımlanan veya düzeltilen sonuçlar sonraki taramalarda yakalanabiliyor.
+- Yarış satırları artık kaynak sayfası + koşu + at satırı anahtarıyla **güncelleniyor**: aynı satırda kilo, takı, derece veya başka bir alan kaynakta değişirse eski satır yenisiyle değiştiriliyor; aynı kayıt çoğaltılmıyor.
+- Ham kaynak sütunlarının tamamı (başlıklarıyla birlikte) arşivde korunuyor. İndekste bitiriş, jokey, kilo, derece, ganyan, AGF, handikap, takı, pist/zemin ve koşu türü alanları tanınan başlıklardan eşleniyor; ham sütunlar ayrıca saklanıyor.
+- Kaynakta bulunmayan veya ayrıştırılamayan alanlar boş bırakılır; takı/kilo/pist gibi alanların her kaynakta ve her yarışta mevcut olduğu garanti edilmez.
+- Zamanlanmış işler, üst üste gelen kod güncellemeleri yüzünden otomatik iptal edilmesin diye concurrency ayarı değiştirildi.
+- Test eklendi: aynı yarış satırında kilo ve takı düzeltildiğinde arşivde tek satır kalıp yeni değerler korunuyor.
+- GitHub Actions run #301'de Python derlemesi ve birim testleri başarılı; veri toplama adımları bu push çalışmasında beklenen şekilde atlandı (yalnızca zamanlanmış/manuel arşiv çalışmasında tetiklenir).
+- Son değişiklikler: `e64515c` (upsert), `185f9d7` (test), `4f5a525` (çalışma çakışması), `bbbafc5` (ham yarış alanları indeksi).
+- Bu doğrulama kod/test doğrulamasıdır; bugünkü yeni günlük veri çekiminin başarıyla tamamlandığı anlamına gelmez.
