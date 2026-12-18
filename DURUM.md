@@ -68,3 +68,12 @@ GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya 
 - Son kod commit'i: `3c9e2dc` (yarış ekranı) ve `8c2e94c` (dokümantasyon).
 - **Canlı Pages dağıtımı ve uygulama URL'si hâlâ doğrulanmadı.** Repo dosyalarının commit edilmesi, web uygulamasının yayınlandığını tek başına kanıtlamaz.
 - Tahmin/kupon motoru, tam tarihsel geri doldurma, tüm alanların at bazında birleştirilmesi ve PostgreSQL hâlâ tamamlanmamıştır.
+
+
+## 18 Aralık 2026 — veri birleştirme düzeltmesi
+
+- Mobil indeks oluşturucusu artık Pegadrom at profillerini de okuyor; pedigree metni ve profillerdeki kariyer/galop tablolarını at kaydına ekliyor.
+- Atların kariyer ve galop listelerinde aynı JSON kaydının tekrarları temizleniyor; daha fazla kayıt (20'şer satıra kadar) ekrana taşınıyor.
+- Değişiklik: `scripts/build_dashboard.py`, commit `b8f56de`.
+- İndeks, sonraki başarılı `quality` Actions çalışmasında arşiv dosyalarından yeniden üretilecek. Bu oturumda GitHub Actions çalışmasının tamamlandığı doğrulanamadı.
+- Bu geliştirme veri görünürlüğünü artırır; henüz galop/pedigree/jokey/kilo/pist değişkenlerinden kalibre edilmiş kazanma olasılığı veya kupon üreten bir model değildir.
