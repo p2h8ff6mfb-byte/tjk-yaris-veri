@@ -1,4 +1,4 @@
-> **Güncel durum (17.12.2026):** Bu depo artık yalnızca başlangıç iskeleti değildir. Alternatif kaynaklardan veri toplayan ve JSONL dosyalarını GitHub'a kaydeden otomatik arşiv hattı son doğrulamada başarılı çalıştı. Son doğrulanmış sayılar, kapsam sınırları ve telefondan kullanım için [GÜNCEL DURUM RAPORU](DURUM.md) sayfasına bakın. Bu, tüm tarihsel verinin tamamlandığı veya tahmin modelinin hazır olduğu anlamına gelmez.
+> **Güncel durum (18.12.2026):** Alternatif kaynaklardan veri toplayan zamanlanmış arşiv hattı ve mobil at/yarış arama ekranı depoda bulunmaktadır. Ekran `data/dashboard-index.json` indeksini kullanır. GitHub Pages dağıtımının çalıştığı ayrıca doğrulanmalıdır. Arşiv kapsamı ve tamamlanmamış işler için [GÜNCEL DURUM RAPORU](DURUM.md) sayfasına bakın.
 
 # TJK Yarış Veri Platformu
 
@@ -15,7 +15,7 @@ TJK yarış verilerini tarihsel olarak saklamak, kalite kontrollerinden geçirme
 - Sürpriz adayları ve kazanma olasılığı için geriye dönük modelleme
 
 ## Önemli durum
-Bu depo şu an **altyapı iskeletidir**. TJK'nin bütün tarihsel verilerinin çekildiği veya çalışan bir kazıyıcının bulunduğu iddia edilmez. Her veri kaynağı için erişim, tarihsel kapsama, kullanım şartları, eksik alanlar ve istek sınırları ayrıca doğrulanmalıdır.
+Bu depo alternatif kaynaklardan artımlı veri toplayan bir arşiv hattı ve JSONL tabanlı mobil arama ekranı içerir. Ancak bütün tarihsel veriler tamamlanmış değildir; her kaynakta kapsama ve alan doğrulaması sürmektedir. Mobil ekran at profillerini, arşivlenmiş yarış geçmişini ve galop kayıtlarını gösterir; henüz otomatik kupon/tahmin motoru değildir.
 
 ## Mimari
 - Python 3.11+
@@ -260,3 +260,12 @@ At geçmişi, galop/idman ve yarış sonuçlarını telefondan aramak için `doc
 `https://p2h8ff6mfb-byte.github.io/tjk-yaris-veri/`
 
 İndeks, arşiv iş akışının sonraki başarılı çalışmasında üretilip depoya kaydedilir. Sayfa yüklenmezse önce [Actions](https://github.com/p2h8ff6mfb-byte/tjk-yaris-veri/actions) içindeki en son `quality` çalışmasının tamamlanmasını bekleyin.
+
+
+## Mobil arşiv ekranı
+
+GitHub Pages etkinleştirildiğinde ekran şu adreste açılır:
+
+https://p2h8ff6mfb-byte.github.io/tjk-yaris-veri/
+
+At profili, yarış geçmişi, galop/idman ve yarış arşivi bölümlerinde arama yapılabilir. Ekran arşiv indeksinde bulunan kayıtları gösterir; tüm ham JSONL dosyalarının eksiksiz bir veri tabanı arayüzü değildir. Pages açılmazsa depo Settings → Pages → Build and deployment → Source alanında **GitHub Actions** seçilmelidir.
