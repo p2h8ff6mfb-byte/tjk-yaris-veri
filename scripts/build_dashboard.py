@@ -2,6 +2,7 @@
 """Build a compact, phone-friendly search index from the archived JSONL files."""
 from __future__ import annotations
 import json
+import re
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -107,6 +108,15 @@ for horse in horses.values():
     horse_list.append(horse)
 horse_list.sort(key=lambda x: x["name"].casefold())
 
+def pick_column(columns, *aliases):
+    wanted = {re.sub(r"[^a-z0-9çğıöşü]", "", alias.casefold()) for alias in aliases}
+    for header, value in columns.items():
+        normalized = re.sub(r"[^a-z0-9çğıöşü]", "", str(header).casefold())
+        if normalized in wanted:
+            return value
+    return ""
+
+
 races = []
 for item in rows("tjk-secondary-results.jsonl"):
     cols = item.get("columns") or {}
@@ -115,15 +125,19 @@ for item in rows("tjk-secondary-results.jsonl"):
         "venue": item.get("venue", ""),
         "race": item.get("race_number", ""),
         "horse": item.get("horse_name", ""),
-        "finish": cols.get("S", ""),
-        "jockey": cols.get("Jokey", ""),
-        "weight": cols.get("Kg", ""),
-        "time": cols.get("Drce Derece", ""),
-        "odds": cols.get("Gny Ganyan", ""),
-        "agf": cols.get("Agf", ""),
-        "handicap": cols.get("Hp Hnd", ""),
-        "equipment": cols.get("Takı", ""),
-        "pedigree": cols.get("At", ""),
+        "finish": pick_column(cols, "S", "Sıra", "Sonuç"),
+        "jockey": pick_column(cols, "Jokey", "Binici"),
+        "weight": pick_column(cols, "Kg", "Kilo", "Ağırlık"),
+        "time": pick_column(cols, "Drce", "Derece", "Drce Derece"),
+        "odds": pick_column(cols, "Gny", "Ganyan", "Gny Ganyan"),
+        "agf": pick_column(cols, "Agf", "AGF"),
+        "handicap": pick_column(cols, "Hp", "Hnd", "Hp Hnd", "Handikap"),
+        "equipment": pick_column(cols, "Takı", "Aksesuar"),
+        "surface": pick_column(cols, "Pist", "Zemin"),
+        "race_type": pick_column(cols, "Şart", "Şartlı", "Koşu Türü", "Cins"),
+        "age": pick_column(cols, "Yaş"),
+        "horse_number": pick_column(cols, "No", "At No"),
+        "raw_columns": cols,
         "url": item.get("source_url", ""),
     })
 races.sort(key=lambda x: (date_key(x["date"]), str(x["venue"]), str(x["race"])), reverse=True)
