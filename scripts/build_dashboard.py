@@ -66,6 +66,23 @@ for item in rows("tjk-secondary-results-horses.jsonl"):
                     if isinstance(raw, list):
                         horse["career"].append({str(h): str(v) for h, v in zip(headers, raw)})
 
+# Pegadrom profiles contain a separate, useful pedigree and career history.
+for item in rows("pegadrom-results-horses.jsonl"):
+    name = str(item.get("horse_name") or "").strip()
+    if not name:
+        continue
+    key = name.casefold()
+    horse = horses.setdefault(key, {"name": name, "sources": [], "profile": "", "career": [], "workouts": [], "pedigree": ""})
+    horse["sources"].append("Pegadrom")
+    horse["profile"] = horse["profile"] or item.get("source_url", "")
+    horse["pedigree"] = horse["pedigree"] or item.get("pedigree_text", "")
+    for table in item.get("tables", []) or []:
+        kind = str(table.get("kind", "")).lower()
+        target = "workouts" if "work" in kind or "galop" in kind or "idman" in kind else "career"
+        for row in table.get("rows", []) or []:
+            if isinstance(row, dict):
+                horse[target].append(row)
+
 for item in rows("ganyanmetrik-results-workouts.jsonl"):
     name = str(item.get("horse_name") or "").strip()
     if name:
@@ -82,7 +99,7 @@ for key, values in workouts.items():
 
 horse_list = []
 for horse in horses.values():
-    horse["career"].sort(key=lambda x: date_key(x.get("Tarih") or x.get("Tarih")), reverse=True)
+    horse["career"].sort(key=lambda x: date_key(x.get("Tarih") or x.get("Tarih ") or x.get("Tarih/Saat") or x.get("date") or x.get("workout_date")), reverse=True)
     horse["workouts"].sort(key=lambda x: date_key(x.get("Tarih") or x.get("date")), reverse=True)
     horse["career"] = horse["career"][:12]
     horse["workouts"] = horse["workouts"][:12]
@@ -113,7 +130,7 @@ races.sort(key=lambda x: (date_key(x["date"]), str(x["venue"]), str(x["race"])),
 
 index = {
     "generated_at": datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
-    "counts": {"horses": len(horse_list), "race_rows": len(races), "workout_rows": sum(len(h["workouts"]) for h in horse_list)},
+    "counts": {"horses": len(horse_list), "race_rows": len(races), "workout_rows": sum(len(h["workouts"]) for h in horse_list), "sources": ["GanyanMetrik", "Pegadrom", "TJK Bülten aynası"]},
     "horses": horse_list,
     "races": races,
 }
