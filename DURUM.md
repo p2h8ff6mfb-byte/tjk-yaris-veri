@@ -45,3 +45,14 @@ Aşağıdaki sayılar depoda saklanan JSONL satırlarının toplamıdır; bu ça
 GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya geri kaydeder. TJK 429 sınırını aşmaya çalışmaz; erişim engeli olursa üçüncü taraf kaynaklardan gelen veriyi kaynak adresiyle saklar. Üçüncü taraf kaynaklar resmî ve bağımsız ölçüm kaynağı olarak sunulmaz.
 
 **Sonuç:** Veri toplama ve JSONL arşivleme hattı çalışır durumda; tarihsel kapsam, at profili kuyruğu, normalize edilmiş birleşik veri modeli, PostgreSQL ve tahmin/kupon arayüzü tamamlanmış değildir.
+
+
+## 18 Aralık 2026 — mobil arayüz çalışması
+
+- Depoya `index.html` eklendi: mobil uyumlu at arama ekranı, arşiv sayaçları, at profili, yarış geçmişi ve galop/idman sekmeleri.
+- Arayüz `data/dashboard-index.json` dosyasını doğrudan okur; arama at adına göre istemci tarafında yapılır.
+- Aynı atın birebir yinelenen yarış/galop satırları ekranda tekilleştirilir; kaynak JSONL arşivleri değiştirilmez.
+- `.github/workflows/pages.yml` eklendi: GitHub Pages dağıtımını otomatikleştirmek için.
+- **Dağıtım henüz doğrulanmadı.** GitHub Pages adresinin açıldığı ve Actions dağıtımının başarıyla bittiği teyit edilmeden canlı uygulama bağlantısı verilmemelidir. Gerekirse depo Settings → Pages bölümünde Source = GitHub Actions seçilmelidir.
+- Arayüz şu an indeks dosyasındaki 3.994 atın profil/özet kayıtlarını gösterir; kaynak JSONL arşivlerindeki tüm satırları tek tek arayüze yüklemez.
+- Tam tarihsel geri doldurma, PostgreSQL, pedigree/takı/kilo gibi alanların kapsamlı birleştirilmesi ve doğrulanmış kazanma olasılığı modeli hâlâ tamamlanmamıştır.
