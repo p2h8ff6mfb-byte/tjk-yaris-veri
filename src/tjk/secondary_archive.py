@@ -176,25 +176,39 @@ def append_profiles(profiles: list[dict], export_path: str) -> int:
 
 
 def append_records(records: list[dict], export_path: str) -> int:
+    """Upsert result rows by source page/race/runner so corrected results replace old values.
+
+    Raw source columns and provenance are preserved exactly. The return value is
+    the number of new or changed rows written.
+    """
     path = Path(export_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    seen = set()
+    stored = {}
     if path.exists():
         with path.open(encoding="utf-8") as stream:
             for line in stream:
                 try:
                     row = json.loads(line)
-                    seen.add((row.get("source_url"), row.get("race_number"),
-                              row.get("row_number")))
-                except (json.JSONDecodeError, AttributeError):
+                    if not isinstance(row, dict):
+                        continue
+                    key = (row.get("source_url"), row.get("race_number"),
+                           row.get("row_number"))
+                    stored[key] = row
+                except (json.JSONDecodeError, AttributeError, TypeError):
                     continue
-    added = 0
-    with path.open("a", encoding="utf-8") as stream:
-        for row in records:
-            key = (row.get("source_url"), row.get("race_number"), row.get("row_number"))
-            if key in seen:
-                continue
+
+    changed = 0
+    for row in records:
+        key = (row.get("source_url"), row.get("race_number"), row.get("row_number"))
+        if not key[0]:
+            continue
+        if stored.get(key) != row:
+            stored[key] = row
+            changed += 1
+
+    temporary = path.with_name(path.name + ".tmp")
+    with temporary.open("w", encoding="utf-8") as stream:
+        for row in stored.values():
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
-            seen.add(key)
-            added += 1
-    return added
+    temporary.replace(path)
+    return changed
