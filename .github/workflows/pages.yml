@@ -4,7 +4,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
-      - 'data/dashboard-index.json'
+      - 'scripts/build_dashboard.py'
+      - 'src/tjk/dashboard_data.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
   workflow_run:
@@ -29,6 +30,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+      - name: Set up Python for dashboard build
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Generate dashboard index from archived source data
+        run: PYTHONPATH=src python scripts/build_dashboard.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

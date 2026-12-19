@@ -194,4 +194,5 @@ jobs:
             data/pegadrom-results-galops.jsonl
             pegadrom-archive-report.json
             ganyanmetrik-archive-report.json
+            data/dashboard-index.json
           if-no-files-found: warn

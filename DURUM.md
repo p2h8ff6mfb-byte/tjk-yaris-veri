@@ -50,11 +50,11 @@ GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya 
 ## 18 Aralık 2026 — mobil arayüz çalışması
 
 - Depoya `index.html` eklendi: mobil uyumlu at arama ekranı, arşiv sayaçları, at profili, yarış geçmişi ve galop/idman sekmeleri.
-- Arayüz `data/dashboard-index.json` dosyasını doğrudan okur; arama at adına göre istemci tarafında yapılır.
+- Arayüz `data/dashboard-index.json` dosyasını okur; indeks, Pages dağıtımı sırasında arşivlenmiş JSONL kaynaklarından yeniden üretilir.
 - Aynı atın birebir yinelenen yarış/galop satırları ekranda tekilleştirilir; kaynak JSONL arşivleri değiştirilmez.
 - `.github/workflows/pages.yml` eklendi: GitHub Pages dağıtımını otomatikleştirmek için.
 - **Dağıtım henüz doğrulanmadı.** GitHub Pages adresinin açıldığı ve Actions dağıtımının başarıyla bittiği teyit edilmeden canlı uygulama bağlantısı verilmemelidir. Gerekirse depo Settings → Pages bölümünde Source = GitHub Actions seçilmelidir.
-- Arayüz şu an indeks dosyasındaki 3.994 atın profil/özet kayıtlarını gösterir; kaynak JSONL arşivlerindeki tüm satırları tek tek arayüze yüklemez.
+- Arayüz, dağıtım sırasında üretilen indeksin at profili/özet kayıtlarını gösterir; kaynak JSONL arşivlerinin tüm satırları tek tek tarayıcıya yüklenmez.
 - Tam tarihsel geri doldurma, PostgreSQL, pedigree/takı/kilo gibi alanların kapsamlı birleştirilmesi ve doğrulanmış kazanma olasılığı modeli hâlâ tamamlanmamıştır.
 
 
@@ -122,3 +122,12 @@ GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya 
 - At profili ekranında yalnız seçili atla geçmişte eşleşmiş jokeyler listelenir; genel jokey istatistiği ile at-jokey geçmişi birbirine karıştırılmaz.
 - Aynı atın aynı tarih/hipodrom/koşu/jokey satırı yinelenirse ikinci kez sayılmaz.
 - Son kod/test değişiklikleri GitHub Actions kalite kontrolüne gönderildi; nihai başarılı run bekleniyor.
+
+
+## 19 Aralık 2026 — indeks çakışması kalıcı olarak giderildi
+
+- **data/dashboard-index.json** türetilmiş dosyası Git geçmişinde tutulmaz; .gitignore ile arşiv commit'lerinden çıkarılır.
+- Günlük ham JSONL kayıtları kaynak veri olarak saklanır. Böylece eşzamanlı Actions çalışmaları aynı 30–35 MB indeks dosyasını değiştirmeye çalışıp rebase çakışması oluşturmaz.
+- GitHub Pages dağıtım workflow'u her başarılı kalite çalışmasından sonra güncel main dalını alır ve indeksi dağıtım ortamında yeniden üretir.
+- İndeks ayrıca tjk-live-crawl Actions artifact'ına eklenir; depoda kaynak arşivleri korunur.
+- 19 Aralık testinde Python derlemesi, birim testler ve indeks oluşturma başarılıydı; arşiv commit aşamasında eski indeks nedeniyle çakışma oluştu. Bu düzenleme o çakışmanın kaynağını ortadan kaldırır.
