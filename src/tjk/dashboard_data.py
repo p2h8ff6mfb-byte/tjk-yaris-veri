@@ -72,3 +72,46 @@ def flatten_bulletins(records):
     output.sort(key=lambda x: int(x["race"]) if str(x["race"]).isdigit() else 0)
     output.sort(key=lambda x: (x["date"], x["venue"]), reverse=True)
     return output
+
+
+def aggregate_jockey_stats(race_rows):
+    """Aggregate archived race starts by jockey, counting each horse/race once."""
+    import re
+
+    stats = {}
+    seen = set()
+    for row in race_rows:
+        if not isinstance(row, dict):
+            continue
+        jockey = str(row.get("jockey") or "").strip()
+        horse = str(row.get("horse") or "").strip()
+        if not jockey or not horse:
+            continue
+        key = (str(row.get("date") or ""), str(row.get("venue") or ""),
+               str(row.get("race") or ""), horse.casefold(), jockey.casefold())
+        if key in seen:
+            continue
+        seen.add(key)
+        item = stats.setdefault(jockey.casefold(), {
+            "jockey": jockey, "starts": 0, "wins": 0, "top3": 0, "latest_date": "",
+        })
+        item["starts"] += 1
+        pos = re.match(r"^\\s*(\\d+)", str(row.get("finish") or ""))
+        if pos:
+            place = int(pos.group(1))
+            if place == 1:
+                item["wins"] += 1
+            if 1 <= place <= 3:
+                item["top3"] += 1
+        date = str(row.get("date") or "")
+        if date > item["latest_date"]:
+            item["latest_date"] = date
+
+    output = []
+    for item in stats.values():
+        starts = item["starts"]
+        item["win_pct"] = round(100 * item["wins"] / starts, 1) if starts else 0.0
+        item["top3_pct"] = round(100 * item["top3"] / starts, 1) if starts else 0.0
+        output.append(item)
+    output.sort(key=lambda x: (x["starts"], x["wins"], x["jockey"].casefold()), reverse=True)
+    return output
