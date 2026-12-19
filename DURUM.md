@@ -91,3 +91,15 @@ GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya 
 - GitHub Actions run #301'de Python derlemesi ve birim testleri başarılı; veri toplama adımları bu push çalışmasında beklenen şekilde atlandı (yalnızca zamanlanmış/manuel arşiv çalışmasında tetiklenir).
 - Son değişiklikler: `e64515c` (upsert), `185f9d7` (test), `4f5a525` (çalışma çakışması), `bbbafc5` (ham yarış alanları indeksi).
 - Bu doğrulama kod/test doğrulamasıdır; bugünkü yeni günlük veri çekiminin başarıyla tamamlandığı anlamına gelmez.
+
+## 19 Aralık 2026 — günlük program ve yarış öncesi bülten ekrana bağlandı
+
+- `src/tjk/dashboard_data.py` eklendi: Haber Gazetesi program arşivini at başına satırlara dönüştürür; at no, jokey, kilo, kulvar ve takı alanlarını kaynakta bulunduğu biçimde taşır.
+- Aynı modül GanyanMetrik açık bülten kayıtlarını koşu başına düzleştirir; ilk üç açık sıralamayı ve üyelik arkasında kalan koşuları ayrı gösterir.
+- `scripts/build_dashboard.py` artık `data/habergazetesi-programs.jsonl` ve `data/ganyanmetrik-bulletin.jsonl` dosyalarını `dashboard-index.json` içine ekler.
+- `index.html` mobil ekranına günlük program araması ve yarış öncesi açık sıralamalar bölümü eklendi; program atı sayısı ve bülten koşusu sayacı gösterilir.
+- `tests/test_dashboard_data.py` ile jokey/kilo/kulvar/takı eşlemesi ve açık/kapalı bülten kayıtları test edilir.
+- Yeni kodun doğrulaması GitHub Actions push testinden sonra ayrıca kaydedilecektir.
+- GitHub Pages dağıtım denemesi 19 Aralık'ta `Configure Pages` adımında başarısız oldu. Bu, veri toplama hatası değildir; depo ayarlarında Pages kaynağının `GitHub Actions` olarak etkinleştirilmesi gerekebilir. Canlı sayfa henüz doğrulanmış değildir.
+
+**Kapsam notu:** Haber Gazetesi ve GanyanMetrik üçüncü taraf kaynaklardır. Kulvar, kilo, jokey veya model sıralaması her yarış için yayımlanmayabilir; eksik alanlar tahmin edilmez. GanyanMetrik'in bazı sıralamaları ücretsiz üyelik arkasında olduğundan yalnızca herkese açık kısım kaydedilir.
