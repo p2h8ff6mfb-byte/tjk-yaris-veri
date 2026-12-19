@@ -115,3 +115,10 @@ GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya 
 
 - Dağıtım denemesinde `Configure Pages` ilk olarak Pages sitesini bulamadı; otomatik etkinleştirme denemesi ise GitHub Actions token'ında Pages site oluşturma izni olmadığı için `Resource not accessible by integration` hatası verdi.
 - Kullanıcının depoda **Settings → Pages → Build and deployment → Source: GitHub Actions** seçimini bir kez etkinleştirmesi gerekir. Sonrasında workflow tekrar dağıtım yapabilir. Canlı URL, başarılı Deploy adımı görülmeden doğrulanmış sayılmaz.
+
+## 19 Aralık 2026 — at/jokey uyumu geçmişi
+
+- Her atın arşivde birlikte koştuğu jokeyler için ayrı start, birincilik, ilk üç ve oran istatistikleri hesaplanır.
+- At profili ekranında yalnız seçili atla geçmişte eşleşmiş jokeyler listelenir; genel jokey istatistiği ile at-jokey geçmişi birbirine karıştırılmaz.
+- Aynı atın aynı tarih/hipodrom/koşu/jokey satırı yinelenirse ikinci kez sayılmaz.
+- Son kod/test değişiklikleri GitHub Actions kalite kontrolüne gönderildi; nihai başarılı run bekleniyor.
