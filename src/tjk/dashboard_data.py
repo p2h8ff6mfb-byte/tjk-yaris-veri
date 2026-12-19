@@ -41,7 +41,8 @@ def flatten_programs(records):
                     "equipment": _pick(entry, "Takı", "Aksesuar"),
                     "raw_fields": entry,
                 })
-    output.sort(key=lambda x: (x["date"], x["venue"], str(x["race"]), x["horse"].casefold()), reverse=True)
+    output.sort(key=lambda x: int(x["race"]) if str(x["race"]).isdigit() else 0)
+    output.sort(key=lambda x: (x["date"], x["venue"]), reverse=True)
     return output
 
 
@@ -67,5 +68,7 @@ def flatten_bulletins(records):
                 "ranking_top3": race.get("ranking_top3", []) or [],
                 "gated": bool(race.get("gated")),
             })
-    output.sort(key=lambda x: (x["date"], x["venue"], str(x["race"]), x["captured_at"]), reverse=True)
+    output.sort(key=lambda x: x["captured_at"], reverse=True)
+    output.sort(key=lambda x: int(x["race"]) if str(x["race"]).isdigit() else 0)
+    output.sort(key=lambda x: (x["date"], x["venue"]), reverse=True)
     return output
