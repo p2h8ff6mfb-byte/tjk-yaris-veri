@@ -7,6 +7,8 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+from tjk.dashboard_data import flatten_bulletins, flatten_programs
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 
@@ -142,11 +144,17 @@ for item in rows("tjk-secondary-results.jsonl"):
     })
 races.sort(key=lambda x: (date_key(x["date"]), str(x["venue"]), str(x["race"])), reverse=True)
 
+# Daily next-day programs (horse, jockey, weight, draw) and pre-race model snapshots.
+programs = flatten_programs(rows("habergazetesi-programs.jsonl"))
+bulletins = flatten_bulletins(rows("ganyanmetrik-bulletin.jsonl"))
+
 index = {
     "generated_at": datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
-    "counts": {"horses": len(horse_list), "race_rows": len(races), "workout_rows": sum(len(h["workouts"]) for h in horse_list), "sources": ["GanyanMetrik", "Pegadrom", "TJK Bülten aynası"]},
+    "counts": {"horses": len(horse_list), "race_rows": len(races), "workout_rows": sum(len(h["workouts"]) for h in horse_list), "program_rows": len(programs), "bulletin_races": len(bulletins), "sources": ["GanyanMetrik", "Pegadrom", "TJK Bülten aynası", "Haber Gazetesi programı", "GanyanMetrik açık bülteni"]},
     "horses": horse_list,
     "races": races,
+    "programs": programs,
+    "bulletins": bulletins,
 }
 out = DATA / "dashboard-index.json"
 out.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
