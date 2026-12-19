@@ -103,3 +103,15 @@ GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya 
 - GitHub Pages dağıtım denemesi 19 Aralık'ta `Configure Pages` adımında başarısız oldu. Bu, veri toplama hatası değildir; depo ayarlarında Pages kaynağının `GitHub Actions` olarak etkinleştirilmesi gerekebilir. Canlı sayfa henüz doğrulanmış değildir.
 
 **Kapsam notu:** Haber Gazetesi ve GanyanMetrik üçüncü taraf kaynaklardır. Kulvar, kilo, jokey veya model sıralaması her yarış için yayımlanmayabilir; eksik alanlar tahmin edilmez. GanyanMetrik'in bazı sıralamaları ücretsiz üyelik arkasında olduğundan yalnızca herkese açık kısım kaydedilir.
+
+## 19 Aralık 2026 — jokey performans arşivi eklendi
+
+- Sonuç arşivindeki jokey/at/koşu kayıtlarından jokey bazında start, birincilik, ilk üç, kazanma yüzdesi ve ilk üç yüzdesi hesaplanır.
+- Aynı atın aynı tarih/hipodrom/koşu/jokey kaydı yinelenirse ikinci kez sayılmaz.
+- Mobil ekrana jokey adıyla arama ve arşiv örneklemine dayalı performans görünümü eklendi. Bu oranlar tüm kariyer istatistiği veya at-jokey uyum puanı değildir; yalnızca depodaki sonuç satırlarını kapsar.
+- Test, yinelenen satırların tek sayılmasını ve kazanma/ilk üç oranlarını kontrol eder. İlk testte koşu sıralaması hatası yakalandı; sıralama ve derece ayrıştırma düzeltmeleri ayrı commit'lerle gönderildi, son doğrulama Actions sonucuyla yapılacaktır.
+
+## GitHub Pages yayın ayarı
+
+- Dağıtım denemesinde `Configure Pages` ilk olarak Pages sitesini bulamadı; otomatik etkinleştirme denemesi ise GitHub Actions token'ında Pages site oluşturma izni olmadığı için `Resource not accessible by integration` hatası verdi.
+- Kullanıcının depoda **Settings → Pages → Build and deployment → Source: GitHub Actions** seçimini bir kez etkinleştirmesi gerekir. Sonrasında workflow tekrar dağıtım yapabilir. Canlı URL, başarılı Deploy adımı görülmeden doğrulanmış sayılmaz.
