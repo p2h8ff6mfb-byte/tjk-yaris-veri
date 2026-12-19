@@ -115,3 +115,48 @@ def aggregate_jockey_stats(race_rows):
         output.append(item)
     output.sort(key=lambda x: (x["starts"], x["wins"], x["jockey"].casefold()), reverse=True)
     return output
+
+
+def aggregate_horse_jockey_stats(race_rows):
+    """Measure archived results for each horse/jockey pairing."""
+    import re
+
+    pairs = {}
+    seen = set()
+    for row in race_rows:
+        if not isinstance(row, dict):
+            continue
+        horse = str(row.get("horse") or "").strip()
+        jockey = str(row.get("jockey") or "").strip()
+        if not horse or not jockey:
+            continue
+        key = (str(row.get("date") or ""), str(row.get("venue") or ""),
+               str(row.get("race") or ""), horse.casefold(), jockey.casefold())
+        if key in seen:
+            continue
+        seen.add(key)
+        pair_key = (horse.casefold(), jockey.casefold())
+        item = pairs.setdefault(pair_key, {
+            "horse": horse, "jockey": jockey, "starts": 0, "wins": 0,
+            "top3": 0, "latest_date": "",
+        })
+        item["starts"] += 1
+        pos = re.match(r"^\s*(\d+)", str(row.get("finish") or ""))
+        if pos:
+            place = int(pos.group(1))
+            if place == 1:
+                item["wins"] += 1
+            if 1 <= place <= 3:
+                item["top3"] += 1
+        date = str(row.get("date") or "")
+        if date > item["latest_date"]:
+            item["latest_date"] = date
+
+    output = []
+    for item in pairs.values():
+        starts = item["starts"]
+        item["win_pct"] = round(100 * item["wins"] / starts, 1) if starts else 0.0
+        item["top3_pct"] = round(100 * item["top3"] / starts, 1) if starts else 0.0
+        output.append(item)
+    output.sort(key=lambda x: (x["horse"].casefold(), x["starts"], x["wins"]), reverse=False)
+    return output
