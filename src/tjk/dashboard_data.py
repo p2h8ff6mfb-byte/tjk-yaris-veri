@@ -96,7 +96,7 @@ def aggregate_jockey_stats(race_rows):
             "jockey": jockey, "starts": 0, "wins": 0, "top3": 0, "latest_date": "",
         })
         item["starts"] += 1
-        pos = re.match(r"^\\s*(\\d+)", str(row.get("finish") or ""))
+        pos = re.match(r"^\s*(\d+)", str(row.get("finish") or ""))
         if pos:
             place = int(pos.group(1))
             if place == 1:
