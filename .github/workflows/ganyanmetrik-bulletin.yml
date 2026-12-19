@@ -1,0 +1,63 @@
+name: ganyanmetrik-bulletin
+# Capture the public pre-race GanyanMetrik rankings early in the morning (and twice more),
+# so they can be compared with results later without look-ahead.
+permissions:
+  contents: write
+concurrency:
+  group: ganyanmetrik-bulletin
+  cancel-in-progress: false
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 5 * * *'    # 08:20 Europe/Istanbul
+    - cron: '20 8 * * *'    # 11:20
+    - cron: '50 10 * * *'   # 13:50
+    - cron: '30 15 * * *'   # 18:30, next-day programs
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project
+        run: pip install -e .
+      - name: Unit tests (bulletin parser)
+        run: python -m unittest tests.test_ganyanmetrik_bulletin tests.test_habergazetesi_program -v
+      - name: Capture today's public bulletin rankings
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          PYTHONPATH=src python scripts/archive_bulletin.py --export data/ganyanmetrik-bulletin.jsonl | tee ganyanmetrik-bulletin-report.json
+      - name: Archive next-day programs (names, jockey, kilo, kulvar) from habergazetesi.com.tr
+        continue-on-error: true
+        run: |
+          PYTHONPATH=src python scripts/archive_program.py --export data/habergazetesi-programs.jsonl | tee habergazetesi-program-report.json
+      - name: Persist snapshots
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/ganyanmetrik-bulletin.jsonl data/habergazetesi-programs.jsonl || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive GanyanMetrik pre-race bulletin snapshot [skip ci]"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then break; fi
+              if [ "$attempt" -eq 3 ]; then echo "push failed after 3 attempts"; exit 1; fi
+              sleep 3
+            done
+          fi
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ganyanmetrik-bulletin
+          path: |
+            data/ganyanmetrik-bulletin.jsonl
+            ganyanmetrik-bulletin-report.json
+            data/habergazetesi-programs.jsonl
+            habergazetesi-program-report.json
+          if-no-files-found: warn
