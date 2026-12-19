@@ -50,6 +50,39 @@ jobs:
               sleep 3
             done
           fi
+      - name: Summarize daily capture coverage
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          reports = [
+              ("GanyanMetrik açık bülteni", "ganyanmetrik-bulletin-report.json",
+               ("pages_seen", "races_with_public_ranking", "snapshots_added")),
+              ("Haber Gazetesi programı", "habergazetesi-program-report.json",
+               ("urls_found", "articles_parsed", "records_added", "text_only")),
+          ]
+          lines = ["## Günlük program ve bülten toplama özeti", "",
+                   "| Kaynak | Rapor | Ölçümler | Hatalar |",
+                   "|---|---|---|---:|"]
+          for label, filename, keys in reports:
+              path = Path(filename)
+              if not path.exists() or not path.stat().st_size:
+                  lines.append(f"| {label} | rapor yok | — | — |")
+                  continue
+              try:
+                  data = json.loads(path.read_text(encoding="utf-8"))
+                  metrics = ", ".join(f"{key}={data.get(key, 0)}" for key in keys)
+                  errors = len(data.get("errors", []))
+                  lines.append(f"| {label} | mevcut | {metrics} | {errors} |")
+              except Exception as exc:
+                  lines.append(f"| {label} | okunamadı | {type(exc).__name__} | — |")
+          lines += ["", "Boş sıralama, kaynağın o koşu için açık tahmin yayımlamadığı anlamına gelebilir; eksik veri tahminle doldurulmaz."]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("\n".join(lines) + "\n")
+          PY
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
