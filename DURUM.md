@@ -121,7 +121,7 @@ GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya 
 - Her atın arşivde birlikte koştuğu jokeyler için ayrı start, birincilik, ilk üç ve oran istatistikleri hesaplanır.
 - At profili ekranında yalnız seçili atla geçmişte eşleşmiş jokeyler listelenir; genel jokey istatistiği ile at-jokey geçmişi birbirine karıştırılmaz.
 - Aynı atın aynı tarih/hipodrom/koşu/jokey satırı yinelenirse ikinci kez sayılmaz.
-- Son kod/test değişiklikleri GitHub Actions kalite kontrolüne gönderildi; nihai başarılı run bekleniyor.
+- GitHub Actions run #50499155716 başarılı: Python derlemesi, 62 birim test, indeks üretimi, arşiv persist adımı ve artifact yüklemesi geçti. Bu push çalışmasında veri toplama adımları beklenen şekilde atlandı.
 
 
 ## 19 Aralık 2026 — indeks çakışması kalıcı olarak giderildi
@@ -131,3 +131,10 @@ GitHub Actions zamanlanmış arşivlemeyi yürütür ve yeni satırları depoya 
 - GitHub Pages dağıtım workflow'u her başarılı kalite çalışmasından sonra güncel main dalını alır ve indeksi dağıtım ortamında yeniden üretir.
 - İndeks ayrıca tjk-live-crawl Actions artifact'ına eklenir; depoda kaynak arşivleri korunur.
 - 19 Aralık testinde Python derlemesi, birim testler ve indeks oluşturma başarılıydı; arşiv commit aşamasında eski indeks nedeniyle çakışma oluştu. Bu düzenleme o çakışmanın kaynağını ortadan kaldırır.
+
+
+## 19 Aralık 2026 — çakışmasız indeks doğrulaması
+
+- GitHub Actions run #50499155716'da indeks üretimi ve arşiv persist adımı başarılı oldu; 34 MB üzerindeki türetilmiş indeks Git'e yazılmadı.
+- Pages workflow'u kaynak JSONL arşivlerinden indeksi yeniden üretti ve yalnızca mobil site dosyalarını paketledi; indeks üretimi ve paket hazırlama başarılı.
+- Yayın adımı yalnızca GitHub Pages site ayarı/izininde duruyor. Depo Settings → Pages → Build and deployment → Source = GitHub Actions seçilmeden canlı URL doğrulanamaz.
