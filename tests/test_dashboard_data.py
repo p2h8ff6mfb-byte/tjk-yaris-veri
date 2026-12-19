@@ -1,6 +1,6 @@
 import unittest
 
-from tjk.dashboard_data import flatten_bulletins, flatten_programs
+from tjk.dashboard_data import aggregate_jockey_stats, flatten_bulletins, flatten_programs
 
 
 class DashboardDailyDataTests(unittest.TestCase):
@@ -33,6 +33,21 @@ class DashboardDailyDataTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["ranking_top3"][0]["name"], "AKKAYA")
         self.assertTrue(rows[1]["gated"])
+
+    def test_jockey_stats_count_unique_starts_and_calculate_win_rates(self):
+        rows = aggregate_jockey_stats([
+            {"date": "2026-12-18", "venue": "Adana", "race": 1, "horse": "AT A", "jockey": "A. Aslan", "finish": "1"},
+            {"date": "2026-12-18", "venue": "Adana", "race": 1, "horse": "AT A", "jockey": "A. Aslan", "finish": "1"},
+            {"date": "2026-12-17", "venue": "İzmir", "race": 3, "horse": "AT B", "jockey": "A. Aslan", "finish": "3"},
+            {"date": "2026-12-16", "venue": "İzmir", "race": 4, "horse": "AT C", "jockey": "A. Aslan", "finish": "5"},
+        ])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["starts"], 3)
+        self.assertEqual(rows[0]["wins"], 1)
+        self.assertEqual(rows[0]["top3"], 2)
+        self.assertEqual(rows[0]["win_pct"], 33.3)
+        self.assertEqual(rows[0]["top3_pct"], 66.7)
+
 
 
 if __name__ == "__main__":
