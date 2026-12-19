@@ -36,6 +36,11 @@ jobs:
           python-version: "3.11"
       - name: Generate dashboard index from archived source data
         run: PYTHONPATH=src python scripts/build_dashboard.py
+      - name: Prepare minimal Pages site
+        run: |
+          mkdir -p site/data
+          cp index.html site/index.html
+          cp data/dashboard-index.json site/data/dashboard-index.json
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
@@ -43,7 +48,7 @@ jobs:
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
