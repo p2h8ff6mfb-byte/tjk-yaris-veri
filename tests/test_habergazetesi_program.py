@@ -39,5 +39,26 @@ class ProgramTests(unittest.TestCase):
             self.assertEqual(append_programs([parse_program_article(HTML, URL)], path), 0)
 
 
+HTML2 = """<html><body><article><h1>19 Aralık Cumartesi Adana At Yarışı Programı: TJK Yarış Bülteni</h1>
+<table><tr><th>Koşu</th><th>Saat</th></tr><tr><td>1</td><td>14.30</td></tr></table>
+<h2>1. Koşu – Saat 14.30</h2><p>1300 metre kum pistte Maiden koşusu. 3 numaralı Kralın Oğlu ile 8 numaralı Akgül Hanım eküri olarak yer alıyor.</p>
+<table><tr><th>No</th><th>Atın Adı</th><th>Jokey</th><th>Kilo</th><th>Handikap Puanı</th></tr>
+<tr><td>1</td><td>KARASERHAN</td><td>Mert Uyar</td><td>57</td><td>32</td></tr>
+<tr><td>2</td><td>AS TEKKAN</td><td>Enes Atlamaz</td><td>53</td><td>—</td></tr></table>
+<h2>1. Koşu – Saat 14.30</h2></article></body></html>"""
+URL2 = "https://www.habergazetesi.com.tr/19-aralik-cumartesi-adana-at-yarisi-programi-tjk-yaris-bulteni"
+
+
+class ProgramLayout2Tests(unittest.TestCase):
+    def test_atin_adi_header_duplicate_heading_and_ekuri(self):
+        rec = parse_program_article(HTML2, URL2)
+        self.assertEqual(rec["parse_status"], "tables_parsed")
+        self.assertEqual(len(rec["races"]), 1)
+        race = rec["races"][0]
+        self.assertEqual(len(race["entries"]), 2)
+        self.assertEqual(race["entries"][1]["Handikap Puanı"], "—")
+        self.assertEqual([[e["no"] for e in p] for p in race["ekuri"]], [[3, 8]])
+
+
 if __name__ == "__main__":
     unittest.main()

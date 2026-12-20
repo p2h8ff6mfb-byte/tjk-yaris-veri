@@ -29,6 +29,7 @@ VENUES = ["istanbul", "ankara", "izmir", "bursa", "adana", "antalya", "kocaeli",
           "sanliurfa", "diyarbakir", "elazig"]
 _RACE_HEAD = re.compile(r"^\s*(\d{1,2})\.\s*Koşu\b(.*)$", re.IGNORECASE)
 _META = re.compile(r"(\d{1,2})[.:](\d{2})")
+_EKURI = re.compile(r"(\d+)\s+numaral[ıi]\s+([^,.]+?)\s+ile\s+(\d+)\s+numaral[ıi]\s+([^,.]+?)\s+ek[uü]ri", re.IGNORECASE)
 _DIST = re.compile(r"(\d{3,4})\s*m\b", re.IGNORECASE)
 
 
@@ -60,19 +61,33 @@ def parse_program_article(html: str, source_url: str) -> dict:
             text = el.get_text(" ", strip=True)
             head = _RACE_HEAD.match(text)
             if head and len(text) < 240:
+                number = int(head.group(1))
                 rest = text[head.end(1):]
                 dist = _DIST.search(rest)
                 tm = _META.search(rest)
-                current = {"race_number": int(head.group(1)), "header_text": text,
-                           "time": f"{int(tm.group(1)):02d}:{tm.group(2)}" if tm else None,
-                           "distance_m": int(dist.group(1)) if dist else None, "entries": []}
-                races.append(current)
+                existing = next((r for r in races if r["race_number"] == number), None)
+                if existing is not None:      # the same race is often headed twice (summary + section)
+                    current = existing
+                    current["time"] = current["time"] or (f"{int(tm.group(1)):02d}:{tm.group(2)}" if tm else None)
+                    current["distance_m"] = current["distance_m"] or (int(dist.group(1)) if dist else None)
+                else:
+                    current = {"race_number": number, "header_text": text,
+                               "time": f"{int(tm.group(1)):02d}:{tm.group(2)}" if tm else None,
+                               "distance_m": int(dist.group(1)) if dist else None, "entries": [], "ekuri": []}
+                    races.append(current)
+            elif current is not None and el.name == "p":
+                for a_no, a_name, b_no, b_name in _EKURI.findall(text):
+                    pair = [{"no": int(a_no), "name": a_name.strip()}, {"no": int(b_no), "name": b_name.strip()}]
+                    if pair not in current["ekuri"]:
+                        current["ekuri"].append(pair)
         elif el.name == "table" and current is not None and not current["entries"]:
             rows = [[c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])] for tr in el.find_all("tr")]
             rows = [r for r in rows if r]
-            if len(rows) >= 2 and any(h.casefold() == "at" for h in rows[0]):
+            if len(rows) >= 2 and rows[0][0].casefold() == "no" and any(h.casefold().startswith("at") for h in rows[0]):
                 heads = rows[0]
                 for r in rows[1:]:
+                    if len(r) < 2 or not r[0].strip().isdigit():
+                        continue
                     current["entries"].append({heads[i] if i < len(heads) else f"column_{i + 1}": v
                                                for i, v in enumerate(r)})
     return {"source": "habergazetesi_program_article", "source_url": source_url, "title": title,
