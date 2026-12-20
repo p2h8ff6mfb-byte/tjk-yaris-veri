@@ -7,6 +7,9 @@ concurrency:
   group: yaristayiz
   cancel-in-progress: false
 on:
+  push:
+    paths:
+      - 'data/yaristayiz-trigger.txt'   # commit this file to start a run from a phone
   workflow_dispatch:
     inputs:
       max_pages:
