@@ -1,0 +1,57 @@
+name: yaristayiz
+# Archive yaristayiz.com race-day pages: next-day programs (draw, pedigree, jockey, weight, owner,
+# trainer, handicap, KGS), then results and history by following the site's own links.
+permissions:
+  contents: write
+concurrency:
+  group: yaristayiz
+  cancel-in-progress: false
+on:
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Maximum pages in this run (use a larger number for history backfill)"
+        required: false
+        default: "40"
+        type: string
+  schedule:
+    - cron: '0 16 * * *'    # 19:00 Europe/Istanbul: next-day program
+    - cron: '30 4 * * *'    # 07:30: refreshed program
+    - cron: '30 20 * * *'   # 23:30: results and history backfill
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project
+        run: pip install -e .
+      - name: Unit tests
+        run: python -m unittest tests.test_yaristayiz_archive -v
+      - name: Archive pages
+        continue-on-error: true
+        env:
+          MAX_PAGES: ${{ inputs.max_pages }}
+        run: |
+          mkdir -p data
+          PYTHONPATH=src python scripts/archive_yaristayiz.py --export data/yaristayiz-pages.jsonl --max-pages "${MAX_PAGES:-40}" > data/yaristayiz-report.json
+          cat data/yaristayiz-report.json
+      - name: Persist data
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/yaristayiz-pages.jsonl data/yaristayiz-report.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive yaristayiz.com pages [skip ci]"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then break; fi
+              if [ "$attempt" -eq 3 ]; then echo "push failed after 3 attempts"; exit 1; fi
+              sleep 3
+            done
+          fi
