@@ -1,0 +1,73 @@
+name: sistem
+# Makine: günün programını (yaristayiz.com) tazele, geçmiş veriyle modeli kur, tahminleri üret,
+# dünü sonuçlarla ölç, TABLO.md ve data/tahmin, data/olcum.jsonl dosyalarını depoya yaz.
+permissions:
+  contents: write
+concurrency:
+  group: sistem
+  cancel-in-progress: false
+on:
+  push:
+    paths:
+      - 'data/sistem-trigger.txt'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * *'      # 08:00 İstanbul
+    - cron: '30 9 * * *'     # 12:30
+    - cron: '0 11 * * *'     # 14:00
+    - cron: '0 13 * * *'     # 16:00
+    - cron: '30 15 * * *'    # 18:30
+    - cron: '30 17 * * *'    # 20:30
+    - cron: '30 21 * * *'    # 00:30 (sonuç ölçümü)
+jobs:
+  sistem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /sistem/
+            /src/
+            /scripts/
+            /data/yaristayiz-pages.jsonl
+            /data/tahmin/
+            /data/olcum.jsonl
+            /TABLO.md
+            /pyproject.toml
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -e . pandas numpy scikit-learn
+      - name: Fresh yaristayiz pages (program, AGF, ganyan; not committed here)
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          PYTHONPATH=src python scripts/archive_yaristayiz.py --export data/yaristayiz-pages.jsonl --max-pages 14 --delay 2 > /tmp/yz-report.json || true
+          cat /tmp/yz-report.json | head -8
+      - name: Fetch tjk-sistem history (results 2023-2026)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/dogankorkmaz-tjk/tjk-sistem _src
+          git -C _src sparse-checkout set data/atyarisi
+          ls _src/data/atyarisi | tail -2
+      - name: Build predictions, measure yesterday, write TABLO.md
+        run: |
+          mkdir -p data/tahmin
+          PYTHONPATH=src python -m sistem.calistir --src _src --veri data --cikti TABLO.md
+      - name: Persist outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse TABLO.md data/tahmin data/olcum.jsonl || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Update predictions and table [skip ci]"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then break; fi
+              if [ "$attempt" -eq 3 ]; then echo "push failed"; exit 1; fi
+              sleep 3
+            done
+          fi
