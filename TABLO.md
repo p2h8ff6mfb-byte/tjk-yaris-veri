@@ -1,5 +1,5 @@
 # Yarış tablosu
-_Güncelleme: 22.12.2026 00:36 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
+_Güncelleme: 22.12.2026 01:05 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
 
 **Ölçüm:** Henüz ölçülmüş gün yok.
 
@@ -51,13 +51,13 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %20, hız %11, j
 | %22 |  |  | 8 | KARAMAÇABEY | M.AKYAVUZ | Hız 96, Pist Mes 95, Yaş 91 | bu şehirde iyi koşuyor (6 koşu) |
 | %12 |  |  | 9 | MR HERMES | V.ABİŞ | Jokey 97, Orijin 87, Pist Mes 86 | jokey son 30'da 7 galibiyet; daha iyi jokeye geçti (G.ÖZÇELİK yerine); jokey bu şehirde başarılı |
 | %11 |  |  | 12 | SPRINT MASTER | MÜS.ÇELİK | Şehir 100, Pist Mes 100, Kilo 94 | bu yarıştaki 4 rakiple koştu, çoğuna geçildi; daha zayıf jokeye geçti (V.ABİŞ yerine); jokey bu şehirde başarılı |
-| %9 |  |  | 5 | AKIN BEYLİ | H.ÇİZİK | Yaş 86, Kulvar 84, Dinç 81 | hep geriden geliyor; kulvar 5 bu pistte dezavantajlı |
+| %9 |  |  | 5 | AKIN BEYLİ | H.ÇİZİK | Yaş 86, Kulvar 84, Dinç 81 | hep geriden geliyor |
 | %6 |  |  | 1 | BERMEDEE | SERH.ÇELİK | Pist Mes 95, Sınıf 91, Kulvar 90 | bu yarıştaki 4 rakiple koştu, çoğunu geçti; jokey son 30'da 0 galibiyet; jokey bu şehirde zayıf |
 | %4 |  |  | 2 | SOUTHERN SECRET | R.KURT | Pist Mes 87, Stil 84, Orijin 75 | jokey son 30'da 1 galibiyet; jokey bu şehirde zayıf; galoba yarış jokeyi binmiş |
 | %4 |  |  | 4 | EİKO | SAL.ÇELİK | Orijin 98, Galop 96, Antr 96 | önde koşuyor; daha zayıf rakiplere iniyor; erkeklere karşı dişi |
 | %4 |  |  | 11 | NAMASTE | M.A.SOLMAZ | Kilo 89, Form 88, J+At 86 | daha iyi jokeye geçti (M.KESKİN yerine); erkeklere karşı dişi; bu şehirde iyi koşuyor (10 koşu) |
 | %1 |  |  | 3 | BABA BATTAL | İ.AKYAVUZ | Yaş 86, Jokey 83 | 28 gündür galop kaydı yok; önde koşuyor; daha iyi jokeye geçti (Y.CENGİZ yerine) |
-| %1 |  |  | 7 | CRAZY DILDAR | M.BAYIR | Yaş 86, Kilo 76 | jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (MÜS.ÇELİK yerine); kulvar 6 bu pistte dezavantajlı |
+| %1 |  |  | 7 | CRAZY DILDAR | M.BAYIR | Yaş 86, Kilo 76 | jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (MÜS.ÇELİK yerine) |
 | %1 |  |  | 10 | LACCARETHA | E.ATLAMAZ | Antr 95, Kilo 92, Form 82 | daha zayıf jokeye geçti (ER.CANKILIÇ yerine); erkeklere karşı dişi; kulvar 7 bu pistte dezavantajlı |
 
 **4. Koşu · 16:00 · 1300 m Kum · Handikap 14**
@@ -94,6 +94,24 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %20, hız %11, j
 | %1 |  |  | 1 | CESUR ALİ | M.KIYAK | J+At 100, Sınıf 87, Kulvar 84 | 28 gündür galop kaydı yok; jokey son 30'da 1 galibiyet; bu jokeyle 3 koşuda 2 galibiyet |
 | %1 |  |  | 7 | KARA ÇİÇİN | M.T.COŞKUN | Dinç 100, Galop 96, Kilo 80 | daha zayıf jokeye geçti (M.E.DOĞAN yerine); yarışın en hızlı galobu; kulvar 5 bu pistte dezavantajlı |
 | %1 |  |  | 3 | CASH FOR YOU | E.ATLAMAZ | Dinç 100, Kulvar 78 | 28 gündür galop kaydı yok; daha güçlü rakiplere çıkıyor; kulvar 2 bu pistte avantajlı |
+
+**6. Koşu · 17:00 · 1300 m Kum · G 3**
+
+| Model | Piyasa | Birleşik | No | At | Jokey | Güçlü yanları | Dikkat |
+|--:|--:|--:|--:|:--|:--|:--|:--|
+| %19 |  |  | 11 | CEVAHİRKAN | M.AKYAVUZ | Dinç 95, Şehir 92, Güç 91 | bu yarıştaki 9 rakiple koştu, çoğunu geçti; bu jokeyle 9 koşuda 3 galibiyet; bu şehirde iyi koşuyor (8 koşu) |
+| %13 |  |  | 10 | ATAMANBEY | V.ABİŞ | Dinç 92, Kulvar 84, Güç 83 | jokey son 30'da 7 galibiyet; daha iyi jokeye geçti (A.ÇELİK yerine); hep geriden geliyor |
+| %11 |  |  | 6 | KENT RÜZGARI | F.YARDIMCI | Galop 96, Antr 85, Hız 84 | son 6 koşuda sahanın en hızlısı; daha güçlü rakiplere çıkıyor; bu jokeyle 9 koşuda 5 galibiyet |
+| %11 |  |  | 5 | KAYAFATİH | S.KAYA | Jokey 97, Sınıf 90, Galop 89 | jokey son 30'da 7 galibiyet; daha iyi jokeye geçti (MER.ÇELİK yerine); jokey bu şehirde başarılı |
+| %10 |  |  | 7 | KOCAEFE | Ö.YILDIRIM | Şehir 96, J+At 93, Dinç 92 | jokey son 30'da 8 galibiyet; hep geriden geliyor; bu jokeyle 3 koşuda 2 galibiyet |
+| %8 |  |  | 4 | HEDBE | H.ÇİZİK | J+At 90, Şehir 85, Güç 75 | bu jokeyle 26 koşuda 8 galibiyet; bu şehirde iyi koşuyor (18 koşu); 94 gün sonra koşuyor |
+| %7 |  |  | 1 | DOĞAN KARDEŞLER | İ.AKYAVUZ | Stil 98, Sınıf 91, Form 91 | önde koşuyor; 28 gündür galop kaydı yok; daha iyi jokeye geçti (H.ÇİZİK yerine) |
+| %6 |  |  | 8 | ORÇUNTAY | MÜS.ÇELİK | Dinç 88, J+At 82, Galop 79 | jokey bu şehirde başarılı; bu jokeyle 11 koşuda 5 galibiyet; bu şehirde iyi koşuyor (20 koşu) |
+| %6 |  |  | 3 | GÜRAYHAN | M.S.ÇELİK | Kulvar 81, Güç 77, Pist Mes 77 | daha iyi jokeye geçti (İSM.YILDIRIM yerine); daha güçlü rakiplere çıkıyor; jokey bu şehirde başarılı |
+| %4 |  |  | 13 | KESKİN KUŞ | SAL.ÇELİK | Kilo 88, Antr 85, Kulvar 82 | daha zayıf jokeye geçti (H.ÇİZİK yerine); daha güçlü rakiplere çıkıyor; erkeklere karşı dişi |
+| %3 |  |  | 2 | END GAME | M.A.SOLMAZ | Orijin 77 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (SAL.ÇELİK yerine) |
+| %1 |  |  | 9 | TUNÇDAĞ | E.ÇİZİK | Form 86 | daha iyi jokeye geçti (M.AKYAVUZ yerine); daha güçlü rakiplere çıkıyor |
+| %1 |  |  | 12 | TEYAR | F.S.M.SANSAR | Dinç 81 | önde koşuyor; bu yarıştaki 3 rakiple koştu, çoğuna geçildi; daha güçlü rakiplere çıkıyor |
 
 **7. Koşu · 17:30 · 1300 m Kum · Maiden/Dişi**
 
@@ -145,14 +163,14 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %20, hız %11, j
 | %12 |  |  | 14 | FERATUN | ER.CANKILIÇ | Dinç 98, J+At 92, Antr 83 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (E.ATLAMAZ yerine); kilosu 4 arttı |
 | %11 |  |  | 12 | VENÜS YILDIZI | M.N.SUNKAR | Form 99, Dinç 95, Şehir 87 | önde koşuyor, tek kaçak; daha zayıf jokeye geçti (A.VURAL yerine); kilosu 4 arttı |
 | %11 |  |  | 1 | ÇİLDUTAY | A.CEYLAN | Dinç 98, Sınıf 95, Hız 91 | 28 gündür galop kaydı yok; jokey son 30'da 1 galibiyet; jokey bu şehirde zayıf |
-| %9 |  |  | 13 | YAZLA ZAMANI | U.TEMUR | Orijin 99, Jokey 88, Güç 79 | jokey son 30'da 1 galibiyet; ilk koşusu; kulvar 3 bu pistte dezavantajlı |
-| %9 |  |  | 2 | ASUMAN ABLA | T.YILDIZ | Pist Mes 99, Galop 96, Dinç 96 | jokey son 30'da 1 galibiyet; kulvar 1 bu pistte dezavantajlı; takı: +K −DB −SK |
+| %9 |  |  | 13 | YAZLA ZAMANI | U.TEMUR | Orijin 99, Jokey 88, Güç 79 | jokey son 30'da 1 galibiyet; ilk koşusu |
+| %9 |  |  | 2 | ASUMAN ABLA | T.YILDIZ | Pist Mes 99, Galop 96, Dinç 96 | jokey son 30'da 1 galibiyet; takı: +K −DB −SK |
 | %8 |  |  | 9 | KINALIIRMAK | İ.GÜREKE | Pist Mes 92, Galop 90, Kulvar 84 | daha zayıf jokeye geçti (E.KADİRLER yerine); galoba yarış jokeyi binmiş; hep geriden geliyor |
 | %6 |  |  | 8 | KADİFE KIZ | Ç.TAŞCI | Dinç 97, Hız 91, Galop 84 | jokey son 30'da 1 galibiyet |
-| %6 |  |  | 11 | ULUNAS | E.AKTUĞ | Güç 89, Stil 84, Kulvar 84 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (M.N.SUNKAR yerine); kulvar 2 bu pistte dezavantajlı |
+| %6 |  |  | 11 | ULUNAS | E.AKTUĞ | Güç 89, Stil 84, Kulvar 84 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (M.N.SUNKAR yerine); 185 gün sonra koşuyor |
 | %5 |  |  | 4 | DİŞLİBAŞAK | Y.GÖKÇE | Form 96, Dinç 92, Jokey 81 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (E.D.ÖKTEN yerine); takı: −SKG |
 | %4 |  |  | 5 | DURUGÖZELİ | M.KEÇECİ | Pist Mes 99, Dinç 94, Form 89 | jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (M.ÇELİK yerine) |
-| %3 |  |  | 7 | HİCRANTAY | F.YÜCEL |  | jokey son 30'da 1 galibiyet; ilk koşusu; kulvar 4 bu pistte dezavantajlı |
+| %3 |  |  | 7 | HİCRANTAY | F.YÜCEL |  | jokey son 30'da 1 galibiyet; ilk koşusu |
 | %2 |  |  | 10 | SAVAŞIN ATEŞİ | R.B.DÜNDAR | Galop 75 | jokey son 30'da 0 galibiyet; jokey bu şehirde zayıf; ilk koşusu |
 | %1 |  |  | 3 | CENNET GÜZELİ | S.YAZICIOĞLU |  | jokey son 30'da 0 galibiyet; jokey bu şehirde zayıf; ilk koşusu |
 
@@ -177,7 +195,7 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %20, hız %11, j
 | %22 |  |  | 1 | STEEL ROCK | M.KAYA | Galop 100, Pist Mes 99, Sınıf 93 | bu yarıştaki 6 rakiple koştu, çoğunu geçti; son 3 galobu hep yükseldi; daha zayıf rakiplere iniyor |
 | %20 |  |  | 6 | LİSENDORA | ER.CANKILIÇ | Stil 98, Hız 84, Güç 80 | önde koşuyor, tek kaçak; bu yarıştaki 3 rakiple koştu, çoğuna geçildi; daha iyi jokeye geçti (E.AKPINAR yerine) |
 | %18 |  |  | 8 | MAEGELLE | U.TEMUR | Pist Mes 98, Dinç 95, Kilo 89 | 28 gündür galop kaydı yok; jokey son 30'da 1 galibiyet; daha güçlü rakiplere çıkıyor |
-| %10 |  |  | 9 | MURATIN KIZI | B.BÜLBÜL | J+At 98, Kilo 98, Galop 88 | bu yarıştaki 3 rakiple koştu, çoğuna geçildi; daha güçlü rakiplere çıkıyor; bu jokeyle 24 koşuda 3 galibiyet |
+| %10 |  |  | 9 | MURATIN KIZI | B.BÜLBÜL | J+At 98, Kilo 98, Galop 88 | bu yarıştaki 3 rakiple koştu, çoğuna geçildi; daha güçlü rakiplere çıkıyor; kilosu 4.5 düştü |
 | %7 |  |  | 7 | COMING RAIN | M.BAL | Kilo 95, Form 92, Dinç 90 | 28 gündür galop kaydı yok; daha zayıf jokeye geçti (A.VURAL yerine); daha zayıf rakiplere iniyor |
 | %7 |  |  | 10 | LIFE AND LIGHT | A.ASLAN | Kilo 95, Jokey 94, Galop 85 | daha iyi jokeye geçti (H.YOLAÇICI yerine); daha güçlü rakiplere çıkıyor; jokey bu şehirde başarılı |
 | %6 |  |  | 4 | LEADER TULIP | Y.GÖKÇE | Sınıf 87 | daha iyi jokeye geçti (SERH.ÇELİK yerine) |
@@ -193,8 +211,8 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %20, hız %11, j
 | %22 |  |  | 1 | ATAKÖY GÜZELİ | U.TEMUR | Hız 97, Şehir 91, Güç 90 | jokey son 30'da 1 galibiyet; kilosu 3 arttı |
 | %20 |  |  | 7 | HÜNERİM | O.YILDIZ | Hız 98, Jokey 95, Şehir 89 | daha iyi jokeye geçti (R.YILDIZ yerine); kilosu 6 arttı |
 | %15 |  |  | 2 | BUZLUBADEM | N.ŞEN | Galop 97, Form 96, J+At 94 | bu yarıştaki 3 rakiple koştu, çoğunu geçti |
-| %8 |  |  | 10 | MISRADA | G.ÖZÇELİK | Pist Mes 99, Dinç 89, Stil 85 | daha zayıf jokeye geçti (E.ÇİZİK yerine); kulvar 1 bu pistte dezavantajlı |
-| %5 |  |  | 13 | SAADIN CEVHERİ | M.KEÇECİ | Stil 90, Dinç 85, Kulvar 82 | jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (M.M.BİLGİN yerine); kulvar 4 bu pistte dezavantajlı |
+| %8 |  |  | 10 | MISRADA | G.ÖZÇELİK | Pist Mes 99, Dinç 89, Stil 85 | daha zayıf jokeye geçti (E.ÇİZİK yerine) |
+| %5 |  |  | 13 | SAADIN CEVHERİ | M.KEÇECİ | Stil 90, Dinç 85, Kulvar 82 | jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (M.M.BİLGİN yerine) |
 | %4 |  |  | 4 | EMOŞUN KIZI | M.N.SUNKAR | Hız 86, Pist Mes 78, Jokey 76 | daha iyi jokeye geçti (Y.ÇELİKBAŞ yerine); takı: +DB +SK +SKG −GKR |
 | %4 |  |  | 15 | ÜZMEZ | T.YILDIZ | J+At 97, Stil 95, Orijin 94 | önde koşuyor; jokey son 30'da 1 galibiyet |
 | %4 |  |  | 6 | HATUNUM SULTAN | R.B.DÜNDAR | Pist Mes 91, Şehir 90, Dinç 87 | 28 gündür galop kaydı yok; jokey son 30'da 0 galibiyet; jokey bu şehirde zayıf |
@@ -241,7 +259,7 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %20, hız %11, j
 |--:|--:|--:|--:|:--|:--|:--|:--|
 | %19 |  |  | 1 | ÇERKES ENVER | A.KURŞUN | Pist Mes 100, Form 100, Şehir 92 | jokey bu şehirde başarılı; babasının tayları bu pist ve mesafede iyi; kilosu 3 arttı |
 | %18 |  |  | 4 | KARAKÖPRÜ ATEŞİ | M.KAYA | Pist Mes 100, Şehir 99, J+At 94 | daha güçlü rakiplere çıkıyor; jokey bu şehirde başarılı; bu jokeyle 2 koşuda 2 galibiyet |
-| %14 |  |  | 11 | BALKIZIM | O.YILDIZ | Pist Mes 97, Güç 93, Kilo 91 | daha iyi jokeye geçti (M.S.ÇELİK yerine); erkeklere karşı dişi; kulvar 3 bu pistte dezavantajlı |
+| %14 |  |  | 11 | BALKIZIM | O.YILDIZ | Pist Mes 97, Güç 93, Kilo 91 | daha iyi jokeye geçti (M.S.ÇELİK yerine); erkeklere karşı dişi; galopları kendi ortalamasının altında |
 | %13 |  |  | 6 | GÜZEL ZEHRA | Ö.F.ÖZEN | Hız 98, Galop 92, J+At 90 | jokey son 30'da 0 galibiyet; daha zayıf rakiplere iniyor; erkeklere karşı dişi |
 | %8 |  |  | 5 | ÇİĞDEMGELİN | M.ÇİÇEK | Galop 92, Stil 86, Orijin 84 | son 6 koşuda sahanın en hızlısı; daha güçlü rakiplere çıkıyor; erkeklere karşı dişi |
 | %6 |  |  | 10 | PARSIBEY | G.ÖZÇELİK | Şehir 93, Antr 92, Kulvar 84 | 28 gündür galop kaydı yok |
@@ -250,5 +268,5 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %20, hız %11, j
 | %3 |  |  | 2 | ENDER ŞOVALYE | ER.CANKILIÇ | Orijin 92, Sınıf 88, Yaş 83 | 28 gündür galop kaydı yok |
 | %3 |  |  | 13 | YOLDERE GÜZELİ | N.ŞEN | J+At 98, Şehir 94, Kilo 91 | 28 gündür galop kaydı yok; daha güçlü rakiplere çıkıyor; erkeklere karşı dişi |
 | %3 |  |  | 3 | GÖZÜDELİ | U.TEMUR | Yaş 82, Sınıf 80 | 28 gündür galop kaydı yok; jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (MÜS.ÇELİK yerine) |
-| %2 |  |  | 7 | ALCANBERK | E.AKTUĞ | Yaş 85, Kulvar 85, Form 80 | önde koşuyor; bu yarıştaki 3 rakiple koştu, çoğuna geçildi; kulvar 4 bu pistte dezavantajlı |
+| %2 |  |  | 7 | ALCANBERK | E.AKTUĞ | Yaş 85, Kulvar 85, Form 80 | önde koşuyor; bu yarıştaki 3 rakiple koştu, çoğuna geçildi; galopları kendi ortalamasının altında |
 | %2 |  |  | 9 | DEVRAN BEY | T.YILDIZ | Form 86, Yaş 85 | 28 gündür galop kaydı yok; önde koşuyor; bu yarıştaki 3 rakiple koştu, çoğuna geçildi |
