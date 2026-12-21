@@ -66,6 +66,7 @@ jobs:
         if: always()
         run: |
           tail -150 /tmp/sistem.log > data/sistem-son-log.txt || true
+          git checkout -- data/yaristayiz-pages.jsonl || true   # the fresh crawl is only a local input; the yaristayiz workflow owns this file
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in TABLO.md data/tahmin data/olcum.jsonl data/sistem-son-log.txt; do [ -e "$f" ] && git add --sparse "$f"; done; true
