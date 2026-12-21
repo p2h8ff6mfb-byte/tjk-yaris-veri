@@ -33,6 +33,7 @@ jobs:
             /data/yaristayiz-pages.jsonl
             /data/tahmin/
             /data/olcum.jsonl
+            /data/sistem-son-log.txt
             /TABLO.md
             /pyproject.toml
           sparse-checkout-cone-mode: false
@@ -40,27 +41,34 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install
-        run: pip install -e . pandas numpy scikit-learn
+        run: |
+          exec > >(tee -a /tmp/sistem.log) 2>&1
+          pip install -e . pandas numpy scikit-learn
       - name: Fresh yaristayiz pages (program, AGF, ganyan; not committed here)
         continue-on-error: true
         run: |
+          exec > >(tee -a /tmp/sistem.log) 2>&1
           mkdir -p data
           PYTHONPATH=src python scripts/archive_yaristayiz.py --export data/yaristayiz-pages.jsonl --max-pages 14 --delay 2 > /tmp/yz-report.json || true
           cat /tmp/yz-report.json | head -8
       - name: Fetch tjk-sistem history (results 2023-2026)
         run: |
+          exec > >(tee -a /tmp/sistem.log) 2>&1
           git clone --depth 1 --filter=blob:none --sparse https://github.com/dogankorkmaz-tjk/tjk-sistem _src
           git -C _src sparse-checkout set data/atyarisi
           ls _src/data/atyarisi | tail -2
       - name: Build predictions, measure yesterday, write TABLO.md
         run: |
+          exec > >(tee -a /tmp/sistem.log) 2>&1
           mkdir -p data/tahmin
           PYTHONPATH=src python -m sistem.calistir --src _src --veri data --cikti TABLO.md
       - name: Persist outputs
+        if: always()
         run: |
+          tail -150 /tmp/sistem.log > data/sistem-son-log.txt || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --sparse TABLO.md data/tahmin data/olcum.jsonl || true
+          git add --sparse TABLO.md data/tahmin data/olcum.jsonl data/sistem-son-log.txt || true
           if ! git diff --cached --quiet; then
             git commit -m "Update predictions and table [skip ci]"
             for attempt in 1 2 3; do
