@@ -3,7 +3,10 @@ import unittest
 try:
     import pandas as pd
     from sistem.bugun import market, program_date
-    from sistem.olcum import ozet
+    from sistem.olcum import degerlendir, ozet
+    from sistem.bugun import grup_adi
+    from sistem.calistir import birlestir
+    import json, os, tempfile
 except ImportError as exc:          # quality workflow installs no pandas/scikit-learn
     raise unittest.SkipTest(f"sistem dependencies missing: {exc}")
 
@@ -27,6 +30,28 @@ class SistemTests(unittest.TestCase):
 
     def test_ozet_empty(self):
         self.assertIn("Henüz", ozet("/nonexistent/olcum.jsonl"))
+
+    def test_grup_adi(self):
+        self.assertEqual(grup_adi("4+A"), "4 ve Yukarı Araplar")
+        self.assertEqual(grup_adi("3İ"), "3 Yaşlı İngilizler")
+
+    def test_prerace_prediction_survives_later_run(self):
+        eski = {"bursa": {"1": {"alindi_dk_kala": 90, "x": "once"}, "2": {"alindi_dk_kala": 100, "x": "once"}}}
+        yeni = {"bursa": {"1": {"alindi_dk_kala": -5, "x": "sonra"}, "2": {"alindi_dk_kala": 20, "x": "sonra"}}}
+        r = birlestir(eski, yeni)["bursa"]
+        self.assertEqual((r["1"]["x"], r["2"]["x"]), ("once", "sonra"))
+
+    def test_only_prerace_predictions_are_measured(self):
+        with tempfile.TemporaryDirectory() as t:
+            os.mkdir(t + "/tahmin")
+            at = [{"no": 5, "piyasa": .2, "birlesik": .3}, {"no": 2, "piyasa": .8, "birlesik": .7}]
+            json.dump({"2026-12-01": {"bursa": {"1": {"alindi_dk_kala": 60, "atlar": at}, "2": {"alindi_dk_kala": -60, "atlar": at}}}},
+                      open(t + "/tahmin/2026-12-01.json", "w"))
+            with open(t + "/s.jsonl", "w") as f:
+                f.write(json.dumps({"source_url": "https://x/?tarih=2026-12-01&yer=bursa",
+                                    "runner_rows": [{"race_index": k, "finish": 1, "no": 5} for k in (1, 2)]}))
+            r = degerlendir(t + "/tahmin", t + "/s.jsonl", t + "/o.jsonl", "2026-12-02")
+            self.assertEqual((r[0]["kosu"], r[0]["model_ilk"], r[0]["piyasa_favori"]), (1, 1, 0))
 
 
 if __name__ == "__main__":

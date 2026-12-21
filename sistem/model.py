@@ -1,0 +1,90 @@
+"""Model: yarış içi sıralama (Plackett-Luce) hedefli ağaç modeli + galop katı + piyasa birleşimi."""
+import numpy as np,pandas as pd,lightgbm as lgb,warnings;warnings.filterwarnings('ignore')
+def hazir(A):
+    A=A[A.dist.notna()].copy()
+    A['iv']=1/A.ganyan;A['ov']=A.groupby('rid').iv.transform('sum');A['w']=(A.order==1).astype(float);A['wt']=A.groupby('rid').w.transform('sum');A['nn']=A.groupby('rid')['at'].transform('size')
+    A=A[(A.nn>=4)&A.ov.between(1.1,2.3)&A.wt.between(1,2)].copy()
+    # eküri: aynı ganyanlı çift tek birim
+    ek=A.groupby(['rid','ganyan','ekuri'])['at'].transform('size').where(A.ekuri>0,1);A['iv2']=A.iv/ek;A['p']=A.iv2/A.groupby('rid').iv2.transform('sum')
+    A['y']=A.w/A.wt;A['lp']=np.log(A.p);A['roi']=np.where(A.w==1,A.ganyan-1,-1)
+    return A.sort_values(['tarih','rid','no'],kind='stable').reset_index(drop=True)
+def grup(rid):
+    r=rid.values;s=np.flatnonzero(np.r_[True,r[1:]!=r[:-1]]);return s,np.diff(np.r_[s,len(r)])
+def sm(x,s,l):
+    m=np.maximum.reduceat(x,s);e=np.exp(x-np.repeat(m,l));return e/np.repeat(np.add.reduceat(e,s),l)
+GR={
+'Hız / derece':['hiz1','hiz3','hiz_en','hiz6','hiz_yon','hiz_kosul','hiz3_f','hiz_en_f','hiz6_f'],
+'Form (son koşular)':['son1','son3','son6','kaz10','ilk3_10','form_yon','son3_f','zarar'],
+'Güç puanı (Elo)':['elo','elo_f','elo_us','n_kosu','uyum_f','uyum_us'],
+'Aynı rakiplerle geçmiş':['h2h','h2h_n'],
+'Şehir uyumu':['u_sehir','u_sehir_n','sehir_deg'],
+'Zemin + mesafe uyumu':['u_zemin','u_mesafe','u_zemmes','u_zemmes_n','mes_deg','zem_deg','u_islak'],
+'Kulvar':['st_r','st_b','start','u_kulvar','kulvar_gen'],
+'Jokey':['elo_jok','elo_jok_f','jok_kaz','j30_kaz','j30_kaz_f','j20_ust','j10_kaz','j30_bek','j_ac_binis','j_ac_gun','j_14g','jok_sehir','jok_mesafe','jok_deg','jok_fark'],
+'Jokey + at':['u_jokey','u_jokey_n'],
+'Antrenör':['elo_ant','elo_ant_f','ant_kaz','t30_kaz','t30_ust','ant_sehir','ant_mola','ant_ilk','jok_ant','u_ant'],
+'Kilo':['kilo','kilo_r','kilo_deg','kilo_kaz','kilo_net'],
+'Handikap puanı / sınıf':['hp','hp_r','hp_deg','alan_hp','alan_deg','sinif','sinif_deg'],
+'Takı':['neq','taki_ek','taki_cik','kg_ilk','u_taki','u_taki_n'],
+'Orijin':['baba_kaz','anneba_kaz','bababa_kaz','yet_kaz','baba_zem','baba_mes','anneba_zem','anne_k','baba_islak'],
+'Sahip':['sahip_kaz','sahip_k'],
+'Dinlenme / sıklık':['ara','kgs','last20','son60'],
+'Yaş / cinsiyet':['ya','cin','cin_r','ya_r'],
+'Koşu stili (video)':['v_on','v_kapan','v_on_r','v_baski','v_acik'],
+'Galop':['g_n28','g_gun','g_sert','g_spr','g_jok','g_son','g_en','g_ort','g_yon','g_3art','g_kendi','g_en_f','g_son_f','g_kendi_f'],
+}
+BAG=['dist','arap','n','handikap','maiden','db']
+F=BAG+[x for v in GR.values() for x in v]
+P=dict(learning_rate=.05,num_leaves=15,min_data_in_leaf=150,feature_fraction=.5,bagging_fraction=.8,bagging_freq=1,lambda_l2=20,verbose=-1,num_threads=2,max_bin=127)
+def olc(te,q):
+    s,l=grup(te.rid);w=te.w.values;ll=np.log(np.add.reduceat(q*te.y.values,s)+1e-12) if 0 else np.add.reduceat(np.log(q+1e-12)*te.y.values,s)
+    d=te.assign(q=q);d['rk']=d.groupby('rid').q.rank(ascending=False,method='first');t=d[d.rk==1]
+    return dict(n=len(s),ll=ll.mean(),t1=t.w.mean()*100,t3=d[(d.rk<=3)].groupby('rid').w.max().mean()*100,roi=t.roi.mean()*100),ll
+def egitPL(tr,feats,rounds=800,agr=(1,.7,.5,.3),params=None,seed=1,off=None):
+    s,l=grup(tr.rid);o=tr.order.values;o=np.where(o!=o,99,o);of=0 if off is None else tr[off].values
+    pay=[]
+    for k,a in enumerate(agr,1):
+        yk=(o==k).astype(float);c=np.repeat(np.add.reduceat(yk,s),l);pay.append((a,o<k,np.where(c>0,yk/np.maximum(c,1),0),c>0))
+    def obj(pr,ds):
+        g=np.zeros(len(pr));h=np.full(len(pr),1e-4);x=pr+of
+        for a,m,yk,v in pay:
+            q=sm(np.where(m,-50,x),s,l)*v;g+=a*(q-yk);h+=a*q*(1-q)
+        return g,h
+    return lgb.train(dict(P,objective=obj,seed=seed,**(params or {})),lgb.Dataset(tr[feats]),rounds)
+def benter(tr,cols,y='y',l2=1e-3):
+    from scipy.optimize import minimize
+    s,l=grup(tr.rid);X=tr[cols].values;Y=tr[y].values
+    def f(b):
+        q=sm(X@b,s,l);return -(np.log(q+1e-12)*Y).sum()/len(s)+l2*(b**2).sum(),X.T@(q-Y)/len(s)+2*l2*b
+    return minimize(f,np.r_[[.5]*len(cols)],jac=True,method='BFGS').x
+def topla(d,q,rid='rid'):
+    t=d.assign(q=q);t['rk']=t.groupby('rid').q.rank(ascending=False,method='first');return t
+
+FB=[f for f in F if f not in GR['Galop']];GF=GR['Galop']+['n_kosu','ara']
+GP=dict(num_leaves=7,min_data_in_leaf=300,lambda_l2=100)
+def merkez(d,c):return d[c]-d.groupby('rid')[c].transform('mean')
+def _t(m,d,f):return m.predict(d[f],raw_score=True)
+class Makine:
+    """fit(H): H = geçmişin özellikli ve temizlenmiş hali. Birleşim katsayıları modelin görmediği dönemden öğrenilir."""
+    def fit(self,H,turlar=700):
+        son=H.tarih.max();k=['2026-02-01','2026-07-01','2026-11-01'];k=[x for x in k if x<son];k.append('9999')
+        o=[]
+        for a,b in zip(k,k[1:]):
+            tr=H[(H.tarih>='2023-08-15')&(H.tarih<a)];te=H[(H.tarih>=a)&(H.tarih<b)].copy();te['x']=_t(egitPL(tr,FB,turlar),te,FB);te['x']=merkez(te,'x');o.append(te)
+        O=pd.concat(o,ignore_index=True)
+        ay=pd.to_numeric(O.tarih.str[5:7])%2;O['gx']=0.
+        for p in (0,1):O.loc[ay==p,'gx']=_t(egitPL(O[ay!=p].reset_index(drop=True),GF,120,off='x',params=GP),O[ay==p],GF)
+        O['xg']=O.x+O.gx;self.olcek=float(benter(O,['xg'])[0]);self.b_ganyan=benter(O,['lp','xg'])
+        A=O[(O.agf>0)&(O.groupby('rid').agf.transform(lambda s:(s>0).mean())==1)].copy();ek=A.groupby(['rid','agf','ekuri'])['at'].transform('size').where(A.ekuri>0,1)
+        A['la']=np.log(A.agf/ek);self.b_agf=benter(A,['la','xg']);self.oos=O
+        self.g=egitPL(O,GF,120,off='x',params=GP);T=H[H.tarih>='2023-08-15'];self.m=[egitPL(T,FB,turlar,seed=s) for s in (1,2)]
+        R=H[H.tarih>=(pd.Timestamp(son)-pd.Timedelta(days=240)).strftime('%Y-%m-%d')];K=self.katki(R);K=K-K.groupby(R.rid.values).transform('mean');self.ref={c:np.sort(K[c].values) for c in K};sd=K.std();self.pay=(100*sd/sd.sum()).to_dict()
+        return self
+    def puan(self,d):
+        d=d.copy();d['x']=np.mean([_t(m,d,FB) for m in self.m],0);d['x']=merkez(d,'x');d['xg']=(d.x+_t(self.g,d,GF));d['xg']=merkez(d,'xg');return d
+    def katki(self,d):
+        """Her atın puanına her etkenin eklediği/çıkardığı miktar (SHAP), etken grubuna toplanmış."""
+        c=np.mean([m.predict(d[FB],pred_contrib=True)[:,:-1] for m in self.m],0);c=pd.DataFrame(c,columns=FB,index=d.index);g=pd.DataFrame(self.g.predict(d[GF],pred_contrib=True)[:,:-1],columns=GF,index=d.index)
+        r={k:c[[x for x in v if x in FB]].sum(axis=1) for k,v in GR.items() if k!='Galop'};r['Galop']=g[GR['Galop']].sum(axis=1);return pd.DataFrame(r)
+    def alt_puan(self,d):
+        K=self.katki(d);K=K-K.groupby(d.rid.values).transform('mean');P=pd.DataFrame({c:100*np.searchsorted(self.ref[c],K[c].values)/len(self.ref[c]) for c in K},index=d.index);return P,K

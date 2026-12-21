@@ -43,7 +43,9 @@ jobs:
       - name: Install
         run: |
           exec > >(tee -a /tmp/sistem.log) 2>&1
-          pip install -e . pandas numpy scikit-learn
+          pip install -e . pandas numpy scipy lightgbm playwright pillow
+          python -m playwright install --with-deps chromium > /tmp/pw.log 2>&1 || tail -5 /tmp/pw.log
+          sudo apt-get install -y -q fonts-inter > /dev/null 2>&1 || true
       - name: Fresh yaristayiz pages (program, AGF, ganyan; not committed here)
         continue-on-error: true
         run: |
@@ -55,13 +57,13 @@ jobs:
         run: |
           exec > >(tee -a /tmp/sistem.log) 2>&1
           git clone --depth 1 --filter=blob:none --sparse https://github.com/dogankorkmaz-tjk/tjk-sistem _src
-          git -C _src sparse-checkout set data/atyarisi
+          git -C _src sparse-checkout set data/atyarisi data/program data/temiz data/galop data/video_seyir data/hava
           ls _src/data/atyarisi | tail -2
       - name: Build predictions, measure yesterday, write TABLO.md
         run: |
           exec > >(tee -a /tmp/sistem.log) 2>&1
           mkdir -p data/tahmin
-          PYTHONPATH=src python -m sistem.calistir --src _src --veri data --cikti TABLO.md
+          PYTHONPATH=src python -m sistem.calistir --src _src --veri data --cikti TABLO.md --resim /tmp/tablo_resim
       - name: Persist outputs
         if: always()
         run: |
@@ -80,3 +82,16 @@ jobs:
               sleep 3
             done
           fi
+      - name: Publish bulletin images (single-commit branch, history does not grow)
+        if: success()
+        run: |
+          ls /tmp/tablo_resim/*.png > /dev/null 2>&1 || exit 0
+          url=$(git config --get remote.origin.url); auth=$(git config --get http.https://github.com/.extraheader || true)
+          cd /tmp/tablo_resim
+          git init -q -b tablo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config http.https://github.com/.extraheader "$auth"
+          git add *.png
+          git commit -q -m "Bulletin images"
+          git push -f "$url" tablo

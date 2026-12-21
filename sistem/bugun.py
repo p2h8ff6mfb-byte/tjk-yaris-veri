@@ -6,16 +6,15 @@ from datetime import datetime
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
-
-from .ozellik import FEATURES, add_features
+from . import model
+from .ozellik import ozellik
 
 warnings.filterwarnings("ignore")
 AYLAR = {"Ocak": 1, "Şubat": 2, "Mart": 3, "Nisan": 4, "Mayıs": 5, "Haziran": 6, "Temmuz": 7, "Ağustos": 8,
          "Eylül": 9, "Ekim": 10, "Kasım": 11, "Aralık": 12}
 _TARIH = re.compile(r"(\d{1,2}) (%s) (20\d\d)" % "|".join(AYLAR))
 _BASLIK = re.compile(r"(\d+)\n\.Koşu\n(\d\d:\d\d)\n([^\n]*)\n₺[\d.]+\n([^\n]*)\n(\d{3,4}) (Kum|Çim|Sentetik)")
-_TAKI = re.compile(r"^[A-ZÇĞİÖŞÜ]{1,4}$")
+_TAKI = re.compile(r"^(KG|SK|DB|K|SKG|DS|GKR|ÖG|SGKR|YP|BB|TGK|OVA)$")
 
 
 def program_date(text: str):
@@ -42,29 +41,42 @@ def load_programs(path: str) -> dict:
     return best
 
 
+_JOK = re.compile(r"((?:[A-ZÇĞİÖŞÜ]+\.)+\s?[A-ZÇĞİÖŞÜ]+)")
+_GRP = {"İ": "İngilizler", "A": "Araplar"}
+
+
+def grup_adi(kisa: str) -> str:
+    m = re.match(r"(\d)(\+?)\s*([İA])", kisa or "")
+    return f"{m.group(1)}{' ve Yukarı' if m.group(2) else ' Yaşlı'} {_GRP[m.group(3)]}" if m else ""
+
+
 def program_rows(rec: dict, tarih: str, hip: str) -> pd.DataFrame:
-    heads = {int(k): (t, d, pist) for k, t, c, g, d, pist in
-             [(m[0], m[1], m[2], m[3], int(m[4]), m[5]) for m in _BASLIK.findall(rec["visible_text"])]}
+    heads = {int(m[0]): m[1:] for m in _BASLIK.findall(rec["visible_text"])}
     captured = datetime.fromisoformat(rec["captured_at"])
     rows = []
     for x in rec["runner_rows"]:
         k = x["race_index"]
         if k not in heads or "no" not in x:
             continue
-        saat, dist, pist = heads[k]
+        saat, tip, grp, dist, pist = heads[k]
+        metin = x.get("after_age_text") or ""
         eq = []
-        for tok in (x.get("after_age_text") or "").split():
-            if _TAKI.match(tok):
-                eq.append(tok)
-            else:
+        for tok in metin.split():
+            if not _TAKI.match(tok):
                 break
+            eq.append(tok)
+        soy = re.match(r"(.+?) / (.+)$", metin[len(" ".join(eq)):].strip())
+        ham = (x.get("raw") or {}).get("Jokey") or ""
+        j = _JOK.search(ham)
+        kg = re.search(r"(\d{2}(?:[.,]\d)?) Kg", ham)
         hh, mm = map(int, saat.split(":"))
         kalan = (datetime.fromisoformat(f"{tarih}T{hh:02d}:{mm:02d}:00+03:00") - captured).total_seconds() / 60
-        rows.append(dict(tarih=tarih, hip=hip, kosu=str(k), saat=saat, dist=dist, pist=pist, at=x["name"].upper(), no=x["no"],
-                         start=x.get("kulvar"), jok=x.get("jockey"), kilo=x.get("weight_kg"), hp=x.get("handicap"),
-                         kgs=x.get("kgs"), eq=" ".join(eq), sahip_p=x.get("owner"), ant_p=x.get("trainer"),
-                         yas=(x.get("age_sex_color") or "")[:2], agf=x.get("agf_pct"), ganyan_canli=x.get("ganyan"),
-                         dakika=kalan))
+        rows.append(dict(tarih=tarih, hip=hip, kosu=k, saat=saat, dist=float(dist), pist=pist, tip=tip, grp=grup_adi(grp),
+                         at=x["name"].upper(), no=x["no"], start=x.get("kulvar"), jok=(j.group(1).replace(" ", "") if j else x.get("jockey")),
+                         kilo=x.get("weight_kg") or (float(kg.group(1).replace(",", ".")) if kg else None), hp=x.get("handicap"),
+                         kgs=x.get("kgs"), eq=" ".join(e for e in eq if e != "OVA"), sahip_p=x.get("owner"), ant=x.get("trainer"),
+                         apr=bool(x.get("apprentice")), baba=soy.group(1).strip() if soy else None,
+                         yas=x.get("age_sex_color") or "", agf=x.get("agf_pct"), ganyan_canli=x.get("ganyan"), dakika=kalan))
     return pd.DataFrame(rows)
 
 
@@ -78,49 +90,75 @@ def market(g: pd.DataFrame) -> pd.Series:
     return raw / raw[~dup].sum()
 
 
-def tahmin_uret(hist: pd.DataFrame, programs: dict, tarihler=None) -> pd.DataFrame:
-    last = hist.sort_values("tarih").groupby("at").tail(1).set_index("at")
-    ant_bilinen = set(hist.ant.dropna().unique())
-    out = []
+def programi_tamamla(t: pd.DataFrame, hist: pd.DataFrame) -> pd.DataFrame:
+    """Programda olmayan sabit bilgileri (anne, orijin, yetiştirici, sahip) atın geçmişinden getirir."""
+    son = hist.sort_values("tarih").groupby("at").tail(1).set_index("at")
+    for c in ["anne", "anneba", "bababa", "yet", "sahip"]:
+        t[c] = t["at"].map(son[c])
+    t["baba"] = t["at"].map(son.baba).fillna(t.baba)
+    bb = hist.dropna(subset=["bababa"]).drop_duplicates("baba", keep="last").set_index("baba").bababa
+    t["bababa"] = t.bababa.fillna(t.baba.map(bb))
+    t["hp"] = pd.to_numeric(t.hp, errors="coerce").fillna(t["at"].map(son.hp))
+    yakin = hist[hist.tarih >= "2025-06-01"].jok.dropna()
+    bilinen = yakin.value_counts()
+
+    def jokey(j):           # "S.M.SANSAR" -> geçmişteki "F.S.M.SANSAR"
+        if not isinstance(j, str) or j in bilinen:
+            return j
+        ad = [b for b in bilinen.index if b.endswith("." + j)]
+        return ad[0] if len(ad) == 1 else j
+    t["jok"] = t.jok.map(jokey)
+    t["ekuri"] = 0.0
+    return t
+
+
+def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, makine=None):
+    """Dönüş: (bugünün satırları, etken puanları, etken katkıları, özellikli geçmiş, makine)."""
+    parca = []
     for (tarih, hip), rec in sorted(programs.items()):
-        if tarihler and tarih not in tarihler:
+        if tarihler is not None and tarih not in tarihler:
             continue
         t = program_rows(rec, tarih, hip)
-        if t.empty:
-            continue
-        for c in ["baba", "anne", "anneba", "bababa", "yet", "sahip", "ant"]:
-            t[c] = t["at"].map(last[c]) if c in last else np.nan
-        t["ant"] = np.where(t.ant_p.isin(ant_bilinen), t.ant_p, t.ant)
-        t["hp"] = t.hp.fillna(t["at"].map(last["hp"]))
-        t["pm"] = t.groupby("kosu", group_keys=False).apply(market)
-        t["order"] = np.nan
-        t["win"] = 0
-        t["p"] = t.pm.fillna(1 / t.groupby("kosu")["at"].transform("size"))
-        t["rid"] = t.tarih + "|" + t.hip + "|" + t.kosu
-        out.append(t)
-    if not out:
-        return pd.DataFrame()
-    today = pd.concat(out, ignore_index=True)
-    first = today.tarih.min()
-    df = pd.concat([hist[hist.tarih < first], today], ignore_index=True)
-    df = add_features(df)
-    tr = df[(df.tarih < first) & (df.tarih >= "2024-10-01")]
-    te = df[df.tarih >= first].copy()
-    model = HistGradientBoostingClassifier(max_iter=150, learning_rate=0.06, max_leaf_nodes=12, min_samples_leaf=100)
-    model.fit(tr[FEATURES], tr.win)
-    te["q"] = model.predict_proba(te[FEATURES])[:, 1]
-    te["q"] = te.q / te.groupby("rid").q.transform("sum")
-    return te
+        if len(t):
+            parca.append(t)
+    if not parca:
+        return None
+    t = programi_tamamla(pd.concat(parca, ignore_index=True), hist)
+    t["rid"] = t.tarih + "|" + t.hip + "|" + t.kosu.astype(str)
+    t["pm"] = t.groupby("rid", group_keys=False)[["dakika", "ganyan_canli", "agf"]].apply(market)
+    t["canli"] = t.groupby("rid").dakika.transform("min") <= 60
+    t["ganyan"], t["order"] = 2.0, np.nan
+    for c in ["no", "start", "kilo", "hp", "kgs", "dist", "agf", "ganyan_canli", "pm", "order"]:
+        t[c] = pd.to_numeric(t[c], errors="coerce").astype(float)
+    ilk = t.tarih.min()
+    tum = ozellik(pd.concat([hist[hist.tarih < ilk], t], ignore_index=True), src + "/data")
+    gec = tum[tum.tarih < ilk]
+    mk = makine or model.Makine().fit(model.hazir(gec))
+    d = tum[tum.tarih >= ilk].sort_values(["tarih", "rid", "no"], kind="stable").reset_index(drop=True)
+    d = mk.puan(d)
+    s, l = model.grup(d.rid)
+    d["q"] = model.sm(d.xg.values * mk.olcek, s, l)
+    d["qb"] = np.nan
+    for rid, g in d.groupby("rid"):
+        if g.pm.notna().all() and (g.pm > 0).all():
+            b = mk.b_ganyan if g.canli.iloc[0] else mk.b_agf
+            x = b[0] * np.log(g.pm) + b[1] * g.xg
+            d.loc[g.index, "qb"] = np.exp(x - x.max()) / np.exp(x - x.max()).sum()
+    P, K = mk.alt_puan(d)
+    return d, P, K, gec, mk
 
 
-def kaydet_json(te: pd.DataFrame, yol: str):
+def kaydet_json(d: pd.DataFrame, yol: str, P=None):
     veri = {}
-    for (tarih, hip, kosu), g in te.groupby(["tarih", "hip", "kosu"]):
+    yv = lambda v: None if v != v else round(float(v), 4)
+    for (tarih, hip, kosu), g in d.groupby(["tarih", "hip", "kosu"]):
         g = g.sort_values("q", ascending=False)
-        veri.setdefault(tarih, {}).setdefault(hip, {})[kosu] = {
+        veri.setdefault(tarih, {}).setdefault(hip, {})[str(kosu)] = {
             "saat": g.saat.iloc[0], "mesafe": int(g.dist.iloc[0]), "pist": g.pist.iloc[0],
-            "atlar": [{"no": int(r.no), "at": r.at, "kulvar": None if r.st != r.st else int(r.st), "jokey": r.jok,
-                       "model": round(float(r.q), 4), "piyasa": None if r.pm != r.pm else round(float(r.pm), 4)}
-                      for r in g.itertuples()]}
-    json.dump(veri, open(yol, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            "alindi_dk_kala": round(float(g.dakika.iloc[0])),
+            "atlar": [{"no": int(r.no), "at": r.at, "kulvar": None if r.start != r.start else int(r.start), "jokey": r.jok,
+                       "model": yv(r.q), "piyasa": yv(r.pm), "birlesik": yv(r.qb),
+                       **({"etken": {k: int(v) for k, v in P.loc[i].items()}} if P is not None else {})}
+                      for i, r in zip(g.index, g.itertuples())]}
+    json.dump(veri, open(yol, "w", encoding="utf-8"), ensure_ascii=False, indent=None if P is not None else 1, separators=(",", ":"))
     return veri

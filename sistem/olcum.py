@@ -26,7 +26,7 @@ def sonuclar(sayfalar_yolu: str) -> dict:
     return out
 
 
-def degerlendir(tahmin_klasoru: str, sayfalar_yolu: str, cikti_yolu: str) -> list:
+def degerlendir(tahmin_klasoru: str, sayfalar_yolu: str, cikti_yolu: str, bugun: str = "9999") -> list:
     res = sonuclar(sayfalar_yolu)
     kayitli = set()
     if os.path.exists(cikti_yolu):
@@ -36,24 +36,34 @@ def degerlendir(tahmin_klasoru: str, sayfalar_yolu: str, cikti_yolu: str) -> lis
     yeni = []
     for f in sorted(os.listdir(tahmin_klasoru)) if os.path.isdir(tahmin_klasoru) else []:
         tarih = f[:-5]
+        if tarih >= bugun:          # gün bitmeden ölçme
+            continue
         tah = json.load(open(os.path.join(tahmin_klasoru, f), encoding="utf-8")).get(tarih, {})
         for hip, kosular in tah.items():
             if (tarih, hip) in kayitli or (tarih, hip) not in res:
                 continue
-            n = m1 = m3 = p1 = 0
+            say = dict(kosu=0, model_ilk=0, model_ilk3=0, piyasa_favori=0, piyasa_kosu=0, birlesik_ilk=0)
+            kosu_kaydi = []
             for kosu, k in kosular.items():
                 kazanan = res[(tarih, hip)].get(kosu)
-                if not kazanan:
+                if not kazanan or k.get("alindi_dk_kala", -1) <= 0:      # yalnız yarıştan önce alınmış tahmin sayılır
                     continue
-                n += 1
                 atlar = k["atlar"]
-                m1 += atlar[0]["no"] in kazanan
-                m3 += any(a["no"] in kazanan for a in atlar[:3])
-                pi = [a for a in atlar if a["piyasa"] is not None]
-                if pi:
-                    p1 += max(pi, key=lambda a: a["piyasa"])["no"] in kazanan
-            if n:
-                yeni.append({"tarih": tarih, "hip": hip, "kosu": n, "model_ilk": m1, "model_ilk3": m3, "piyasa_favori": p1})
+                say["kosu"] += 1
+                say["model_ilk"] += atlar[0]["no"] in kazanan
+                say["model_ilk3"] += any(a["no"] in kazanan for a in atlar[:3])
+                if all(a["piyasa"] is not None for a in atlar):
+                    say["piyasa_kosu"] += 1
+                    say["piyasa_favori"] += max(atlar, key=lambda a: a["piyasa"])["no"] in kazanan
+                    say["birlesik_ilk"] += max(atlar, key=lambda a: a.get("birlesik") or 0)["no"] in kazanan
+                sira = next((i for i, a in enumerate(atlar, 1) if a["no"] in kazanan), None)
+                w = next((a for a in atlar if a["no"] in kazanan), None)
+                et = w.get("etken") if w else None           # kazananı hangi etkenler gösteriyordu, hangileri göstermiyordu
+                kosu_kaydi.append({"kosu": int(kosu), "kazanan": kazanan, "model_sira": sira,
+                                   "iyi": sorted(et, key=et.get, reverse=True)[:3] if et else None,
+                                   "kotu": sorted(et, key=et.get)[:3] if et else None})
+            if say["kosu"]:
+                yeni.append({"tarih": tarih, "hip": hip, **say, "kosular": kosu_kaydi})
     if yeni:
         with open(cikti_yolu, "a", encoding="utf-8") as s:
             for y in yeni:
@@ -64,11 +74,14 @@ def degerlendir(tahmin_klasoru: str, sayfalar_yolu: str, cikti_yolu: str) -> lis
 def ozet(cikti_yolu: str) -> str:
     if not os.path.exists(cikti_yolu):
         return "Henüz ölçülmüş gün yok."
-    n = m1 = m3 = pf = 0
-    for line in open(cikti_yolu, encoding="utf-8"):
-        r = json.loads(line)
-        n += r["kosu"]; m1 += r["model_ilk"]; m3 += r["model_ilk3"]; pf += r["piyasa_favori"]
-    if not n:
+    r = [json.loads(line) for line in open(cikti_yolu, encoding="utf-8")]
+    r = [x for x in r if "kosular" in x]
+    t = lambda k: sum(x[k] for x in r)
+    if not r or not t("kosu"):
         return "Henüz ölçülmüş gün yok."
-    return (f"Ölçülen {n} koşu: model 1. seçim %{100*m1/n:.0f}, kazanan ilk 3'te %{100*m3/n:.0f}, "
-            f"piyasa favorisi %{100*pf/n:.0f} (piyasa verisi olmayan koşular favori sayısına girmez).")
+    n, pk = t("kosu"), t("piyasa_kosu")
+    m = f"Yarıştan önce verilen {n} tahminin karşılaştırması: modelin 1. seçimi %{100*t('model_ilk')/n:.0f} kazandı, kazanan %{100*t('model_ilk3')/n:.0f} ilk 3'teydi."
+    if pk:
+        m += f" Piyasa favorisi %{100*t('piyasa_favori')/pk:.0f}, birleşik %{100*t('birlesik_ilk')/pk:.0f} ({pk} koşu)."
+    sr = [k["model_sira"] for x in r for k in x["kosular"] if k["model_sira"]]
+    return m + f" Kazananın ortalama model sırası {sum(sr)/len(sr):.1f}." if sr else m
