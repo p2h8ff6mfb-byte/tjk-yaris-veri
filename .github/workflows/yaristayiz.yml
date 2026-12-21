@@ -13,9 +13,14 @@ on:
   workflow_dispatch:
     inputs:
       max_pages:
-        description: "Maximum pages in this run (use a larger number for history backfill)"
+        description: "Maximum pages in this run"
         required: false
-        default: "40"
+        default: "150"
+        type: string
+      backfill_days:
+        description: "How many past days of result pages to collect"
+        required: false
+        default: "60"
         type: string
   schedule:
     - cron: '0 16 * * *'    # 19:00 Europe/Istanbul: next-day program
@@ -38,9 +43,10 @@ jobs:
         continue-on-error: true
         env:
           MAX_PAGES: ${{ inputs.max_pages }}
+          BACKFILL_DAYS: ${{ inputs.backfill_days }}
         run: |
           mkdir -p data
-          PYTHONPATH=src python scripts/archive_yaristayiz.py --export data/yaristayiz-pages.jsonl --max-pages "${MAX_PAGES:-40}" > data/yaristayiz-report.json
+          PYTHONPATH=src python scripts/archive_yaristayiz.py --export data/yaristayiz-pages.jsonl --max-pages "${MAX_PAGES:-150}" --backfill-days "${BACKFILL_DAYS:-60}" > data/yaristayiz-report.json
           cat data/yaristayiz-report.json
       - name: Persist data
         if: always()

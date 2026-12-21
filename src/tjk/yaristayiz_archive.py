@@ -39,6 +39,9 @@ def istanbul_today() -> str:
 
 def url_date(url: str) -> str | None:
     path = urlsplit(url).path + "?" + urlsplit(url).query
+    m = re.search(r"[?&]tarih=(20\d\d)-(\d\d)-(\d\d)", path)
+    if m:
+        return "-".join(m.groups())
     m = _ISO.search(path)
     if m:
         return "-".join(m.groups())
@@ -53,11 +56,84 @@ def is_candidate_url(url: str) -> bool:
     if parts.netloc not in {"yaristayiz.com", "www.yaristayiz.com"}:
         return False
     path = parts.path.rstrip("/") or "/"
+    if "kosu=" in parts.query:           # the day page already contains every race table
+        return False
     if path in SKIP_PATHS or path.startswith(("/cerez", "/aydinlatma")):
         return False
     if path in {"/", "/at-yarisi-sonuclari"}:
         return True
-    return bool(url_date(url) or "sonuc" in path or _PAGINATION.search(url))
+    return bool(url_date(url) or "sonuc" in path or "yer=" in parts.query or _PAGINATION.search(url))
+
+
+_AGE = re.compile(r"\s(\d{1,2}y\s[a-zA-Z]\s[a-zA-Z])\b")
+_JOCKEY = re.compile(r"([A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ]*\.(?:[A-ZÇĞİÖŞÜ]+\.)?[A-ZÇĞİÖŞÜ]+)\s+([\d.,]+)\s*Kg")
+_NUM = re.compile(r"-?\d+(?:[.,]\d+)?")
+
+
+def _num(text, label=None):
+    if text is None:
+        return None
+    m = _NUM.search(text.split(label, 1)[1] if label and label in text else text)
+    return float(m.group(0).replace(",", ".")) if m else None
+
+
+def parse_runner_row(row: dict) -> dict:
+    """Split one program or result row into fields. The original strings stay in `raw`."""
+    out = {"raw": row}
+    first = row.get("No ST") or row.get("No & At İsmi") or ""
+    m = re.match(r"^\s*(\d+)\s*\(\s*(\d+)\s*\)", first)           # program: "1 ( 2 )" = no, kulvar
+    if m:
+        out["no"], out["kulvar"] = int(m.group(1)), int(m.group(2))
+    m = re.match(r"^\s*\(\s*(\d+)\s*\)", first)                      # result: "( 2 ) NAME ..."
+    if m:
+        out["no"] = int(m.group(1))
+    name_text = row.get("At İsmi") or re.sub(r"^\s*\(\s*\d+\s*\)\s*", "", row.get("No & At İsmi") or "")
+    am = _AGE.search(" " + name_text)
+    if am:
+        out["name"] = name_text[:am.start() - 1 if am.start() else 0].strip()
+        out["age_sex_color"] = am.group(1)
+        out["after_age_text"] = name_text[am.end() - 1:].strip()   # equipment, sire / dam, jockey: left unsplit
+    else:
+        out["name"] = name_text.strip()
+    if "ST" in row and "kulvar" not in out:
+        out["kulvar"] = int(_num(row["ST"])) if _num(row["ST"]) is not None else None
+    jm = _JOCKEY.search(row.get("Jokey") or "")
+    if jm:
+        out["jockey"], out["weight_kg"] = jm.group(1), float(jm.group(2).replace(",", "."))
+        out["apprentice"] = "(AP)" in (row.get("Jokey") or "")
+    if row.get("Sahip / Antrenör"):
+        parts = [p.strip() for p in row["Sahip / Antrenör"].split(" / ")]
+        out["owner"], out["trainer"] = parts[0], (parts[1] if len(parts) > 1 else None)
+    hnd = row.get("Hnd") or row.get("Hnd.")
+    if hnd:
+        out["handicap"] = _num(hnd)
+    for key, col, label in [("kgs", "KGS", "KGS"), ("ganyan", "Ganyan", "Ganyan")]:
+        if row.get(col):
+            out[key] = _num(row[col], label)
+    if row.get("AGF"):
+        am2 = re.search(r"%\s*([\d.,]+)\s*\(\s*(\d+)\s*\)", row["AGF"])
+        if am2:
+            out["agf_pct"], out["agf_rank"] = float(am2.group(1).replace(",", ".")), int(am2.group(2))
+    if row.get("Sıra"):
+        out["finish"] = int(_num(row["Sıra"])) if _num(row["Sıra"]) is not None else None
+    if row.get("Derece"):
+        out["finish_time"] = row["Derece"].replace("Derece", "").strip()
+    if row.get("Fark"):
+        out["margin"] = row["Fark"].replace("Fark", "").strip()
+    return out
+
+
+def runner_rows(tables: list[dict]) -> list[dict]:
+    rows = []
+    for idx, table in enumerate(tables, start=1):
+        heads = " ".join(table["headers"])
+        if "At İsmi" not in heads:
+            continue
+        for row in table["rows"]:
+            parsed = parse_runner_row(row)
+            parsed["race_index"] = idx          # position of the race table on the page, not a verified race number
+            rows.append(parsed)
+    return rows
 
 
 def extract_page(html: str, source_url: str) -> dict:
@@ -75,7 +151,7 @@ def extract_page(html: str, source_url: str) -> dict:
                     if is_candidate_url(urljoin(BASE, a["href"]).split("#")[0])})
     return {"source": "yaristayiz_page", "source_url": source_url, "page_date": url_date(source_url),
             "title": soup.title.get_text(" ", strip=True) if soup.title else None,
-            "tables": tables, "links": links,
+            "tables": tables, "links": links, "runner_rows": runner_rows(tables),
             "visible_text": soup.get_text("\n", strip=True)}
 
 
@@ -109,11 +185,24 @@ def should_fetch(url: str, state: dict, today: str) -> bool:
     return day >= today or state[url][1] <= day   # not yet archived after its race day
 
 
-def crawl(export_path: str, max_pages: int = 40, delay: float = 3.0, timeout: int = 20) -> dict:
+VENUE_SLUGS = ["istanbul", "ankara", "izmir", "bursa", "adana", "antalya", "kocaeli",
+               "sanliurfa", "diyarbakir", "elazig"]
+
+
+def backfill_urls(today: str, days: int) -> list[str]:
+    """Result day pages for the last `days` days (venues without racing return no race tables)."""
+    from datetime import date, timedelta
+    end = date.fromisoformat(today)
+    return [f"{BASE}/at-yarisi-sonuclari?tarih={(end - timedelta(days=n)).isoformat()}&yer={slug}"
+            for n in range(1, days + 1) for slug in VENUE_SLUGS]
+
+
+def crawl(export_path: str, max_pages: int = 40, delay: float = 3.0, timeout: int = 20,
+          backfill_days: int = 0) -> dict:
     session = requests.Session()
     today = istanbul_today()
     state = load_archive_state(export_path)
-    queue = [BASE + s for s in SEEDS]
+    queue = [BASE + s for s in SEEDS] + backfill_urls(today, backfill_days)
     queued = set(queue)
     report = {"today": today, "fetched": 0, "records_added": 0, "pages_with_tables": 0,
               "links_discovered": 0, "backlog_left": 0, "errors": [], "sample_links": []}
@@ -133,6 +222,9 @@ def crawl(export_path: str, max_pages: int = 40, delay: float = 3.0, timeout: in
         time.sleep(delay)
         report["fetched"] += 1
         report["pages_with_tables"] += bool(rec["tables"])
+        if not rec["tables"] and url_date(url):     # venue had no racing that day: remember, do not refetch
+            state[url] = ({"empty"}, today)
+            continue
         rec["captured_at"] = datetime.now(ZoneInfo("Europe/Istanbul")).isoformat(timespec="seconds")
         rec["content_hash"] = content_hash(rec)
         known = state.get(url, (set(), ""))[0]
