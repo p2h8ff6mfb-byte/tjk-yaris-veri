@@ -74,6 +74,7 @@ jobs:
           for f in TABLO.md data/tahmin data/olcum.jsonl data/sistem-son-log.txt; do [ -e "$f" ] && git add --sparse "$f"; done; true
           if ! git diff --cached --quiet; then
             git commit -m "Update predictions and table [skip ci]"
+            git checkout -- . || true        # leftovers of the local crawl must never block the rebase
             for attempt in 1 2 3; do
               git fetch origin main
               git rebase origin/main
