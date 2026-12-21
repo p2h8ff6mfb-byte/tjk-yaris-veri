@@ -202,6 +202,10 @@ def crawl(export_path: str, max_pages: int = 40, delay: float = 3.0, timeout: in
     session = requests.Session()
     today = istanbul_today()
     state = load_archive_state(export_path)
+    empty_path = Path(export_path).with_name("yaristayiz-bos.json")   # past days without racing at that venue
+    empty = set(json.loads(empty_path.read_text(encoding="utf-8"))) if empty_path.exists() else set()
+    for url in empty:
+        state.setdefault(url, ({"empty"}, today))
     queue = [BASE + s for s in SEEDS] + backfill_urls(today, backfill_days)
     queued = set(queue)
     report = {"today": today, "fetched": 0, "records_added": 0, "pages_with_tables": 0,
@@ -224,6 +228,8 @@ def crawl(export_path: str, max_pages: int = 40, delay: float = 3.0, timeout: in
         report["pages_with_tables"] += bool(rec["tables"])
         if not rec["tables"] and url_date(url):     # venue had no racing that day: remember, do not refetch
             state[url] = ({"empty"}, today)
+            if url_date(url) < today:
+                empty.add(url)
             continue
         rec["captured_at"] = datetime.now(ZoneInfo("Europe/Istanbul")).isoformat(timespec="seconds")
         rec["content_hash"] = content_hash(rec)
@@ -244,4 +250,5 @@ def crawl(export_path: str, max_pages: int = 40, delay: float = 3.0, timeout: in
         for rec in new_records:
             stream.write(json.dumps(rec, ensure_ascii=False) + "\n")
     report["records_added"] = len(new_records)
+    empty_path.write_text(json.dumps(sorted(empty), indent=0), encoding="utf-8")
     return report

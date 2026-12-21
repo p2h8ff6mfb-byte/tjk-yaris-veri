@@ -70,5 +70,26 @@ class RowParsingTests(unittest.TestCase):
         self.assertEqual(url_date(urls[0]), "2026-12-19")
 
 
+class EmptyDayTests(unittest.TestCase):
+    def test_empty_past_days_are_not_fetched_again(self):
+        import tempfile
+        from unittest import mock
+        import tjk.yaristayiz_archive as ya
+
+        calls = []
+
+        class Session:
+            def get(self, url, **kwargs):
+                calls.append(url)
+                return mock.Mock(text="<html><body>yok</body></html>", raise_for_status=lambda: None)
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(ya.requests, "Session", Session):
+            for _ in range(2):
+                ya.crawl(folder + "/yaristayiz-pages.jsonl", max_pages=500, delay=0, backfill_days=2)
+        dated = [u for u in calls if "tarih=" in u]
+        self.assertEqual(len(dated), len(set(dated)))
+        self.assertEqual(len(dated), 20)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -46,14 +46,14 @@ jobs:
           BACKFILL_DAYS: ${{ inputs.backfill_days }}
         run: |
           mkdir -p data
-          PYTHONPATH=src python scripts/archive_yaristayiz.py --export data/yaristayiz-pages.jsonl --max-pages "${MAX_PAGES:-150}" --backfill-days "${BACKFILL_DAYS:-60}" > data/yaristayiz-report.json
+          PYTHONPATH=src python scripts/archive_yaristayiz.py --export data/yaristayiz-pages.jsonl --max-pages "${MAX_PAGES:-150}" --backfill-days "${BACKFILL_DAYS:-180}" > data/yaristayiz-report.json
           cat data/yaristayiz-report.json
       - name: Persist data
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/yaristayiz-pages.jsonl data/yaristayiz-report.json || true
+          [ -e data/yaristayiz-bos.json ] && git add data/yaristayiz-bos.json; git add -A data/yaristayiz-pages.jsonl data/yaristayiz-report.json || true
           if ! git diff --cached --quiet; then
             git commit -m "Archive yaristayiz.com pages [skip ci]"
             for attempt in 1 2 3; do
