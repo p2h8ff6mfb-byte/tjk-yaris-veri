@@ -68,7 +68,7 @@ jobs:
           tail -150 /tmp/sistem.log > data/sistem-son-log.txt || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --sparse TABLO.md data/tahmin data/olcum.jsonl data/sistem-son-log.txt || true
+          for f in TABLO.md data/tahmin data/olcum.jsonl data/sistem-son-log.txt; do [ -e "$f" ] && git add --sparse "$f"; done; true
           if ! git diff --cached --quiet; then
             git commit -m "Update predictions and table [skip ci]"
             for attempt in 1 2 3; do

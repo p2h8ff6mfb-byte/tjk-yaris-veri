@@ -1,9 +1,11 @@
 import unittest
 
-import pandas as pd
-
-from sistem.bugun import market, program_date
-from sistem.olcum import ozet
+try:
+    import pandas as pd
+    from sistem.bugun import market, program_date
+    from sistem.olcum import ozet
+except ImportError as exc:          # quality workflow installs no pandas/scikit-learn
+    raise unittest.SkipTest(f"sistem dependencies missing: {exc}")
 
 
 class SistemTests(unittest.TestCase):
