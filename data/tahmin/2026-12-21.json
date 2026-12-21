@@ -1,0 +1,1401 @@
+{
+ "2026-12-21": {
+  "bursa": {
+   "1": {
+    "saat": "14:00",
+    "mesafe": 1800,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 1,
+      "at": "BORN HERO",
+      "kulvar": 6,
+      "jokey": "E.AKPINAR",
+      "model": 0.2375,
+      "piyasa": 0.3625
+     },
+     {
+      "no": 2,
+      "at": "BEYLERİNBEYİ",
+      "kulvar": 5,
+      "jokey": "M.KAYA",
+      "model": 0.1605,
+      "piyasa": 0.057
+     },
+     {
+      "no": 7,
+      "at": "MY SON ATEŞ",
+      "kulvar": 8,
+      "jokey": "N.AVCİ",
+      "model": 0.1589,
+      "piyasa": 0.3323
+     },
+     {
+      "no": 3,
+      "at": "CROWN JEWEL",
+      "kulvar": 1,
+      "jokey": "Y.GÖKÇE",
+      "model": 0.1587,
+      "piyasa": 0.0798
+     },
+     {
+      "no": 4,
+      "at": "COME AND SEE",
+      "kulvar": 3,
+      "jokey": "M.M.BİLGİN",
+      "model": 0.1402,
+      "piyasa": 0.057
+     },
+     {
+      "no": 6,
+      "at": "LAKE EAGLE",
+      "kulvar": 7,
+      "jokey": "C.ALTUN",
+      "model": 0.0729,
+      "piyasa": 0.0886
+     },
+     {
+      "no": 5,
+      "at": "AFTER BURNER",
+      "kulvar": 4,
+      "jokey": "H.ÇİZİK",
+      "model": 0.0547,
+      "piyasa": 0.0665
+     },
+     {
+      "no": 8,
+      "at": "DRAGON OF SONG",
+      "kulvar": 2,
+      "jokey": "HA.GÖKÇE",
+      "model": 0.0165,
+      "piyasa": 0.0133
+     }
+    ]
+   },
+   "2": {
+    "saat": "14:30",
+    "mesafe": 1800,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 3,
+      "at": "TATARUŞAĞI",
+      "kulvar": 1,
+      "jokey": "HA.GÖKÇE",
+      "model": 0.2162,
+      "piyasa": 0.1566
+     },
+     {
+      "no": 5,
+      "at": "GÜRSELHAN",
+      "kulvar": 9,
+      "jokey": "H.ŞİMŞEK",
+      "model": 0.1209,
+      "piyasa": 0.1106
+     },
+     {
+      "no": 1,
+      "at": "SANCARLI BEY",
+      "kulvar": 2,
+      "jokey": "E.AKPINAR",
+      "model": 0.1178,
+      "piyasa": 0.094
+     },
+     {
+      "no": 9,
+      "at": "ÇUBUKLU",
+      "kulvar": 3,
+      "jokey": "İ.DİNAR",
+      "model": 0.0882,
+      "piyasa": 0.3133
+     },
+     {
+      "no": 4,
+      "at": "TOPRAK BEYİ",
+      "kulvar": 11,
+      "jokey": "A.ASLAN",
+      "model": 0.088,
+      "piyasa": 0.0671
+     },
+     {
+      "no": 2,
+      "at": "ESKİ TOPRAK",
+      "kulvar": 5,
+      "jokey": "Y.GÖKÇE",
+      "model": 0.0844,
+      "piyasa": 0.188
+     },
+     {
+      "no": 10,
+      "at": "GEWRE",
+      "kulvar": 6,
+      "jokey": "O.ATMACA",
+      "model": 0.0794,
+      "piyasa": 0.094
+     },
+     {
+      "no": 6,
+      "at": "ERSELEFE",
+      "kulvar": 10,
+      "jokey": "M.ÇİÇEK",
+      "model": 0.0719,
+      "piyasa": 0.0671
+     },
+     {
+      "no": 7,
+      "at": "KARANİMO",
+      "kulvar": 4,
+      "jokey": "C.ALTUN",
+      "model": 0.0682,
+      "piyasa": 0.1106
+     },
+     {
+      "no": 8,
+      "at": "AKYEL ABİ",
+      "kulvar": 7,
+      "jokey": "O.YILDIZ",
+      "model": 0.049,
+      "piyasa": 0.047
+     },
+     {
+      "no": 11,
+      "at": "GÖKTÜRK BEY",
+      "kulvar": 8,
+      "jokey": "S.TIRPAN",
+      "model": 0.0161,
+      "piyasa": 0.0235
+     }
+    ]
+   },
+   "3": {
+    "saat": "15:00",
+    "mesafe": 1400,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 4,
+      "at": "NEJDET BAŞKAN",
+      "kulvar": 5,
+      "jokey": "N.AVCİ",
+      "model": 0.2247,
+      "piyasa": 0.1991
+     },
+     {
+      "no": 5,
+      "at": "STORM QUEEN",
+      "kulvar": 6,
+      "jokey": "M.KAYA",
+      "model": 0.1461,
+      "piyasa": 0.1538
+     },
+     {
+      "no": 7,
+      "at": "DAELLA",
+      "kulvar": 2,
+      "jokey": "M.M.BİLGİN",
+      "model": 0.1377,
+      "piyasa": 0.1128
+     },
+     {
+      "no": 3,
+      "at": "BLIZZARD",
+      "kulvar": 1,
+      "jokey": "O.YILDIZ",
+      "model": 0.1365,
+      "piyasa": 0.1781
+     },
+     {
+      "no": 6,
+      "at": "MİKEA",
+      "kulvar": 10,
+      "jokey": "H.ÇİZİK",
+      "model": 0.0786,
+      "piyasa": 0.1128
+     },
+     {
+      "no": 11,
+      "at": "WOODLAND CRY",
+      "kulvar": 3,
+      "jokey": "B.ÇETİN",
+      "model": 0.0679,
+      "piyasa": 0.2115
+     },
+     {
+      "no": 2,
+      "at": "POWER SPEED",
+      "kulvar": 7,
+      "jokey": "K.GÖKÇE",
+      "model": 0.0544,
+      "piyasa": 0.0529
+     },
+     {
+      "no": 8,
+      "at": "SERCAN BEY",
+      "kulvar": 4,
+      "jokey": "K.TOKAÇOĞLU",
+      "model": 0.0473,
+      "piyasa": 0.0423
+     },
+     {
+      "no": 1,
+      "at": "GRAND MISSION",
+      "kulvar": 8,
+      "jokey": "H.TURAN",
+      "model": 0.0469,
+      "piyasa": 0.0282
+     },
+     {
+      "no": 9,
+      "at": "KUZEY EFESİ",
+      "kulvar": 11,
+      "jokey": "O.ATMACA",
+      "model": 0.0346,
+      "piyasa": 0.0282
+     },
+     {
+      "no": 10,
+      "at": "RICARDO",
+      "kulvar": 9,
+      "jokey": "C.ALTUN",
+      "model": 0.0253,
+      "piyasa": 0.0212
+     }
+    ]
+   },
+   "4": {
+    "saat": "15:30",
+    "mesafe": 1400,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 2,
+      "at": "BARLABEY",
+      "kulvar": 1,
+      "jokey": "M.M.BİLGİN",
+      "model": 0.1525,
+      "piyasa": 0.0777
+     },
+     {
+      "no": 1,
+      "at": "SERTESEN",
+      "kulvar": 10,
+      "jokey": "A.İNCİ",
+      "model": 0.1499,
+      "piyasa": 0.0555
+     },
+     {
+      "no": 7,
+      "at": "ÇAKIRYELE",
+      "kulvar": 6,
+      "jokey": "N.AVCİ",
+      "model": 0.1224,
+      "piyasa": 0.1554
+     },
+     {
+      "no": 9,
+      "at": "KRAL YENİKÖYLÜ",
+      "kulvar": 4,
+      "jokey": "O.GÖKÇE",
+      "model": 0.1215,
+      "piyasa": 0.3238
+     },
+     {
+      "no": 3,
+      "at": "ŞENSOY",
+      "kulvar": 8,
+      "jokey": "H.TURAN",
+      "model": 0.1126,
+      "piyasa": 0.2878
+     },
+     {
+      "no": 6,
+      "at": "CABALLO",
+      "kulvar": 9,
+      "jokey": "O.YILDIZ",
+      "model": 0.0922,
+      "piyasa": 0.0389
+     },
+     {
+      "no": 4,
+      "at": "BERATALP",
+      "kulvar": 7,
+      "jokey": "O.EREN",
+      "model": 0.0813,
+      "piyasa": 0.0155
+     },
+     {
+      "no": 11,
+      "at": "SERT GÖZ",
+      "kulvar": 5,
+      "jokey": "Y.Ş.GÜMÜŞ",
+      "model": 0.0499,
+      "piyasa": 0.0155
+     },
+     {
+      "no": 10,
+      "at": "OĞLUM ATA",
+      "kulvar": 2,
+      "jokey": "K.TOKAÇOĞLU",
+      "model": 0.0487,
+      "piyasa": 0.0389
+     },
+     {
+      "no": 5,
+      "at": "BÜYÜK İHTİMAL",
+      "kulvar": 3,
+      "jokey": "E.AKPINAR",
+      "model": 0.0422,
+      "piyasa": 0.0259
+     },
+     {
+      "no": 8,
+      "at": "KALEMEYDAN",
+      "kulvar": 11,
+      "jokey": "MAH.TURAN",
+      "model": 0.0267,
+      "piyasa": 0.0194
+     }
+    ]
+   },
+   "5": {
+    "saat": "16:00",
+    "mesafe": 1900,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 1,
+      "at": "UÇAN YAPRAK",
+      "kulvar": 9,
+      "jokey": "M.KAYA",
+      "model": 0.2735,
+      "piyasa": 0.3774
+     },
+     {
+      "no": 3,
+      "at": "BALKI TAY",
+      "kulvar": 6,
+      "jokey": "H.ÇİZİK",
+      "model": 0.1791,
+      "piyasa": 0.1887
+     },
+     {
+      "no": 7,
+      "at": "SURERTAY",
+      "kulvar": 1,
+      "jokey": "O.YILDIZ",
+      "model": 0.1188,
+      "piyasa": 0.0629
+     },
+     {
+      "no": 5,
+      "at": "CANASİLİM",
+      "kulvar": 3,
+      "jokey": "M.M.BİLGİN",
+      "model": 0.1076,
+      "piyasa": 0.0419
+     },
+     {
+      "no": 2,
+      "at": "TANTARIK",
+      "kulvar": 5,
+      "jokey": "N.AVCİ",
+      "model": 0.1065,
+      "piyasa": 0.0888
+     },
+     {
+      "no": 6,
+      "at": "EDİZBARIŞ",
+      "kulvar": 4,
+      "jokey": "Y.Ş.GÜMÜŞ",
+      "model": 0.0681,
+      "piyasa": 0.1372
+     },
+     {
+      "no": 9,
+      "at": "IŞIK GECE",
+      "kulvar": 7,
+      "jokey": "M.ÇİÇEK",
+      "model": 0.0635,
+      "piyasa": 0.0755
+     },
+     {
+      "no": 4,
+      "at": "BARBUDA",
+      "kulvar": 8,
+      "jokey": "İ.DİNAR",
+      "model": 0.0509,
+      "piyasa": 0.0126
+     },
+     {
+      "no": 8,
+      "at": "MAHÇİÇEK",
+      "kulvar": 2,
+      "jokey": "S.TIRPAN",
+      "model": 0.032,
+      "piyasa": 0.0151
+     }
+    ]
+   },
+   "6": {
+    "saat": "16:30",
+    "mesafe": 1300,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 5,
+      "at": "ROGER KING",
+      "kulvar": 2,
+      "jokey": "O.YILDIZ",
+      "model": 0.2781,
+      "piyasa": 0.3959
+     },
+     {
+      "no": 2,
+      "at": "ALL FIRST",
+      "kulvar": 5,
+      "jokey": "A.ASLAN",
+      "model": 0.1751,
+      "piyasa": 0.1979
+     },
+     {
+      "no": 7,
+      "at": "PERSIAN MEMO",
+      "kulvar": 6,
+      "jokey": "H.ÇİZİK",
+      "model": 0.1339,
+      "piyasa": 0.1254
+     },
+     {
+      "no": 3,
+      "at": "ASALETHAN",
+      "kulvar": 1,
+      "jokey": "MAH.TURAN",
+      "model": 0.1102,
+      "piyasa": 0.0627
+     },
+     {
+      "no": 6,
+      "at": "LAST BREATH",
+      "kulvar": 3,
+      "jokey": "C.ALTUN",
+      "model": 0.0991,
+      "piyasa": 0.1504
+     },
+     {
+      "no": 1,
+      "at": "DRAGON VICTORY",
+      "kulvar": 8,
+      "jokey": "A.CEYLAN",
+      "model": 0.0893,
+      "piyasa": 0.0251
+     },
+     {
+      "no": 4,
+      "at": "NALDÖKEN",
+      "kulvar": 4,
+      "jokey": "O.ATMACA",
+      "model": 0.0863,
+      "piyasa": 0.0301
+     },
+     {
+      "no": 8,
+      "at": "MOON ASH",
+      "kulvar": 7,
+      "jokey": "T.ALICI",
+      "model": 0.028,
+      "piyasa": 0.0125
+     }
+    ]
+   },
+   "7": {
+    "saat": "17:00",
+    "mesafe": 1800,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 1,
+      "at": "DUCENS MULIER",
+      "kulvar": 4,
+      "jokey": "Y.GÖKÇE",
+      "model": 0.2181,
+      "piyasa": 0.2692
+     },
+     {
+      "no": 9,
+      "at": "MEGA LOVE",
+      "kulvar": 11,
+      "jokey": "MAH.TURAN",
+      "model": 0.1806,
+      "piyasa": 0.3461
+     },
+     {
+      "no": 3,
+      "at": "BOREAL",
+      "kulvar": 8,
+      "jokey": "E.AKPINAR",
+      "model": 0.1396,
+      "piyasa": 0.0404
+     },
+     {
+      "no": 7,
+      "at": "RISING PEARL",
+      "kulvar": 3,
+      "jokey": "A.İNCİ",
+      "model": 0.1189,
+      "piyasa": 0.0606
+     },
+     {
+      "no": 2,
+      "at": "TOROS GÜZELİ",
+      "kulvar": 9,
+      "jokey": "M.TEKPETEK",
+      "model": 0.0935,
+      "piyasa": 0.0727
+     },
+     {
+      "no": 6,
+      "at": "FLOWING FLOOD",
+      "kulvar": 2,
+      "jokey": "B.ÇETİN",
+      "model": 0.0753,
+      "piyasa": 0.0145
+     },
+     {
+      "no": 10,
+      "at": "MEVLÜDE HATUN",
+      "kulvar": 5,
+      "jokey": "O.YILDIZ",
+      "model": 0.0736,
+      "piyasa": 0.1118
+     },
+     {
+      "no": 8,
+      "at": "YAĞIZ BİKE",
+      "kulvar": 1,
+      "jokey": "Y.Ş.GÜMÜŞ",
+      "model": 0.0339,
+      "piyasa": 0.0291
+     },
+     {
+      "no": 5,
+      "at": "İŞİN ASLI",
+      "kulvar": 6,
+      "jokey": "T.ALICI",
+      "model": 0.0247,
+      "piyasa": 0.0363
+     },
+     {
+      "no": 4,
+      "at": "ERİKDALI",
+      "kulvar": 12,
+      "jokey": "H.TURAN",
+      "model": 0.0208,
+      "piyasa": 0.0121
+     },
+     {
+      "no": 11,
+      "at": "ASYA MİLA",
+      "kulvar": 7,
+      "jokey": "A.ASLAN",
+      "model": 0.0105,
+      "piyasa": 0.0073
+     },
+     {
+      "no": 12,
+      "at": "EMERY",
+      "kulvar": 10,
+      "jokey": "C.ALTUN",
+      "model": 0.0104,
+      "piyasa": 0.0073
+     }
+    ]
+   }
+  },
+  "sanliurfa": {
+   "1": {
+    "saat": "18:00",
+    "mesafe": 1300,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 10,
+      "at": "VIA SISTINO",
+      "kulvar": 1,
+      "jokey": "F.YARDIMCI",
+      "model": 0.1952,
+      "piyasa": 0.2343
+     },
+     {
+      "no": 4,
+      "at": "BOBS YOUR UNCLE",
+      "kulvar": 11,
+      "jokey": "İ.AKYAVUZ",
+      "model": 0.1914,
+      "piyasa": 0.1171
+     },
+     {
+      "no": 1,
+      "at": "ASİLBOY",
+      "kulvar": 3,
+      "jokey": "N.ALTIN",
+      "model": 0.1791,
+      "piyasa": 0.2343
+     },
+     {
+      "no": 2,
+      "at": "KLIMMORE",
+      "kulvar": 8,
+      "jokey": "A.AKDEMİR",
+      "model": 0.1657,
+      "piyasa": 0.4075
+     },
+     {
+      "no": 9,
+      "at": "STORM SOVEREIGN",
+      "kulvar": 10,
+      "jokey": "M.DOĞAN",
+      "model": 0.0561,
+      "piyasa": 0.0669
+     },
+     {
+      "no": 6,
+      "at": "KHARDO",
+      "kulvar": 9,
+      "jokey": "M.E.DOĞAN",
+      "model": 0.0552,
+      "piyasa": 0.0375
+     },
+     {
+      "no": 3,
+      "at": "BABA İBO",
+      "kulvar": 2,
+      "jokey": "M.ŞAKİR",
+      "model": 0.0417,
+      "piyasa": 0.0375
+     },
+     {
+      "no": 8,
+      "at": "REXBOLT",
+      "kulvar": 5,
+      "jokey": "S.KAPLAN",
+      "model": 0.0341,
+      "piyasa": 0.0156
+     },
+     {
+      "no": 5,
+      "at": "JARNAC",
+      "kulvar": 4,
+      "jokey": "Y.ÇELİKBAŞ",
+      "model": 0.032,
+      "piyasa": 0.0312
+     },
+     {
+      "no": 11,
+      "at": "SEN PINARSIN",
+      "kulvar": 6,
+      "jokey": "M.IŞIK",
+      "model": 0.025,
+      "piyasa": 0.0117
+     },
+     {
+      "no": 7,
+      "at": "OSMAN HAN",
+      "kulvar": 7,
+      "jokey": "Y.CENGİZ",
+      "model": 0.0245,
+      "piyasa": 0.0781
+     }
+    ]
+   },
+   "2": {
+    "saat": "18:30",
+    "mesafe": 1900,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 9,
+      "at": "WAR COMANDER",
+      "kulvar": 6,
+      "jokey": "İ.AKYAVUZ",
+      "model": 0.3166,
+      "piyasa": 0.1635
+     },
+     {
+      "no": 11,
+      "at": "ZIZKA",
+      "kulvar": 4,
+      "jokey": "F.YARDIMCI",
+      "model": 0.2331,
+      "piyasa": 0.553
+     },
+     {
+      "no": 5,
+      "at": "ATOM CEMİL",
+      "kulvar": 10,
+      "jokey": "M.DOĞAN",
+      "model": 0.0693,
+      "piyasa": 0.0452
+     },
+     {
+      "no": 10,
+      "at": "AZMİN ZAFERİ",
+      "kulvar": 8,
+      "jokey": "A.AKDEMİR",
+      "model": 0.0662,
+      "piyasa": 0.1036
+     },
+     {
+      "no": 3,
+      "at": "RAND ROWER",
+      "kulvar": 1,
+      "jokey": NaN,
+      "model": 0.0655,
+      "piyasa": 0.0332
+     },
+     {
+      "no": 4,
+      "at": "VERMİTHRAX",
+      "kulvar": 2,
+      "jokey": "A.ÇANKAYA",
+      "model": 0.0613,
+      "piyasa": 0.0268
+     },
+     {
+      "no": 6,
+      "at": "CHAIN BREAKER",
+      "kulvar": 11,
+      "jokey": "Y.ÇELİKBAŞ",
+      "model": 0.0529,
+      "piyasa": 0.0144
+     },
+     {
+      "no": 7,
+      "at": "EMİN AMCA",
+      "kulvar": 5,
+      "jokey": "E.AKKILIÇ",
+      "model": 0.0444,
+      "piyasa": 0.0051
+     },
+     {
+      "no": 1,
+      "at": "BATMAN ÇOCUĞU",
+      "kulvar": 7,
+      "jokey": "M.ÜNLÜ",
+      "model": 0.0408,
+      "piyasa": 0.0251
+     },
+     {
+      "no": 2,
+      "at": "MARDİ GRAS",
+      "kulvar": 3,
+      "jokey": "M.ŞAKİR",
+      "model": 0.0387,
+      "piyasa": 0.0223
+     },
+     {
+      "no": 8,
+      "at": "TYRAXES",
+      "kulvar": 9,
+      "jokey": "N.ALTIN",
+      "model": 0.0112,
+      "piyasa": 0.0078
+     }
+    ]
+   },
+   "3": {
+    "saat": "19:00",
+    "mesafe": 1400,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 6,
+      "at": "TOPRAK ÇİÇEĞİ",
+      "kulvar": 2,
+      "jokey": "N.ALTIN",
+      "model": 0.1759,
+      "piyasa": 0.0831
+     },
+     {
+      "no": 8,
+      "at": "GÖKAYKIZ",
+      "kulvar": 3,
+      "jokey": "R.DOĞAN",
+      "model": 0.1695,
+      "piyasa": 0.0299
+     },
+     {
+      "no": 2,
+      "at": "AMİRSOYLU",
+      "kulvar": 6,
+      "jokey": "F.YARDIMCI",
+      "model": 0.1529,
+      "piyasa": 0.2672
+     },
+     {
+      "no": 7,
+      "at": "DEMİRŞİMŞEK KIZI",
+      "kulvar": 7,
+      "jokey": "A.ÇANKAYA",
+      "model": 0.1256,
+      "piyasa": 0.0623
+     },
+     {
+      "no": 4,
+      "at": "CEMAL",
+      "kulvar": 5,
+      "jokey": "S.KAPLAN",
+      "model": 0.1255,
+      "piyasa": 0.0997
+     },
+     {
+      "no": 3,
+      "at": "BEG DOĞAN",
+      "kulvar": 4,
+      "jokey": "M.E.DOĞAN",
+      "model": 0.1061,
+      "piyasa": 0.1151
+     },
+     {
+      "no": 5,
+      "at": "MİRAÇHAT",
+      "kulvar": 8,
+      "jokey": "Y.CENGİZ",
+      "model": 0.0879,
+      "piyasa": 0.088
+     },
+     {
+      "no": 1,
+      "at": "EYLÜL GÜZELİ",
+      "kulvar": 9,
+      "jokey": "M.DOĞAN",
+      "model": 0.0338,
+      "piyasa": 0.0468
+     },
+     {
+      "no": 9,
+      "at": "TUMBUL ALİCAN",
+      "kulvar": 1,
+      "jokey": "A.AKDEMİR",
+      "model": 0.0229,
+      "piyasa": 0.2078
+     }
+    ]
+   },
+   "4": {
+    "saat": "19:30",
+    "mesafe": 1300,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 10,
+      "at": "VAREGON",
+      "kulvar": 7,
+      "jokey": "İ.AKYAVUZ",
+      "model": 0.3552,
+      "piyasa": 0.1584
+     },
+     {
+      "no": 8,
+      "at": "SOWER",
+      "kulvar": 4,
+      "jokey": "A.AKDEMİR",
+      "model": 0.1249,
+      "piyasa": 0.198
+     },
+     {
+      "no": 6,
+      "at": "SCARRED",
+      "kulvar": 5,
+      "jokey": "N.ALTIN",
+      "model": 0.1069,
+      "piyasa": 0.1505
+     },
+     {
+      "no": 3,
+      "at": "KURT BEY",
+      "kulvar": 3,
+      "jokey": "S.KAPLAN",
+      "model": 0.0938,
+      "piyasa": 0.1254
+     },
+     {
+      "no": 1,
+      "at": "BERNARDO",
+      "kulvar": 6,
+      "jokey": "A.ÇANKAYA",
+      "model": 0.0723,
+      "piyasa": 0.0627
+     },
+     {
+      "no": 9,
+      "at": "SUPPRESSOR",
+      "kulvar": 1,
+      "jokey": "Y.CENGİZ",
+      "model": 0.0669,
+      "piyasa": 0.1368
+     },
+     {
+      "no": 5,
+      "at": "NÜSRETCAN",
+      "kulvar": 11,
+      "jokey": "Y.ÇELİKBAŞ",
+      "model": 0.0575,
+      "piyasa": 0.0376
+     },
+     {
+      "no": 7,
+      "at": "SHADOW KING",
+      "kulvar": 2,
+      "jokey": "R.DOĞAN",
+      "model": 0.0549,
+      "piyasa": 0.0753
+     },
+     {
+      "no": 2,
+      "at": "KİNG SAYAN",
+      "kulvar": 9,
+      "jokey": "E.AKKILIÇ",
+      "model": 0.0316,
+      "piyasa": 0.0251
+     },
+     {
+      "no": 4,
+      "at": "MY HEDBAN",
+      "kulvar": 8,
+      "jokey": "M.ŞAKİR",
+      "model": 0.0211,
+      "piyasa": 0.0251
+     },
+     {
+      "no": 11,
+      "at": "NOGAY KIZ",
+      "kulvar": 10,
+      "jokey": "M.DOĞAN",
+      "model": 0.0149,
+      "piyasa": 0.0301
+     }
+    ]
+   },
+   "5": {
+    "saat": "20:00",
+    "mesafe": 1900,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 1,
+      "at": "NOW SEE ME",
+      "kulvar": 3,
+      "jokey": "F.YARDIMCI",
+      "model": 0.1935,
+      "piyasa": 0.2192
+     },
+     {
+      "no": 2,
+      "at": "ZAEDNO",
+      "kulvar": 8,
+      "jokey": "İ.AKYAVUZ",
+      "model": 0.181,
+      "piyasa": 0.257
+     },
+     {
+      "no": 6,
+      "at": "BAKTAGÖR",
+      "kulvar": 12,
+      "jokey": "Y.ÇELİKBAŞ",
+      "model": 0.172,
+      "piyasa": 0.149
+     },
+     {
+      "no": 10,
+      "at": "PANCHO",
+      "kulvar": 4,
+      "jokey": "Ç.CANPOLAT",
+      "model": 0.0883,
+      "piyasa": 0.0149
+     },
+     {
+      "no": 5,
+      "at": "FIRST BREATH",
+      "kulvar": 10,
+      "jokey": "R.DOĞAN",
+      "model": 0.0813,
+      "piyasa": 0.0621
+     },
+     {
+      "no": 4,
+      "at": "UNSEEN POWER",
+      "kulvar": 6,
+      "jokey": "N.ALTIN",
+      "model": 0.0745,
+      "piyasa": 0.0931
+     },
+     {
+      "no": 12,
+      "at": "PACIFIC GROVE",
+      "kulvar": 7,
+      "jokey": "A.ÇANKAYA",
+      "model": 0.0505,
+      "piyasa": 0.0414
+     },
+     {
+      "no": 9,
+      "at": "DARK REIGN",
+      "kulvar": 5,
+      "jokey": "A.AKDEMİR",
+      "model": 0.0445,
+      "piyasa": 0.0745
+     },
+     {
+      "no": 3,
+      "at": "AEMOND",
+      "kulvar": 1,
+      "jokey": "Y.CENGİZ",
+      "model": 0.0371,
+      "piyasa": 0.0298
+     },
+     {
+      "no": 8,
+      "at": "SUPER SHOW",
+      "kulvar": 9,
+      "jokey": "M.DOĞAN",
+      "model": 0.0325,
+      "piyasa": 0.0466
+     },
+     {
+      "no": 7,
+      "at": "KING GENARAL",
+      "kulvar": 2,
+      "jokey": "S.KAPLAN",
+      "model": 0.0249,
+      "piyasa": 0.0124
+     },
+     {
+      "no": 11,
+      "at": "DEEP WOODS",
+      "kulvar": 11,
+      "jokey": "M.IŞIK",
+      "model": 0.02,
+      "piyasa": 0.0149
+     }
+    ]
+   },
+   "6": {
+    "saat": "20:30",
+    "mesafe": 1400,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 7,
+      "at": "SÜRATLİ KIZ",
+      "kulvar": 5,
+      "jokey": "N.ALTIN",
+      "model": 0.274,
+      "piyasa": 0.4748
+     },
+     {
+      "no": 3,
+      "at": "PRENSES DİLARA",
+      "kulvar": 12,
+      "jokey": "A.AKDEMİR",
+      "model": 0.2156,
+      "piyasa": 0.1187
+     },
+     {
+      "no": 8,
+      "at": "CEKU BALIM",
+      "kulvar": 8,
+      "jokey": "Y.CENGİZ",
+      "model": 0.1315,
+      "piyasa": 0.0692
+     },
+     {
+      "no": 1,
+      "at": "CİNDERELLA",
+      "kulvar": 10,
+      "jokey": "Y.ÇELİKBAŞ",
+      "model": 0.0765,
+      "piyasa": 0.0519
+     },
+     {
+      "no": 5,
+      "at": "LARİSA",
+      "kulvar": 6,
+      "jokey": "A.ÇANKAYA",
+      "model": 0.0703,
+      "piyasa": 0.0519
+     },
+     {
+      "no": 2,
+      "at": "ÖZNİLAY",
+      "kulvar": 7,
+      "jokey": "L.TAPTIK",
+      "model": 0.0452,
+      "piyasa": 0.0332
+     },
+     {
+      "no": 12,
+      "at": "BİTİRİM SEDA",
+      "kulvar": 9,
+      "jokey": "İ.AKYAVUZ",
+      "model": 0.0392,
+      "piyasa": 0.0692
+     },
+     {
+      "no": 6,
+      "at": "SEMENDİN GÜCÜ",
+      "kulvar": 1,
+      "jokey": "M.DOĞAN",
+      "model": 0.0389,
+      "piyasa": 0.1108
+     },
+     {
+      "no": 11,
+      "at": "SEYRANTAY",
+      "kulvar": 3,
+      "jokey": "R.DOĞAN",
+      "model": 0.0364,
+      "piyasa": 0.0415
+     },
+     {
+      "no": 10,
+      "at": "ARZUDAR",
+      "kulvar": 4,
+      "jokey": "M.ŞAKİR",
+      "model": 0.0317,
+      "piyasa": 0.0166
+     },
+     {
+      "no": 4,
+      "at": "İREM HATUN",
+      "kulvar": 2,
+      "jokey": "E.AKKILIÇ",
+      "model": 0.0256,
+      "piyasa": 0.0831
+     },
+     {
+      "no": 9,
+      "at": "HAS CEYLAN",
+      "kulvar": 11,
+      "jokey": "S.KAPLAN",
+      "model": 0.0153,
+      "piyasa": 0.0166
+     }
+    ]
+   },
+   "7": {
+    "saat": "21:00",
+    "mesafe": 1300,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 1,
+      "at": "MAN OF VICTORY",
+      "kulvar": 9,
+      "jokey": "İ.AKYAVUZ",
+      "model": 0.2578,
+      "piyasa": 0.2538
+     },
+     {
+      "no": 10,
+      "at": "IRRITABLE GIRL",
+      "kulvar": 4,
+      "jokey": "F.YARDIMCI",
+      "model": 0.2006,
+      "piyasa": 0.1569
+     },
+     {
+      "no": 4,
+      "at": "KING ATEROK",
+      "kulvar": 7,
+      "jokey": "R.DOĞAN",
+      "model": 0.1769,
+      "piyasa": 0.1726
+     },
+     {
+      "no": 3,
+      "at": "HOPE HEAD",
+      "kulvar": 8,
+      "jokey": "S.KAPLAN",
+      "model": 0.0771,
+      "piyasa": 0.0173
+     },
+     {
+      "no": 8,
+      "at": "SWEET HOPE",
+      "kulvar": 10,
+      "jokey": "M.IŞIK",
+      "model": 0.0635,
+      "piyasa": 0.0144
+     },
+     {
+      "no": 7,
+      "at": "REBEL VAGABOND",
+      "kulvar": 6,
+      "jokey": "M.ŞAKİR",
+      "model": 0.0531,
+      "piyasa": 0.1015
+     },
+     {
+      "no": 2,
+      "at": "APOHİKO",
+      "kulvar": 11,
+      "jokey": "A.AKDEMİR",
+      "model": 0.0495,
+      "piyasa": 0.0431
+     },
+     {
+      "no": 5,
+      "at": "KUZGUN GÖKMEN",
+      "kulvar": 3,
+      "jokey": "M.E.DOĞAN",
+      "model": 0.0428,
+      "piyasa": 0.0479
+     },
+     {
+      "no": 6,
+      "at": "MAGIC DIAMOND",
+      "kulvar": 1,
+      "jokey": "Y.ÇELİKBAŞ",
+      "model": 0.028,
+      "piyasa": 0.0108
+     },
+     {
+      "no": 11,
+      "at": "SAADETİM",
+      "kulvar": 5,
+      "jokey": "N.ALTIN",
+      "model": 0.027,
+      "piyasa": 0.1569
+     },
+     {
+      "no": 9,
+      "at": "ÜNLÜ PAŞA",
+      "kulvar": 2,
+      "jokey": "M.DOĞAN",
+      "model": 0.0238,
+      "piyasa": 0.1817
+     }
+    ]
+   },
+   "8": {
+    "saat": "21:30",
+    "mesafe": 1200,
+    "pist": "Kum",
+    "atlar": [
+     {
+      "no": 6,
+      "at": "ÇIĞGİBİ",
+      "kulvar": 2,
+      "jokey": "İ.AKYAVUZ",
+      "model": 0.2079,
+      "piyasa": 0.1825
+     },
+     {
+      "no": 5,
+      "at": "DENİZİM GÜLÜ",
+      "kulvar": 3,
+      "jokey": "A.ÇANKAYA",
+      "model": 0.1448,
+      "piyasa": 0.1434
+     },
+     {
+      "no": 3,
+      "at": "ÇERMİKŞAH",
+      "kulvar": 10,
+      "jokey": "Y.CENGİZ",
+      "model": 0.0838,
+      "piyasa": 0.1825
+     },
+     {
+      "no": 8,
+      "at": "KRALİÇE SEZİN",
+      "kulvar": 14,
+      "jokey": "E.AKKILIÇ",
+      "model": 0.0711,
+      "piyasa": 0.0558
+     },
+     {
+      "no": 2,
+      "at": "TAM BİR SAVAŞÇI",
+      "kulvar": 6,
+      "jokey": "F.YARDIMCI",
+      "model": 0.0698,
+      "piyasa": 0.2641
+     },
+     {
+      "no": 10,
+      "at": "PRINCESS GIRL",
+      "kulvar": 5,
+      "jokey": "Ç.CANPOLAT",
+      "model": 0.0643,
+      "piyasa": 0.0251
+     },
+     {
+      "no": 7,
+      "at": "KIZIM ATİK",
+      "kulvar": 4,
+      "jokey": "Y.ÇELİKBAŞ",
+      "model": 0.0583,
+      "piyasa": 0.0717
+     },
+     {
+      "no": 12,
+      "at": "NANDAR",
+      "kulvar": 7,
+      "jokey": "S.KAPLAN",
+      "model": 0.0567,
+      "piyasa": 0.0335
+     },
+     {
+      "no": 1,
+      "at": "MERHAMET",
+      "kulvar": 11,
+      "jokey": "M.E.DOĞAN",
+      "model": 0.0563,
+      "piyasa": 0.0558
+     },
+     {
+      "no": 11,
+      "at": "ECEMSU",
+      "kulvar": 13,
+      "jokey": "A.AKDEMİR",
+      "model": 0.0466,
+      "piyasa": 0.1338
+     },
+     {
+      "no": 14,
+      "at": "GÜLLÜ BAHÇE",
+      "kulvar": 1,
+      "jokey": "M.DOĞAN",
+      "model": 0.0438,
+      "piyasa": 0.0717
+     },
+     {
+      "no": 9,
+      "at": "BİRSENEM",
+      "kulvar": 12,
+      "jokey": "R.DOĞAN",
+      "model": 0.0381,
+      "piyasa": 0.0401
+     },
+     {
+      "no": 13,
+      "at": "SULTAN FERMANI",
+      "kulvar": 8,
+      "jokey": "M.IŞIK",
+      "model": 0.038,
+      "piyasa": 0.0717
+     },
+     {
+      "no": 4,
+      "at": "DUMANLIGÖZ",
+      "kulvar": 9,
+      "jokey": "N.ALTIN",
+      "model": 0.0205,
+      "piyasa": 0.0502
+     }
+    ]
+   }
+  }
+ }
+}

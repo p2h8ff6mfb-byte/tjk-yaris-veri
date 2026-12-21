@@ -1,0 +1,103 @@
+Obtaining file:///home/runner/work/tjk-yaris-veri/tjk-yaris-veri
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting pandas
+  Downloading pandas-3.1.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)
+Collecting numpy
+  Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting scikit-learn
+  Downloading scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.3 kB)
+Collecting python-dotenv<2,>=1.0 (from tjk-yaris-veri==0.2.0)
+  Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+Collecting requests<3,>=2.32 (from tjk-yaris-veri==0.2.0)
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting beautifulsoup4<5,>=4.12 (from tjk-yaris-veri==0.2.0)
+  Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+Collecting psycopg<4,>=3.2 (from psycopg[binary]<4,>=3.2->tjk-yaris-veri==0.2.0)
+  Downloading psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+Collecting pypdf<7,>=5.0 (from tjk-yaris-veri==0.2.0)
+  Downloading pypdf-6.21.4-py3-none-any.whl.metadata (7.6 kB)
+Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12->tjk-yaris-veri==0.2.0)
+  Downloading soupsieve-4.1.6-py3-none-any.whl.metadata (4.4 kB)
+Collecting typing-extensions>=4.0.0 (from beautifulsoup4<5,>=4.12->tjk-yaris-veri==0.2.0)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting psycopg-binary==3.3.10 (from psycopg[binary]<4,>=3.2->tjk-yaris-veri==0.2.0)
+  Downloading psycopg_binary-3.3.10-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+Collecting charset_normalizer<4,>=2 (from requests<3,>=2.32->tjk-yaris-veri==0.2.0)
+  Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting idna<4,>=2.5 (from requests<3,>=2.32->tjk-yaris-veri==0.2.0)
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting urllib3<3,>=1.26 (from requests<3,>=2.32->tjk-yaris-veri==0.2.0)
+  Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+Collecting certifi>=2023.5.7 (from requests<3,>=2.32->tjk-yaris-veri==0.2.0)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting python-dateutil>=2.9.0 (from pandas)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting scipy>=1.10.0 (from scikit-learn)
+  Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+Collecting joblib>=1.4.0 (from scikit-learn)
+  Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting narwhals>=2.0.1 (from scikit-learn)
+  Downloading narwhals-2.31.0-py3-none-any.whl.metadata (15 kB)
+Collecting threadpoolctl>=3.5.0 (from scikit-learn)
+  Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+Collecting cloudpickle>=3.0 (from joblib>=1.4.0->scikit-learn)
+  Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+Collecting tzdata (from python-dateutil>=2.9.0->pandas)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+Downloading psycopg_binary-3.3.10-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.0/4.0 MB 309.2 MB/s  0:00:00
+Downloading pypdf-6.21.4-py3-none-any.whl (410 kB)
+Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+Downloading pandas-3.1.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.4/12.4 MB 343.1 MB/s  0:00:00
+Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 344.9 MB/s  0:00:00
+Downloading scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (9.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.3/9.3 MB 327.2 MB/s  0:00:00
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+Downloading narwhals-2.31.0-py3-none-any.whl (510 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 340.0 MB/s  0:00:00
+Downloading soupsieve-4.1.6-py3-none-any.whl (66 kB)
+Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Building wheels for collected packages: tjk-yaris-veri
+  Building editable for tjk-yaris-veri (pyproject.toml): started
+  Building editable for tjk-yaris-veri (pyproject.toml): finished with status 'done'
+  Created wheel for tjk-yaris-veri: filename=tjk_yaris_veri-0.2.0-0.editable-py3-none-any.whl size=1654 sha256=33eb64581d8eb97268b7243c9501876653ec7bd99b83681a040f5ab67e20e04c
+  Stored in directory: /tmp/pip-ephem-wheel-cache-o7vy0kur/wheels/61/be/72/fb6137e68c164168179e9a1cc89234cbe2fea2e97c3b5f6a8e
+Successfully built tjk-yaris-veri
+Installing collected packages: urllib3, tzdata, typing-extensions, threadpoolctl, soupsieve, python-dotenv, pypdf, psycopg-binary, numpy, narwhals, idna, cloudpickle, charset_normalizer, certifi, scipy, requests, python-dateutil, psycopg, joblib, beautifulsoup4, scikit-learn, pandas, tjk-yaris-veri
+
+Successfully installed beautifulsoup4-4.15.0 certifi-2026.11.20 charset_normalizer-3.5.3 cloudpickle-3.1.3 idna-3.22 joblib-1.6.0 narwhals-2.31.0 numpy-2.4.6 pandas-3.1.2 psycopg-3.3.10 psycopg-binary-3.3.10 pypdf-6.21.4 python-dateutil-4.0.0 python-dotenv-1.2.4 requests-2.34.2 scikit-learn-1.9.1 scipy-1.17.1 soupsieve-4.1.6 threadpoolctl-3.8.0 tjk-yaris-veri-0.2.0 typing-extensions-4.16.0 tzdata-2026.6 urllib3-2.8.1
+{
+  "today": "2026-12-21",
+  "fetched": 4,
+  "records_added": 3,
+  "pages_with_tables": 4,
+  "links_discovered": 4,
+  "backlog_left": 0,
+  "errors": [],
+Cloning into '_src'...
+2026-12-20.json.gz
+2026-12-21.json.gz
+geçmiş: 204449 at, 2023-06-01 -> 2026-12-21
+tahmin yazıldı: 2026-12-21 {'bursa': 7, 'sanliurfa': 8}
+ölçülen yeni gün-hipodrom: 0
