@@ -31,6 +31,11 @@ class SistemTests(unittest.TestCase):
     def test_ozet_empty(self):
         self.assertIn("Henüz", ozet("/nonexistent/olcum.jsonl"))
 
+    def test_named_race_header(self):
+        from sistem.bugun import _BASLIK
+        t = "5\n.Koşu\n16:00\nMaiden\n₺500.000\n3İ\n1400 Kum - Normal\n6\n.Koşu\n17:00\nETHEM MENDERES\nG 3\n₺2.677.500\n3+İ\n1600 Kum - Normal\n"
+        self.assertEqual([(m[0], m[2], m[3]) for m in _BASLIK.findall(t)], [("5", "Maiden", "3İ"), ("6", "G 3", "3+İ")])
+
     def test_grup_adi(self):
         self.assertEqual(grup_adi("4+A"), "4 ve Yukarı Araplar")
         self.assertEqual(grup_adi("3İ"), "3 Yaşlı İngilizler")

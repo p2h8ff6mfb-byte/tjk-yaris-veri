@@ -75,7 +75,7 @@ def zenginlestir(d, P, gec, src):
         if r.jok_sehir < -.05: ek(6, -1, "jokey bu şehirde zayıf")
         if r.jok_fark > .3 and (o['j30'] or 0) >= 3: ek(6, 1, f"daha iyi jokeye geçti ({son.jok} yerine)")
         if r.jok_fark < -.3 and (o['j30'] or 0) <= 4: ek(6, -1, f"daha zayıf jokeye geçti ({son.jok} yerine)")
-        if len(ja) >= 2 and (ja.order == 1).sum() >= 2: ek(5, 1, f"bu jokeyle {len(ja)} koşuda {int((ja.order == 1).sum())} galibiyet")
+        if (ja.order == 1).sum() >= 2 and (ja.order == 1).mean() >= .2: ek(5, 1, f"bu jokeyle {len(ja)} koşuda {int((ja.order == 1).sum())} galibiyet")
         if r.g_3art == 1: ek(6, 1, "son 3 galobu hep yükseldi")
         if gal1[i] == 1 and r.g_en > .8: ek(5, 1, "yarışın en hızlı galobu")
         if r.g_kendi < -.6: ek(4, -1, "galopları kendi ortalamasının altında")

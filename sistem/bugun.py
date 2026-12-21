@@ -13,7 +13,7 @@ warnings.filterwarnings("ignore")
 AYLAR = {"Ocak": 1, "Şubat": 2, "Mart": 3, "Nisan": 4, "Mayıs": 5, "Haziran": 6, "Temmuz": 7, "Ağustos": 8,
          "Eylül": 9, "Ekim": 10, "Kasım": 11, "Aralık": 12}
 _TARIH = re.compile(r"(\d{1,2}) (%s) (20\d\d)" % "|".join(AYLAR))
-_BASLIK = re.compile(r"(\d+)\n\.Koşu\n(\d\d:\d\d)\n([^\n]*)\n₺[\d.]+\n([^\n]*)\n(\d{3,4}) (Kum|Çim|Sentetik)")
+_BASLIK = re.compile(r"(\d+)\n\.Koşu\n(\d\d:\d\d)\n(?:[^\n₺]+\n)?([^\n]*)\n₺[\d.]+\n([^\n]*)\n(\d{3,4}) (Kum|Çim|Sentetik)")
 _TAKI = re.compile(r"^(KG|SK|DB|K|SKG|DS|GKR|ÖG|SGKR|YP|BB|TGK|OVA)$")
 
 
