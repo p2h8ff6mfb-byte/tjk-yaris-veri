@@ -6,6 +6,7 @@ import os
 import numpy as np
 import pandas as pd
 
+from .ikili import deger_ikilileri
 from .ozellik_ek import jokey_eslesir
 
 HIP_AD = {"istanbul": "İstanbul", "ankara": "Ankara", "izmir": "İzmir", "bursa": "Bursa", "adana": "Adana", "antalya": "Antalya",
@@ -191,7 +192,9 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
     for kosu, g in x.groupby("kosu"):
         g = g.sort_values("q", ascending=False)
         r0 = g.iloc[0]
-        s.append(f"<div class='y'>{int(kosu)}. KOŞU · {r0.saat} · {int(r0.dist)} m {r0.pist} · {e(r0.grp)} · {e(str(r0.tip))} · {len(g)} at</div><table class='t'><tr>"
+        ik = ', '.join('-'.join(map(str, x['no'])) for x in deger_ikilileri(g))
+        ik = f' · Değer ikilisi: {ik}' if ik else ''
+        s.append(f"<div class='y'>{int(kosu)}. KOŞU · {r0.saat} · {int(r0.dist)} m {r0.pist} · {e(r0.grp)} · {e(str(r0.tip))} · {len(g)} at{ik}</div><table class='t'><tr>"
                  "<th></th><th>No</th><th>At / orijin</th><th>Model</th><th>Piyasa</th><th>Birleşik</th><th>Kilo</th><th>Kulvar<i>iç/dış galibiyet</i></th><th>HP</th><th>KGS</th><th>Son 6</th>"
                  "<th>Jokey<i>son 30'da galibiyet</i></th><th>Jokey+at<i>galibiyet/koşu</i></th><th>Takı<i>değişim</i></th><th>En iyi derece</th><th>Son 3 galop (400 m)<i>binen, başka şehirdeyse yeri</i></th>")
         for ad, k in KOLON:

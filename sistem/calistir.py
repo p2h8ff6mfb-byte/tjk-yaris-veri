@@ -3,13 +3,16 @@
 python -m sistem.calistir --src <tjk-sistem klasörü> --veri data --resim tablo_resim
 """
 import argparse
+import hashlib
 import json
 import os
+import pickle
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from .bugun import kaydet_json, load_programs, tahmin_uret
 from .gecmis import build_history
+from .ikili import ikili_olc, ikili_ozet
 from .olcum import degerlendir, ozet, sonuclar
 from .rapor import tablo_md
 from .tablo import html_yap, png_yap, zenginlestir
@@ -25,12 +28,27 @@ def birlestir(eski: dict, yeni: dict) -> dict:
     return yeni
 
 
+def makine_al(yol: str, hist):
+    """Geçmiş ve kod değişmediyse saklanan modeli kullan; değiştiyse None (yeniden eğitilir)."""
+    kod = hashlib.md5(b"".join(open(os.path.join(os.path.dirname(__file__), f), "rb").read()
+                               for f in ("gecmis.py", "ozellik.py", "ozellik_ek.py", "model.py"))).hexdigest()
+    son = hist.tail(3000)
+    imza = (kod, len(hist), hist.tarih.max(), int(hist.order.notna().sum()), float(son.ganyan.sum()))
+    try:
+        with open(yol, "rb") as f:
+            eski, mk = pickle.load(f)
+        return (mk if eski == imza else None), imza
+    except Exception:
+        return None, imza
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
     ap.add_argument("--veri", default="data")
     ap.add_argument("--cikti", default="TABLO.md")
     ap.add_argument("--resim", default="tablo_resim")
+    ap.add_argument("--model", help="eğitilmiş modelin saklanacağı dosya")
     ap.add_argument("--gun", help="yalnız bu tarih (deneme için)")
     a = ap.parse_args()
     simdi = datetime.now(ZoneInfo("Europe/Istanbul"))
@@ -41,20 +59,30 @@ def main():
     os.makedirs(a.resim, exist_ok=True)
     olcum_yolu = os.path.join(a.veri, "olcum.jsonl")
     print("ölçülen yeni gün-hipodrom:", len(degerlendir(klasor, sayfalar, olcum_yolu, bugun)))
-    metin, zaman = ozet(olcum_yolu), simdi.strftime("%d.%m.%Y %H:%M")
+    ikili_yolu = os.path.join(a.veri, "ikili-olcum.jsonl")
+    ikili_olc(klasor, a.src, ikili_yolu)
+    metin, zaman = ozet(olcum_yolu) + " " + ikili_ozet(ikili_yolu), simdi.strftime("%d.%m.%Y %H:%M")
     hist = build_history(a.src)
     print("geçmiş:", len(hist), "at kaydı,", hist.rid.nunique(), "koşu,", hist.tarih.min(), "->", hist.tarih.max())
     programlar = load_programs(sayfalar)
     bitmis = set() if a.gun else {d for d, _ in sonuclar(sayfalar) if d < bugun}
     tarihler = {a.gun} if a.gun else {d for d, _ in programlar if d >= bugun and d not in bitmis}
-    r = tahmin_uret(hist, a.src, programlar, tarihler)
+    hazir, imza = makine_al(a.model, hist[hist.tarih < min(tarihler)]) if a.model and tarihler else (None, None)
+    print("model:", "saklanan kullanılıyor" if hazir else "yeniden eğitiliyor")
+    r = tahmin_uret(hist, a.src, programlar, tarihler, hazir)
     if r is None:
         print("bugün/gelecek için program bulunamadı")
         open(a.cikti, "w", encoding="utf-8").write(tablo_md(None, None, None, zaman, metin, set()))
         return
     d, P, K, gec, mk = r
+    if a.model and not hazir and imza and d.tarih.min() == min(tarihler):
+        mk.oos = None
+        os.makedirs(os.path.dirname(a.model) or ".", exist_ok=True)
+        with open(a.model, "wb") as f:
+            pickle.dump((imza, mk), f)
     print("etken çarpanları:", {k: round(float(v), 2) for k, v in mk.w.items()})
     print("düzeltme katı:", mk.kb.round(3).to_dict())
+    print("ikinci modelin payı:", round(mk.kd, 2))
     print("etki payları:", {k: round(v, 1) for k, v in sorted(mk.pay.items(), key=lambda x: -x[1])})
     d = zenginlestir(d, P, gec, a.src)
     resimler = set()

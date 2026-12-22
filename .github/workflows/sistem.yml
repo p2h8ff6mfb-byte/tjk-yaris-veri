@@ -57,13 +57,19 @@ jobs:
         run: |
           exec > >(tee -a /tmp/sistem.log) 2>&1
           git clone --depth 1 --filter=blob:none --sparse https://github.com/dogankorkmaz-tjk/tjk-sistem _src
-          git -C _src sparse-checkout set data/atyarisi data/program data/temiz data/galop data/video_seyir data/hava
+          git -C _src sparse-checkout set data/atyarisi data/program data/temiz data/galop data/video_seyir data/hava data/odeme
           ls _src/data/atyarisi | tail -2
+      - name: Reuse the trained model while history and code are unchanged
+        uses: actions/cache@v4
+        with:
+          path: /tmp/model
+          key: sistem-model-${{ github.run_id }}
+          restore-keys: sistem-model-
       - name: Build predictions, measure yesterday, write TABLO.md
         run: |
           exec > >(tee -a /tmp/sistem.log) 2>&1
           mkdir -p data/tahmin
-          PYTHONPATH=src python -m sistem.calistir --src _src --veri data --cikti TABLO.md --resim /tmp/tablo_resim
+          PYTHONPATH=src python -m sistem.calistir --src _src --veri data --cikti TABLO.md --resim /tmp/tablo_resim --model /tmp/model/makine.pkl
       - name: Persist outputs
         if: always()
         run: |
@@ -71,7 +77,7 @@ jobs:
           git checkout -- data/yaristayiz-pages.jsonl || true   # the fresh crawl is only a local input; the yaristayiz workflow owns this file
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in TABLO.md data/tahmin data/olcum.jsonl data/sistem-son-log.txt; do [ -e "$f" ] && git add --sparse "$f"; done; true
+          for f in TABLO.md data/tahmin data/olcum.jsonl data/ikili-olcum.jsonl data/sistem-son-log.txt; do [ -e "$f" ] && git add --sparse "$f"; done; true
           if ! git diff --cached --quiet; then
             git commit -m "Update predictions and table [skip ci]"
             git checkout -- . || true        # leftovers of the local crawl must never block the rebase

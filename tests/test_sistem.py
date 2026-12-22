@@ -70,6 +70,15 @@ class SistemTests(unittest.TestCase):
         n = ayaklar([[.8, .1, .1], [.2] * 5], 5)
         self.assertEqual(n, [1, 5])
 
+    def test_value_exacta_needs_market_and_edge(self):
+        import pandas as pd
+        from sistem.ikili import deger_ikilileri, ikili_olasilik
+        self.assertAlmostEqual(ikili_olasilik([.3, .2, .2, .1, .1, .05, .05]).sum() / 2, 1)
+        g = pd.DataFrame(dict(no=range(1, 9), pm=[.125] * 8, qb=[.3, .3] + [.4 / 6] * 6))
+        self.assertEqual(deger_ikilileri(g)[0]["no"], [1, 2])
+        self.assertEqual(deger_ikilileri(g.assign(qb=g.pm)), [])
+        self.assertEqual(deger_ikilileri(g.assign(pm=None)), [])
+
     def test_grup_adi(self):
         self.assertEqual(grup_adi("4+A"), "4 ve Yukarı Araplar")
         self.assertEqual(grup_adi("3İ"), "3 Yaşlı İngilizler")

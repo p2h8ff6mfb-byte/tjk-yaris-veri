@@ -7,6 +7,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 from . import model
+from .ikili import deger_ikilileri
 from .ozellik import ozellik
 
 warnings.filterwarnings("ignore")
@@ -165,7 +166,7 @@ def kaydet_json(d: pd.DataFrame, yol: str, P=None):
         g = g.sort_values("q", ascending=False)
         veri.setdefault(tarih, {}).setdefault(hip, {})[str(kosu)] = {
             "saat": g.saat.iloc[0], "mesafe": int(g.dist.iloc[0]), "pist": g.pist.iloc[0],
-            "alindi_dk_kala": round(float(g.dakika.iloc[0])),
+            "alindi_dk_kala": round(float(g.dakika.iloc[0])), "ikili": deger_ikilileri(g),
             "atlar": [{"no": int(r.no), "at": r.at, "kulvar": None if r.start != r.start else int(r.start), "jokey": r.jok,
                        "model": yv(r.q), "piyasa": yv(r.pm), "birlesik": yv(r.qb),
                        **({"etken": {k: int(v) for k, v in P.loc[i].items()}} if P is not None else {})}

@@ -1,4 +1,5 @@
 """TABLO.md: telefonda GitHub'da okunacak özet; ayrıntılı bülten resim olarak bağlanır."""
+from .ikili import deger_ikilileri
 from .kupon import GECMIS, kuponlar
 from .tablo import HIP_AD, KOLON, yuzde
 
@@ -31,5 +32,8 @@ def tablo_md(d, P, pay, guncelleme: str, ozet_metin: str, resimler: set) -> str:
                 at = r["at"] + (f" **{r.etiket}**" if r.etiket else "")
                 s.append(f"| {yuzde(r.q)} | {yuzde(r.pm)} | {yuzde(r.qb)} | {int(r.no)} | {at} | {r.jok or ''} | {', '.join(f'{a} {v:.0f}' for v, a in iyi)} | "
                          f"{'; '.join(m for _, m in r['not'][:3])} |")
+            ik = deger_ikilileri(g)
+            if ik:
+                s += ["", "Değer ikilisi (deneme, kanıtlanmış değil): " + ", ".join(f"{x['no'][0]}-{x['no'][1]} (%{100 * x['sans']:.0f})" for x in ik)]
             s.append("")
     return "\n".join(s)
