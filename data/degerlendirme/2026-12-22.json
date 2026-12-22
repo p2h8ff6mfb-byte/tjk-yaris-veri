@@ -1,0 +1,182 @@
+{
+ "tarih": "2026-12-22",
+ "liste": "14:07 listesi; Antalya 8 yalnız akşam listesinde",
+ "kosular": [
+  {
+   "hip": "adana",
+   "kosu": 1,
+   "kazanan_no": 11,
+   "kazanan": "FOTOROMAN",
+   "ganyan": 17.35,
+   "secimimiz_no": 4,
+   "secimimiz": "KAŞEMUM KARA",
+   "secimimiz_kacinci": 10,
+   "kazananin_listemizdeki_sirasi": 6
+  },
+  {
+   "hip": "adana",
+   "kosu": 2,
+   "kazanan_no": 1,
+   "kazanan": "ARDANUÇDAN",
+   "ganyan": 1.1,
+   "secimimiz_no": 1,
+   "secimimiz": "ARDANUÇDAN",
+   "secimimiz_kacinci": 1,
+   "kazananin_listemizdeki_sirasi": 1
+  },
+  {
+   "hip": "adana",
+   "kosu": 3,
+   "kazanan_no": 9,
+   "kazanan": "MR HERMES",
+   "ganyan": 5.5,
+   "secimimiz_no": 8,
+   "secimimiz": "KARAMAÇABEY",
+   "secimimiz_kacinci": 5,
+   "kazananin_listemizdeki_sirasi": 3
+  },
+  {
+   "hip": "adana",
+   "kosu": 4,
+   "kazanan_no": 4,
+   "kazanan": "MY BOY GÖKSU",
+   "ganyan": 7.1,
+   "secimimiz_no": 14,
+   "secimimiz": "LORD SEYFO",
+   "secimimiz_kacinci": 7,
+   "kazananin_listemizdeki_sirasi": 5
+  },
+  {
+   "hip": "adana",
+   "kosu": 5,
+   "kazanan_no": 9,
+   "kazanan": "MARCO KING",
+   "ganyan": 1.85,
+   "secimimiz_no": 9,
+   "secimimiz": "MARCO KING",
+   "secimimiz_kacinci": 1,
+   "kazananin_listemizdeki_sirasi": 1
+  },
+  {
+   "hip": "adana",
+   "kosu": 6,
+   "kazanan_no": 10,
+   "kazanan": "ATAMANBEY",
+   "ganyan": 4.3,
+   "secimimiz_no": 7,
+   "secimimiz": "KOCAEFE",
+   "secimimiz_kacinci": 10,
+   "kazananin_listemizdeki_sirasi": 2
+  },
+  {
+   "hip": "adana",
+   "kosu": 7,
+   "kazanan_no": 2,
+   "kazanan": "AKÇALIKIZ",
+   "ganyan": 4.65,
+   "secimimiz_no": 8,
+   "secimimiz": "TUTKUN KIZ",
+   "secimimiz_kacinci": 2,
+   "kazananin_listemizdeki_sirasi": 3
+  },
+  {
+   "hip": "adana",
+   "kosu": 8,
+   "kazanan_no": 9,
+   "kazanan": "GONDAR",
+   "ganyan": 2.7,
+   "secimimiz_no": 11,
+   "secimimiz": "UMUTSER",
+   "secimimiz_kacinci": 6,
+   "kazananin_listemizdeki_sirasi": 2
+  },
+  {
+   "hip": "antalya",
+   "kosu": 1,
+   "kazanan_no": 8,
+   "kazanan": "KADİFE KIZ",
+   "ganyan": 9.5,
+   "secimimiz_no": 6,
+   "secimimiz": "EDEPLİ",
+   "secimimiz_kacinci": 2,
+   "kazananin_listemizdeki_sirasi": 5
+  },
+  {
+   "hip": "antalya",
+   "kosu": 2,
+   "kazanan_no": 5,
+   "kazanan": "OĞLUM SALİH",
+   "ganyan": 4,
+   "secimimiz_no": 5,
+   "secimimiz": "OĞLUM SALİH",
+   "secimimiz_kacinci": 1,
+   "kazananin_listemizdeki_sirasi": 1
+  },
+  {
+   "hip": "antalya",
+   "kosu": 3,
+   "kazanan_no": 6,
+   "kazanan": "LİSENDORA",
+   "ganyan": 3.4,
+   "secimimiz_no": 1,
+   "secimimiz": "STEEL ROCK",
+   "secimimiz_kacinci": 2,
+   "kazananin_listemizdeki_sirasi": 2
+  },
+  {
+   "hip": "antalya",
+   "kosu": 4,
+   "kazanan_no": 7,
+   "kazanan": "HÜNERİM",
+   "ganyan": 3.65,
+   "secimimiz_no": 1,
+   "secimimiz": "ATAKÖY GÜZELİ",
+   "secimimiz_kacinci": 2,
+   "kazananin_listemizdeki_sirasi": 2
+  },
+  {
+   "hip": "antalya",
+   "kosu": 5,
+   "kazanan_no": 6,
+   "kazanan": "YAĞIZ EFENDİ",
+   "ganyan": 2.55,
+   "secimimiz_no": 4,
+   "secimimiz": "DENİZARES",
+   "secimimiz_kacinci": 2,
+   "kazananin_listemizdeki_sirasi": 2
+  },
+  {
+   "hip": "antalya",
+   "kosu": 6,
+   "kazanan_no": 4,
+   "kazanan": "ERKŞAN",
+   "ganyan": 3.4,
+   "secimimiz_no": 2,
+   "secimimiz": "SERT KALELİ",
+   "secimimiz_kacinci": 3,
+   "kazananin_listemizdeki_sirasi": 3
+  },
+  {
+   "hip": "antalya",
+   "kosu": 7,
+   "kazanan_no": 5,
+   "kazanan": "ÇİĞDEMGELİN",
+   "ganyan": 8.7,
+   "secimimiz_no": 1,
+   "secimimiz": "ÇERKES ENVER",
+   "secimimiz_kacinci": 6,
+   "kazananin_listemizdeki_sirasi": 7
+  },
+  {
+   "hip": "antalya",
+   "kosu": 8,
+   "kazanan_no": 7,
+   "kazanan": "HÜMANIN GÜLÜ",
+   "ganyan": 13.3,
+   "secimimiz_no": 2,
+   "secimimiz": "DAĞARDI",
+   "secimimiz_kacinci": 5,
+   "kazananin_listemizdeki_sirasi": 10
+  }
+ ]
+}
