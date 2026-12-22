@@ -24,7 +24,7 @@ class SistemTests(unittest.TestCase):
         self.assertAlmostEqual(m.iloc[0], (1 / 1.5) / (1 / 1.5 + 1 / 3.0))
 
     def test_market_counts_equal_agf_pair_once(self):
-        g = pd.DataFrame({"agf": [20.0, 20.0, 60.0], "ganyan_canli": [None] * 3, "dakika": [300.0] * 3})
+        g = pd.DataFrame({"agf": [20.0, 20.0, 60.0], "ganyan_canli": [None] * 3, "dakika": [200.0] * 3})
         m = market(g)
         self.assertAlmostEqual(m.iloc[2], 60 / 80)
 
