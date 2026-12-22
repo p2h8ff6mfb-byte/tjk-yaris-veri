@@ -1,5 +1,5 @@
 # Yarış tablosu
-_Güncelleme: 22.12.2026 01:05 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
+_Güncelleme: 22.12.2026 08:40 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
 
 **Ölçüm:** Henüz ölçülmüş gün yok.
 
