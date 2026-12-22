@@ -54,6 +54,9 @@ def program_rows(rec: dict, tarih: str, hip: str) -> pd.DataFrame:
     heads = {int(m[0]): m[1:] for m in _BASLIK.findall(rec["visible_text"])}
     captured = datetime.fromisoformat(rec["captured_at"])
     rows = []
+    eksik = sorted({x["race_index"] for x in rec["runner_rows"]} - set(heads))
+    if eksik:
+        print("UYARI başlığı okunamayan koşu:", tarih, hip, eksik)
     for x in rec["runner_rows"]:
         k = x["race_index"]
         if k not in heads or "no" not in x:

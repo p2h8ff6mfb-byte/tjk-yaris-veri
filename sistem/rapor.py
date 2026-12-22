@@ -1,4 +1,5 @@
 """TABLO.md: telefonda GitHub'da okunacak özet; ayrıntılı bülten resim olarak bağlanır."""
+from .kupon import GECMIS, kuponlar
 from .tablo import HIP_AD, KOLON, yuzde
 
 RESIM = "https://raw.githubusercontent.com/p2h8ff6mfb-byte/tjk-yaris-veri/tablo/"
@@ -15,6 +16,11 @@ def tablo_md(d, P, pay, guncelleme: str, ozet_metin: str, resimler: set) -> str:
         ad = f"{tarih}_{hip}.png"
         if ad in resimler:
             s += [f"**[Detaylı bülteni aç (yakınlaştırılabilir resim)]({RESIM}{ad})**", "", f"[![bülten]({RESIM}{ad})]({RESIM}{ad})", ""]
+        kp = kuponlar(x)
+        if kp:
+            s += ["**Altılı için ayak genişliği** (net koşuya az, belirsiz koşuya çok at)", "", "| Başlangıç | Kombinasyon | Ayaklar | Geçmişte tutma |", "|:--|--:|:--|--:|"]
+            s += [f"| {b}. koşu | {n} | {' / '.join(','.join(map(str, a)) for a in ay)} | %{GECMIS[bu]} |" for b, bu, n, ay, _ in kp]
+            s.append("")
         for kosu, g in x.groupby("kosu"):
             g = g.sort_values("q", ascending=False)
             r0 = g.iloc[0]

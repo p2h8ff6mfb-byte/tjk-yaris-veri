@@ -65,6 +65,11 @@ class SistemTests(unittest.TestCase):
         rec = dict(captured_at="2026-12-22T14:00:00+03:00", visible_text=t, runner_rows=[r(1, "3y d e A.KAYA 57 Kg"), r(2, "2y d e (KOŞMAZ)")])
         self.assertEqual(program_rows(rec, "2026-12-22", "adana").no.tolist(), [1])
 
+    def test_coupon_is_narrow_on_clear_race(self):
+        from sistem.kupon import ayaklar
+        n = ayaklar([[.8, .1, .1], [.2] * 5], 5)
+        self.assertEqual(n, [1, 5])
+
     def test_grup_adi(self):
         self.assertEqual(grup_adi("4+A"), "4 ve Yukarı Araplar")
         self.assertEqual(grup_adi("3İ"), "3 Yaşlı İngilizler")
