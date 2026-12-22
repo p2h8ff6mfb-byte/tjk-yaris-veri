@@ -8,7 +8,7 @@ def tablo_md(d, P, pay, guncelleme: str, ozet_metin: str, resimler: set) -> str:
     s = ["# Yarış tablosu", f"_Güncelleme: {guncelleme} (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._", "", f"**Ölçüm:** {ozet_metin}", ""]
     if d is None or not len(d):
         return "\n".join(s + ["Bugün için henüz program gelmedi. Bir sonraki çalışmada yeniden denenecek."])
-    s += ["Model = bütün etkenlerin birleşik kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF, yarışa yakınsa ganyan. Birleşik = ikisi birlikte.", "",
+    s += ["Model = bütün etkenlerin birleşik kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF, yarışa yakınsa ganyan. Birleşik = ikisi birlikte. Piyasa sütunu yarışa 4 saat kala dolar; daha erken oranlar güvenilir değil.", "",
           "Etken ağırlıkları (modelin geçmişten öğrendiği): " + ", ".join(f"{a.lower()} %{pay.get(k, 0):.0f}" for a, k in sorted(KOLON, key=lambda x: -pay.get(x[1], 0))), ""]
     for (tarih, hip), x in d.groupby(["tarih", "hip"]):
         s += [f"## {tarih} · {HIP_AD.get(hip, hip)}", ""]

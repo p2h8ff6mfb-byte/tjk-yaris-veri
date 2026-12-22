@@ -80,11 +80,15 @@ def program_rows(rec: dict, tarih: str, hip: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+AGF_EN_ERKEN_DK = 240
+
+
 def market(g: pd.DataFrame) -> pd.Series:
     """Piyasa payı: bahse 60 dk kala ganyan, uzaktaysa AGF. Aynı AGF'li (ekürü) atlar bir birim sayılır."""
     use_g = g.dakika.min() <= 60 and g.ganyan_canli.notna().all() and (g.ganyan_canli > 1.01).all()
-    raw = 1 / g.ganyan_canli if use_g else g.agf
-    if raw.isna().all():
+    raw = 1 / g.ganyan_canli if use_g else pd.to_numeric(g.agf, errors="coerce")
+    # Yarışa 4 saatten çok varken AGF havuzunda çok az kupon var ve oranlar yanıltıcı (22 Aralık ölçümü): kullanma.
+    if raw.isna().any() or (raw <= 0).any() or (not use_g and g.dakika.min() > AGF_EN_ERKEN_DK):
         return pd.Series(np.nan, index=g.index)
     dup = g.assign(r=raw).duplicated(["r"], keep="first") & g.assign(r=raw).r.notna()
     return raw / raw[~dup].sum()
