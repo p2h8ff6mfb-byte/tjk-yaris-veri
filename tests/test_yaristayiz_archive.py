@@ -86,7 +86,8 @@ class EmptyDayTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(ya.requests, "Session", Session):
             for _ in range(2):
                 ya.crawl(folder + "/yaristayiz-pages.jsonl", max_pages=500, delay=0, backfill_days=2)
-        dated = [u for u in calls if "tarih=" in u]
+        dated = [u for u in calls if "tarih=" in u and ya.istanbul_today() not in u]
+        self.assertTrue(any(ya.istanbul_today() in u for u in calls))
         self.assertEqual(len(dated), len(set(dated)))
         self.assertEqual(len(dated), 20)
 

@@ -206,7 +206,9 @@ def crawl(export_path: str, max_pages: int = 40, delay: float = 3.0, timeout: in
     empty = set(json.loads(empty_path.read_text(encoding="utf-8"))) if empty_path.exists() else set()
     for url in empty:
         state.setdefault(url, ({"empty"}, today))
-    queue = [BASE + s for s in SEEDS] + backfill_urls(today, backfill_days)
+    # The evening run also stores today's results; the same pages are read once more tomorrow, when they are complete.
+    tonight = [f"{BASE}/at-yarisi-sonuclari?tarih={today}&yer={slug}" for slug in VENUE_SLUGS] if backfill_days else []
+    queue = [BASE + s for s in SEEDS] + tonight + backfill_urls(today, backfill_days)
     queued = set(queue)
     report = {"today": today, "fetched": 0, "records_added": 0, "pages_with_tables": 0,
               "links_discovered": 0, "backlog_left": 0, "errors": [], "sample_links": []}
