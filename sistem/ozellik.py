@@ -49,6 +49,7 @@ def ozellik(A, S):   # A: ham tablo (+ bugünün programı), S: tjk-sistem/data
     mx=gr.start.transform('max');A['st_r']=(A.start-1)/(mx-1).where(mx>1)
     A['st_b']=np.where(A.st_r.isna(),-1,np.where(A.st_r<=.25,0,np.where(A.st_r<=.75,1,2)))
     A['eqs']=A['eq'].fillna('').astype(str).map(lambda s:' '.join(sorted(s.split())));A['neq']=A.eqs.str.split().str.len().astype(float)
+    RS=np.full(N,np.nan)      # yarış SONRASI performans artığı (beklenenden sapma); özellik değildir, yalnız sonraki günler okur
     F={}
     def f(k):
         if k not in F:F[k]=np.full(N,np.nan)
@@ -144,7 +145,7 @@ def ozellik(A, S):   # A: ham tablo (+ bugünün programı), S: tjk-sistem/data
             for x,i in enumerate(ii):
                 if o[x]==99 and M['ganyan'][i]<1.01:continue      # koşmadı
                 a=M['at'][i];rs=sc[x]-ex[x];w=float(o[x]==1);g=M['gun'][i];jo=M['jok'][i];an=M['ant'][i];hp,pi,db,sb,eq=M['hip'][i],M['pist'][i],M['db'][i],M['st_b'][i],M['eqs'][i]
-                nr=Rn[a];R[a]+=(.7+1.6/(1+nr/3))*rs;Rn[a]+=1;RJ[jo]=RJ[jo]*.9995+.05*rs;RT[an]=RT[an]*.9995+.05*rs
+                RS[i]=rs;nr=Rn[a];R[a]+=(.7+1.6/(1+nr/3))*rs;Rn[a]+=1;RJ[jo]=RJ[jo]*.9995+.05*rs;RT[an]=RT[an]*.9995+.05*rs
                 h=at_h[a];ia=min(4,int((g-h[-1][1])//21)) if h else -1
                 for key in [(a,'h',hp),(a,'p',pi),(a,'d',db),(a,'pd',pi,db),(a,'s',sb),(a,'e',eq),(a,'j',jo),(a,'t',an),('g',hp,pi,db,sb),('jh',jo,hp),('jd',jo,pi,db),('jt',jo,an),('th',an,hp),('bz',M['baba'][i],pi),('bd',M['baba'][i],pi,db),('abz',M['anneba'][i],pi),('an',M['anne'][i]),('sa',M['sahip'][i]),('am',an,ia),('ai',an,min(len(h),3))]:
                     s=kos[key];s[0]+=1;s[1]+=rs
@@ -169,5 +170,6 @@ def ozellik(A, S):   # A: ham tablo (+ bugünün programı), S: tjk-sistem/data
     A['cin_r']=(A.cin>0)*1.-gr.cin.transform(lambda s:(s>0).mean());A['ya_r']=A.ya-gr.ya.transform('mean');A['kilo_net']=A.kilo_r+1.5*(A.cin==0)-1.5*gr.cin.transform(lambda s:(s==0).mean())
     vs=gr.v_on.rank(ascending=False,method='first');v2=A.v_on.where(vs==2).groupby(A.rid).transform('max');v1=A.v_on.where(vs==1).groupby(A.rid).transform('max');A['v_acik']=np.where(vs==1,v1-v2,A.v_on-v1)
     A['uyum']=A.elo+.6*(A.u_sehir+A.u_zemmes+A.u_zemin)+1.*A.elo_jok;A['uyum_f']=A.uyum-A.groupby('rid').uyum.transform('mean');A['uyum_us']=A.uyum-A.groupby('rid').uyum.transform('max')
-    A['elo_us']=A.elo-gr.elo.transform('max')
-    return A
+    A['elo_us']=A.elo-gr.elo.transform('max');A['_rs']=RS
+    from .ozellik_ek import ek_ozellik
+    return ek_ozellik(A,S)

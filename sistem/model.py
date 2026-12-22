@@ -31,8 +31,10 @@ GR={
 'Dinlenme / sıklık':['ara','kgs','last20','son60'],
 'Yaş / cinsiyet':['ya','cin','cin_r','ya_r'],
 'Koşu stili (video)':['v_on','v_kapan','v_on_r','v_baski','v_acik'],
-'Galop':['g_n28','g_gun','g_sert','g_spr','g_jok','g_son','g_en','g_ort','g_yon','g_3art','g_kendi','g_en_f','g_son_f','g_kendi_f'],
+'Galop':['g_n28','g_gun','g_sert','g_spr','g_jok','g_son','g_en','g_ort','g_yon','g_3art','g_kendi','g_en_f','g_son_f','g_kendi_f','gj_n','gj_son','gj_fark','gj_gen','gy_oran','gy_pist','gy_gen','g_gelisim','g_egim'],
 }
+# Ana modelin tam yakalayamadığı, ayrı ölçülmüş etkiler: ana puanın üstüne küçük doğrusal düzeltme (22 Aralık ölçümü)
+KAT={'dk':'Yaş / cinsiyet','dk_ks':'Yaş / cinsiyet','cin_mev':'Yaş / cinsiyet','v_on_r':'Koşu stili (video)','tk_gen':'Takı'}
 BAG=['dist','arap','n','handikap','maiden','db']
 F=BAG+[x for v in GR.values() for x in v]
 P=dict(learning_rate=.05,num_leaves=15,min_data_in_leaf=150,feature_fraction=.5,bagging_fraction=.8,bagging_freq=1,lambda_l2=20,verbose=-1,num_threads=2,max_bin=127)
@@ -71,35 +73,40 @@ def _grup_katki(m,d):
 class Makine:
     """fit(H): H = geçmişin özellikli ve temizlenmiş hali. Birleşim katsayıları modelin görmediği dönemden öğrenilir."""
     def fit(self,H,turlar=700):
-        son=H.tarih.max();k=['2026-02-01','2026-07-01','2026-11-01'];k=[x for x in k if x<son];k.append('9999')
+        son=H.tarih.max();k=['2025-07-01','2026-02-01','2026-07-01','2026-11-01'];k=[x for x in k if x<son];k.append('9999')
         o=[]
         for a,b in zip(k,k[1:]):
             tr=H[(H.tarih>='2023-08-15')&(H.tarih<a)];te=H[(H.tarih>=a)&(H.tarih<b)].copy();m=egitPL(tr,FB,turlar);te['x']=_t(m,te,FB);te['x']=merkez(te,'x');te=pd.concat([te,_grup_katki(m,te)],axis=1);o.append(te)
         O=pd.concat(o,ignore_index=True)
         ay=pd.to_numeric(O.tarih.str[5:7])%2;O['gx']=0.
-        for p in (0,1):O.loc[ay==p,'gx']=_t(egitPL(O[ay!=p].reset_index(drop=True),GF,120,off='x',params=GP),O[ay==p],GF)
-        O['gx']=merkez(O,'gx');self._agirlik(O);O['xg']=self._birlestir(O,O[CK],O.gx);self.olcek=float(benter(O,['xg'])[0]);self.b_ganyan=benter(O,['lp','xg'])
+        gv=O.tarih>='2026-02-01'     # galop kaydı bu tarihten sonra var
+        for p in (0,1):O.loc[gv&(ay==p),'gx']=_t(egitPL(O[gv&(ay!=p)].reset_index(drop=True),GF,120,off='x',params=GP),O[gv&(ay==p)],GF)
+        O['gx']=merkez(O,'gx');self.ksd=self._kat(O).std();self._agirlik(O);O['xg']=self._birlestir(O,O[CK],O.gx);self.olcek=float(benter(O,['xg'])[0]);self.b_ganyan=benter(O,['lp','xg'])
         A=O[(O.agf>0)&(O.groupby('rid').agf.transform(lambda s:(s>0).mean())==1)].copy();ek=A.groupby(['rid','agf','ekuri'])['at'].transform('size').where(A.ekuri>0,1)
         A['la']=np.log(A.agf/ek);self.b_agf=benter(A,['la','xg']);self.oos=O
-        self.g=egitPL(O,GF,120,off='x',params=GP);T=H[H.tarih>='2023-08-15'];self.m=[egitPL(T,FB,turlar,seed=s) for s in (1,2)]
+        self.g=egitPL(O[gv].reset_index(drop=True),GF,120,off='x',params=GP);T=H[H.tarih>='2023-08-15'];self.m=[egitPL(T,FB,turlar,seed=s) for s in (1,2)]
         R=H[H.tarih>=(pd.Timestamp(son)-pd.Timedelta(days=240)).strftime('%Y-%m-%d')];K=self.katki(R);K=K-K.groupby(R.rid.values).transform('mean');self.ref={c:np.sort(K[c].values) for c in K};sd=K.std();self.pay=(100*sd/sd.sum()).to_dict()
         return self
+    def _kat(self,d):
+        Z=d[list(KAT)].astype(float).fillna(0);Z=Z-Z.groupby(d.rid.values).transform('mean');return (Z/self.ksd).clip(-4,4) if hasattr(self,'ksd') else Z
     def _birlestir(self,d,c,gx):
-        """Etken katkıları, öğrenilmiş çarpanlarıyla toplanır (çarpan 1 = ağaç modelinin verdiği ağırlık)."""
-        return d.x+sum((self.w[k[2:]]-1)*c[k] for k in CK)+self.w['Galop']*gx
+        """Etken katkıları, öğrenilmiş çarpanlarıyla toplanır (çarpan 1 = ağaç modelinin verdiği ağırlık) + düzeltme katı."""
+        return d.x+sum((self.w[k[2:]]-1)*c[k] for k in CK)+self.w['Galop']*gx+self._kat(d)@self.kb
     def _agirlik(self,O,lam=.01):
         """Her etken fazla mı az mı tartılıyor: modelin görmediği yarışlarda ölçülür, 1'e doğru çekilir."""
         from scipy.optimize import minimize
-        O=O.sort_values(['tarih','rid','no'],kind='stable');s,l=grup(O.rid);X=np.c_[O[CK].values,O.gx.values];Y=O.y.values;r=O.x.values-O[CK].sum(axis=1).values;v=X.std(0)**2;v=lam*v/v.mean()     # küçük etkenler (takı gibi) sırf küçük diye bastırılmasın
+        O=O.sort_values(['tarih','rid','no'],kind='stable');s,l=grup(O.rid);X=np.c_[O[CK].values,O.gx.values,self._kat(O).values];K=len(KAT);h=np.r_[np.ones(X.shape[1]-K),np.zeros(K)];Y=O.y.values;r=O.x.values-O[CK].sum(axis=1).values;v=X[:,:-K].std(0)**2;v=np.r_[lam*v/v.mean(),np.full(K,.02)]     # küçük etkenler (takı gibi) sırf küçük diye bastırılmasın
         def f(b):
-            q=sm(r+X@b,s,l);return -(np.log(q+1e-12)*Y).sum()/len(s)+(v*(b-1)**2).sum(),X.T@(q-Y)/len(s)+2*v*(b-1)
-        b=minimize(f,np.ones(X.shape[1]),jac=True,method='BFGS').x.clip(.5,3);self.w=dict(zip([k[2:] for k in CK]+['Galop'],b))
+            q=sm(r+X@b,s,l);return -(np.log(q+1e-12)*Y).sum()/len(s)+(v*(b-h)**2).sum(),X.T@(q-Y)/len(s)+2*v*(b-h)
+        b=minimize(f,h,jac=True,method='BFGS').x;self.w=dict(zip([k[2:] for k in CK]+['Galop'],b[:-K].clip(.5,3)));self.kb=pd.Series(b[-K:],index=list(KAT))
     def puan(self,d):
         d=d.copy();d['x']=np.mean([_t(m,d,FB) for m in self.m],0);d['x']=merkez(d,'x');c=sum(_grup_katki(m,d) for m in self.m)/len(self.m)
         d['gx']=_t(self.g,d,GF);d['gx']=merkez(d,'gx');d['xg']=self._birlestir(d,c,d.gx);d['xg']=merkez(d,'xg');return d
     def katki(self,d):
         """Her atın puanına her etkenin eklediği/çıkardığı miktar (SHAP), etken grubuna toplanmış."""
         c=np.mean([m.predict(d[FB],pred_contrib=True)[:,:-1] for m in self.m],0);c=pd.DataFrame(c,columns=FB,index=d.index);g=pd.DataFrame(self.g.predict(d[GF],pred_contrib=True)[:,:-1],columns=GF,index=d.index)
-        r={k:c[[x for x in v if x in FB]].sum(axis=1) for k,v in GR.items() if k!='Galop'};r['Galop']=g[GR['Galop']].sum(axis=1);return pd.DataFrame({k:v*self.w[k] for k,v in r.items()})
+        r={k:c[[x for x in v if x in FB]].sum(axis=1) for k,v in GR.items() if k!='Galop'};r['Galop']=g[GR['Galop']].sum(axis=1);r={k:v*self.w[k] for k,v in r.items()};Z=self._kat(d)*self.kb
+        for k,e in KAT.items():r[e]=r[e]+Z[k]
+        return pd.DataFrame(r)
     def alt_puan(self,d):
         K=self.katki(d);K=K-K.groupby(d.rid.values).transform('mean');P=pd.DataFrame({c:100*np.searchsorted(self.ref[c],K[c].values)/len(self.ref[c]) for c in K},index=d.index);return P,K

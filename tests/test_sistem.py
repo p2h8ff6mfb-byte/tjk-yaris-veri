@@ -43,6 +43,21 @@ class SistemTests(unittest.TestCase):
         self.assertTrue(market(g).isna().all())
         self.assertAlmostEqual(market(g.assign(dakika=200)).iloc[0], .6)
 
+    def test_gallop_rider_matches_race_jockey(self):
+        from sistem.ozellik_ek import jokey_eslesir as j
+        self.assertTrue(j("MÜS.ÇELİK", "MÜSLÜM ÇELİK"))
+        self.assertTrue(j("M.S.ÇELİK", "MEHMET SALİH ÇELİK"))
+        self.assertFalse(j("M.S.ÇELİK", "MUSTAFA ÇELİK"))
+        self.assertFalse(j("V.ABİŞ", "K. CAN ABİŞ"))
+
+    def test_equipment_effect_uses_own_history(self):
+        import pandas as pd
+        from sistem.tablo import taki_etkisi
+        h = pd.DataFrame(dict(eq=["DB"] * 4 + [""] * 4, order=[1, 1, 2, 3, 7, 8, 9, 6], hiz=[1.] * 4 + [-1.] * 4, _rs=[.3] * 4 + [-.3] * 4))
+        self.assertGreater(taki_etkisi(h, ["DB"], [])[0][0], 0)
+        self.assertLess(taki_etkisi(h, [], ["DB"])[0][0], 0)
+        self.assertIn("DB ile 2/4, onsuz 0/4", taki_etkisi(h, ["DB"], [])[0][1])
+
     def test_grup_adi(self):
         self.assertEqual(grup_adi("4+A"), "4 ve Yukarı Araplar")
         self.assertEqual(grup_adi("3İ"), "3 Yaşlı İngilizler")

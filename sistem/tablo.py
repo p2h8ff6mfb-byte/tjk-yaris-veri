@@ -6,6 +6,8 @@ import os
 import numpy as np
 import pandas as pd
 
+from .ozellik_ek import jokey_eslesir
+
 HIP_AD = {"istanbul": "İstanbul", "ankara": "Ankara", "izmir": "İzmir", "bursa": "Bursa", "adana": "Adana", "antalya": "Antalya",
           "kocaeli": "Kocaeli", "sanliurfa": "Şanlıurfa", "diyarbakir": "Diyarbakır", "elazig": "Elazığ"}
 KOLON = [("Güç", "Güç puanı (Elo)"), ("Hız", "Hız / derece"), ("Form", "Form (son koşular)"), ("Sınıf", "Handikap puanı / sınıf"),
@@ -27,6 +29,33 @@ def galoplar(src):
     return {a: x for a, x in g.groupby("at")}
 
 
+sade = lambda x: str(x).translate(str.maketrans("İıŞşĞğÜüÖöÇç", "IiSsGgUuOoCc")).lower()
+
+
+def kisa_ad(j):
+    p = str(j).split()
+    return p[0][0] + "." + p[-1] if len(p) > 1 else str(j)
+
+
+def taki_etkisi(h, eklenen, cikan):
+    """Değişen her takı için atın kendi geçmişi: takılıyken ve takısızken galibiyet/koşu ve derece farkı. (işaret, metin)"""
+    s = []
+    for t, isaret in [(t, 1) for t in eklenen] + [(t, -1) for t in cikan]:
+        v = h["eq"].fillna("").astype(str).str.split().map(lambda x: t in x)
+        a, b = h[v], h[~v]
+        ad = f"{t} {'takıldı' if isaret > 0 else 'çıktı'}"
+        if len(a) < 3 or len(b) < 3:
+            s.append((0, ad + (f": ilk kez {'takıyor' if isaret > 0 else 'takısız'}" if len(a if isaret > 0 else b) == 0 else ": geçmişi az")))
+            continue
+        k = lambda x: f"{int((x.order == 1).sum())}/{len(x)}"
+        dh = a.hiz.mean() - b.hiz.mean()
+        rs = a._rs.sum() / (len(a) + 2) - b._rs.sum() / (len(b) + 2)
+        hz = f", derecesi {t} ile {'daha iyi' if dh > .5 else 'daha kötü'}" if abs(dh) > .5 else ""
+        yon = isaret * np.sign(rs) if abs(rs) > .05 else 0
+        s.append((yon * min(abs(rs), 1), f"{ad}: {t} ile {k(a)}, onsuz {k(b)} galibiyet{hz}"))
+    return s
+
+
 def zenginlestir(d, P, gec, src):
     """Tabloda görünen ham bilgiler + dikkat çeken ayrıntılar."""
     G = galoplar(src)
@@ -40,6 +69,8 @@ def zenginlestir(d, P, gec, src):
     inen, cikan = inen & cogu(inen), cikan & cogu(cikan)
     galyok = (d.g_n28 == 0) & cogu(d.g_n28 == 0)
     karisik = R.cin.transform(lambda s: (s > 0).any())
+    d = d.copy()
+    d['k_kanit'] = d['at'].map(lambda a: a in H and (H[a].st_r <= .5).sum() >= 3 and (H[a].st_r > .5).sum() >= 3)
     out = []
     for i, r in d.iterrows():
         h = H.get(r["at"], gec.iloc[:0])
@@ -57,13 +88,19 @@ def zenginlestir(d, P, gec, src):
         ja = h[h.jok == r.jok]
         o["ja"] = f"{int((ja.order == 1).sum())}/{len(ja)}" if len(ja) else "ilk"
         t0 = pd.Timestamp(r.tarih)
+        # kulvar geçmişi: sahanın iç yarısından / dış yarısından çıktığı koşular
+        sr = h.st_r if len(h) else pd.Series(dtype=float)
+        o["kul"] = [(int((h[m].order == 1).sum()), int((h[m].order <= 3).sum()), int(m.sum())) for m in (sr <= .5, sr > .5)] if len(h) else []
         g = G.get(r["at"])
         g = g[(pd.to_datetime(g["it"]) < t0) & (pd.to_datetime(g["it"]) >= t0 - pd.Timedelta(days=35)) & g.p400.notna()].tail(3) if g is not None else None
         o["gal"] = [(float(a), (t0 - pd.Timestamp(b)).days) for a, b in zip(g.p400, g["it"])] if g is not None else []
+        o["galj"] = [(kisa_ad(j), jokey_eslesir(r.jok, j)) for j in g.jokey] if g is not None else []
+        o["galy"] = sorted({str(y) for y in g.hip if sade(y) != r.hip}) if g is not None else []
         o["kd"] = None if r.kilo_deg != r.kilo_deg else float(r.kilo_deg)
         ne, oe = set(str(r["eq"] or "").split()), set(str(son["eq"] or "").split()) if son is not None and isinstance(son["eq"], str) else None
         o["tek"] = sorted(ne - oe) if oe is not None else []
         o["tcik"] = sorted(oe - ne) if oe is not None else []
+        o["tket"] = taki_etkisi(h, o["tek"], o["tcik"])
         n = []          # (ağırlık, işaret, metin)
         ek = lambda k, s, m: n.append((k, s, m))
         if hiz1[i] == 1: ek(9, 1, "son 6 koşuda sahanın en hızlısı")
@@ -80,7 +117,11 @@ def zenginlestir(d, P, gec, src):
         if gal1[i] == 1 and r.g_en > .8: ek(5, 1, "yarışın en hızlı galobu")
         if r.g_kendi < -.6: ek(4, -1, "galopları kendi ortalamasının altında")
         if galyok[i] and len(h): ek(8, -1, "28 gündür galop kaydı yok")
-        if r.g_jok == 1: ek(6, 1, "galoba yarış jokeyi binmiş")
+        if r.gj_n >= 1: ek(5, 1, f"galoba yarış jokeyi bindi ({int(r.gj_n)} kez)" + (", onunla daha hızlı" if r.gj_fark > .12 else ", onunla daha yavaş" if r.gj_fark < -.12 else ""))
+        if r.g_gelisim > .4: ek(5, 1, "galopları son koşusundan beri düzeldi")
+        if r.g_gelisim < -.4: ek(5, -1, "galopları son koşusundan beri bozuldu")
+        if r.k_kanit and r.k_egim > .08: ek(5, 1, f"{'iç' if r.st_r <= .5 else 'dış'} kulvardan daha başarılı")
+        if r.k_kanit and r.k_egim < -.08: ek(5, -1, f"{'iç' if r.st_r <= .5 else 'dış'} kulvardan daha başarısız")
         if r.h2h_n >= 3 and r.h2h > .28: ek(7, 1, f"bu yarıştaki {int(r.h2h_n)} rakiple koştu, çoğunu geçti")
         if r.h2h_n >= 3 and r.h2h < -.28: ek(7, -1, f"bu yarıştaki {int(r.h2h_n)} rakiple koştu, çoğuna geçildi")
         if r.u_sehir_n >= 3 and r.u_sehir > .08: ek(5, 1, f"bu şehirde iyi koşuyor ({int(r.u_sehir_n)} koşu)")
@@ -89,7 +130,9 @@ def zenginlestir(d, P, gec, src):
         if kul1[i] == 1 and r.kulvar_gen > .012 and P.at[i, 'Kulvar'] >= 65: ek(5, 1, f"kulvar {int(r.start)} bu pistte avantajlı")
         if kulson[i] == 1 and r.kulvar_gen < -.012 and P.at[i, 'Kulvar'] <= 35: ek(5, -1, f"kulvar {int(r.start)} bu pistte dezavantajlı")
         if r.kg_ilk == 1: ek(4, 0, "ilk kez kapalı gözlük")
-        elif o["tek"] or o["tcik"]: ek(2, 0, "takı: " + " ".join(["+" + x for x in o["tek"]] + ["−" + x for x in o["tcik"]]))
+        elif o["tket"]:
+            en = max(o["tket"], key=lambda x: abs(x[0]))
+            ek(6 if en[0] else 3, int(np.sign(en[0])), en[1])
         if r.kilo_deg <= -3: ek(3, 1, f"kilosu {abs(r.kilo_deg):g} düştü")
         if r.kilo_deg >= 3: ek(3, -1, f"kilosu {r.kilo_deg:g} arttı")
         if inen[i]: ek(6, 1, "daha zayıf rakiplere iniyor")
@@ -97,7 +140,7 @@ def zenginlestir(d, P, gec, src):
         if r.baba_mes > .035: ek(4, 1, "babasının tayları bu pist ve mesafede iyi")
         if r.ara >= 90 and len(h): ek(5, -1, f"{int(r.ara)} gün sonra koşuyor")
         if not len(h): ek(6, 0, "ilk koşusu")
-        if r.cin == 0 and karisik[i]: ek(6, -1, "erkeklere karşı dişi")
+        if r.cin == 0 and karisik[i]: ek(8 if r.dk_ks else 6, -1, "erkeklere karşı dişi" + (", kış ve ilkbaharda zayıf dönem" if r.dk_ks else ""))
         o["not"] = [(s, m) for _, s, m in sorted(n, key=lambda x: -x[0])[:4]]
         out.append(o)
     b = pd.DataFrame(out, index=d.index)
@@ -122,7 +165,7 @@ table.t{border-collapse:collapse;width:100%;background:#fff;color:#1b242b;font-v
 .t td.n{text-align:left;white-space:normal;font-size:13.5px;min-width:430px;line-height:1.3}.p{color:#0b7a4b}.m{color:#b3341f}.o{color:#5d6b75}
 .t td.g1{background:#a9e3bd!important;font-weight:700}.t td.g2{background:#dcf4e3!important}.t td.r1{background:#f8d4cc!important}.t td.mod{font-weight:800;font-size:18px;background:#fff3cf!important}
 .et{display:inline-block;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:700;color:#fff}.BANKO{background:#0b7a4b}.DEĞER{background:#1f62b3}.SÜRPRİZ{background:#c2570c}
-.up{color:#0b7a4b;font-weight:700}.dn{color:#b3341f;font-weight:700}"""
+.alt2{display:block;color:#6d7c86;font-size:11px}.up{color:#0b7a4b;font-weight:700}.dn{color:#b3341f;font-weight:700}"""
 
 
 def yuzde(v):
@@ -136,7 +179,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          f"<div class='alt'>Güncelleme {guncelleme}. Üçüncü taraf verisi, resmî TJK verisi değildir. {e(olcum)}</div><div class='oz'><div class='k'>",
          "<b>Nasıl okunur?</b> Model = tüm etkenlerin birleşiminden kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF veya ganyan. Birleşik = ikisi birlikte. "
          "Etken puanları 0-100: 50 orta, yüksek iyi. Başlığın altındaki yüzde, o etkenin modeldeki etki payıdır, yani her etken aynı ağırlıkta değildir. "
-         "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce. "
+         "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil. Kulvar: iç ve dış yarıdan galibiyet/koşu. "
          "Koyu etiketler: <b>BANKO</b> model 1. ve en az %45; <b>SÜRPRİZ</b> model ilk 2, piyasa 5. veya gerisi; <b>DEĞER</b> model ilk 3 ve piyasanın 1,5 katı.</div>",
          "<div class='k'><table>"]
     for kosu, g in x.groupby("kosu"):
@@ -149,8 +192,8 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
         g = g.sort_values("q", ascending=False)
         r0 = g.iloc[0]
         s.append(f"<div class='y'>{int(kosu)}. KOŞU · {r0.saat} · {int(r0.dist)} m {r0.pist} · {e(r0.grp)} · {e(str(r0.tip))} · {len(g)} at</div><table class='t'><tr>"
-                 "<th></th><th>No</th><th>At / orijin</th><th>Model</th><th>Piyasa</th><th>Birleşik</th><th>Kilo</th><th>Kulvar</th><th>HP</th><th>KGS</th><th>Son 6</th>"
-                 "<th>Jokey<i>son 30'da galibiyet</i></th><th>Jokey+at<i>galibiyet/koşu</i></th><th>Takı</th><th>En iyi derece</th><th>Son 3 galop (400 m)</th>")
+                 "<th></th><th>No</th><th>At / orijin</th><th>Model</th><th>Piyasa</th><th>Birleşik</th><th>Kilo</th><th>Kulvar<i>iç/dış galibiyet</i></th><th>HP</th><th>KGS</th><th>Son 6</th>"
+                 "<th>Jokey<i>son 30'da galibiyet</i></th><th>Jokey+at<i>galibiyet/koşu</i></th><th>Takı<i>değişim</i></th><th>En iyi derece</th><th>Son 3 galop (400 m)<i>binen, başka şehirdeyse yeri</i></th>")
         for ad, k in KOLON:
             s.append(f"<th>{ad}<i>%{pay.get(k, 0):.0f}</i></th>")
         s.append("<th>Dikkat çeken</th></tr>")
@@ -161,11 +204,14 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
             if r.gal:
                 ok = "" if len(r.gal) < 2 else ("<span class='up'>▲</span>" if r.gal[-1][0] < r.gal[0][0] - .3 else "<span class='dn'>▼</span>" if r.gal[-1][0] > r.gal[0][0] + .3 else "＝")
                 gal = " ".join(f"{a:.1f}<small>({b})</small>" for a, b in r.gal) + " " + ok
+                gal += "<small class='alt2'>" + ", ".join(f"<b class='up'>{e(j)}</b>" if m else e(j) for j, m in r.galj) + (f" · {e(', '.join(r.galy))}" if r.galy else "") + "</small>"
+            kul = "".join(f"<small class='alt2'>{ad} {w}/{n}</small>" for ad, (w, u, n) in zip(("iç", "dış"), r.kul) if n)
+            tkh = e(str(r['eq'] or '')) + ("<small class='alt2'>" + " ".join([f"<b class='up'>+{e(x)}</b>" for x in r.tek] + [f"<b class='dn'>−{e(x)}</b>" for x in r.tcik]) + "</small>" if r.tek or r.tcik else "")
             j30 = "" if r.j30 is None or r.j30 != r.j30 else f"<small style='display:block;color:#6d7c86'>{int(r.j30)}/{int(r.j30n)}" + (f", {int(r.jac)} biniştir yok" if r.jac and r.jac >= 10 else "") + "</small>"
             iv = lambda v: "" if v != v else f"{v:g}"
             s.append(f"<tr><td>{f'<span class=\"et {r.etiket}\">{r.etiket}</span>' if r.etiket else ''}</td><td><b>{int(r.no)}</b></td><td class='a'>{e(r['at'])}<small>{e(str(r.baba or ''))}"
                      f"{' / ' + e(str(r.anneba)) if isinstance(r.anneba, str) else ''} · {e(str(r.yas))}</small></td><td class='mod'>{yuzde(r.q)}</td><td>{yuzde(r.pm)}</td><td><b>{yuzde(r.qb)}</b></td>"
-                     f"<td>{iv(r.kilo)}{kd}</td><td>{iv(r.start)}</td><td>{iv(r.hp)}</td><td>{iv(r.kgs)}</td><td>{r.son6_y}</td><td>{e(str(r.jok or ''))}{j30}</td><td>{r.ja}</td><td>{e(str(r['eq'] or ''))}</td><td>{r.derece_y if 'derece_y' in g else ''}</td><td>{gal}</td>")
+                     f"<td>{iv(r.kilo)}{kd}</td><td><b>{iv(r.start)}</b>{kul}</td><td>{iv(r.hp)}</td><td>{iv(r.kgs)}</td><td>{r.son6_y}</td><td>{e(str(r.jok or ''))}{j30}</td><td>{r.ja}</td><td>{tkh}</td><td>{r.derece_y if 'derece_y' in g else ''}</td><td>{gal}</td>")
             for _, k in KOLON:
                 v = P.at[i, k]
                 bos = (k == "Galop" and not r.g_n28 == r.g_n28) or (k == "Koşu stili (video)" and r.v_on != r.v_on)

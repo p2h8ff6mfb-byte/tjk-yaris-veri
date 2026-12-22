@@ -54,6 +54,7 @@ def main():
         return
     d, P, K, gec, mk = r
     print("etken çarpanları:", {k: round(float(v), 2) for k, v in mk.w.items()})
+    print("düzeltme katı:", mk.kb.round(3).to_dict())
     print("etki payları:", {k: round(v, 1) for k, v in sorted(mk.pay.items(), key=lambda x: -x[1])})
     d = zenginlestir(d, P, gec, a.src)
     resimler = set()
