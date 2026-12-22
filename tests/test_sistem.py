@@ -58,6 +58,13 @@ class SistemTests(unittest.TestCase):
         self.assertLess(taki_etkisi(h, [], ["DB"])[0][0], 0)
         self.assertIn("DB ile 2/4, onsuz 0/4", taki_etkisi(h, ["DB"], [])[0][1])
 
+    def test_scratched_horse_is_dropped(self):
+        from sistem.bugun import program_rows
+        t = "6\n.Koşu\n17:00\nMaiden\n₺500.000\n3İ\n1400 Kum - Normal\n"
+        r = lambda no, j: dict(race_index=6, no=no, name=f"AT {no}", raw={"Jokey": j}, weight_kg=57.0)
+        rec = dict(captured_at="2026-12-22T14:00:00+03:00", visible_text=t, runner_rows=[r(1, "3y d e A.KAYA 57 Kg"), r(2, "2y d e (KOŞMAZ)")])
+        self.assertEqual(program_rows(rec, "2026-12-22", "adana").no.tolist(), [1])
+
     def test_grup_adi(self):
         self.assertEqual(grup_adi("4+A"), "4 ve Yukarı Araplar")
         self.assertEqual(grup_adi("3İ"), "3 Yaşlı İngilizler")

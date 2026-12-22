@@ -67,6 +67,9 @@ def program_rows(rec: dict, tarih: str, hip: str) -> pd.DataFrame:
             eq.append(tok)
         soy = re.match(r"(.+?) / (.+)$", metin[len(" ".join(eq)):].strip())
         ham = (x.get("raw") or {}).get("Jokey") or ""
+        if "KOŞMAZ" in ham.upper():          # yarıştan çekilen at: tahmine girmez
+            print("koşmaz:", tarih, hip, k, x["no"], x["name"])
+            continue
         j = _JOK.search(ham)
         kg = re.search(r"(\d{2}(?:[.,]\d)?) Kg", ham)
         hh, mm = map(int, saat.split(":"))
