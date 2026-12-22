@@ -1,5 +1,5 @@
 # Yarış tablosu
-_Güncelleme: 22.12.2026 21:12 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
+_Güncelleme: 22.12.2026 22:17 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
 
 **Ölçüm:** Henüz ölçülmüş gün yok.
 
@@ -12,6 +12,17 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %19, hız %10, j
 **[Detaylı bülteni aç (yakınlaştırılabilir resim)](https://raw.githubusercontent.com/p2h8ff6mfb-byte/tjk-yaris-veri/tablo/2026-12-22_adana.png)**
 
 [![bülten](https://raw.githubusercontent.com/p2h8ff6mfb-byte/tjk-yaris-veri/tablo/2026-12-22_adana.png)](https://raw.githubusercontent.com/p2h8ff6mfb-byte/tjk-yaris-veri/tablo/2026-12-22_adana.png)
+
+**Altılı için ayak genişliği** (net koşuya az, belirsiz koşuya çok at)
+
+| Başlangıç | Kombinasyon | Ayaklar | Geçmişte tutma |
+|:--|--:|:--|--:|
+| 1. koşu | 96 | 4,8,3,12 / 1 / 8,6,9,12,1,5 / 14 / 9 / 7,10,4,5 | %5.3 |
+| 1. koşu | 224 | 4,8,3,12 / 1 / 8,6,9,12,1,5,4 / 14 / 9 / 7,10,4,5,1,6,3,13 | %8.8 |
+| 1. koşu | 448 | 4,8,3,12 / 1 / 8,6,9,12,1,5,4 / 14,13 / 9 / 7,10,4,5,1,6,3,13 | %12.6 |
+| 3. koşu | 90 | 8,6 / 14 / 9 / 7,10,4 / 6,8,2 / 11,9,2,10,13 | %5.3 |
+| 3. koşu | 216 | 8,6,9,12,1,5 / 14 / 9 / 7,10,4 / 6,8,2 / 11,9,2,10 | %8.8 |
+| 3. koşu | 450 | 8,6,9,12,1,5 / 14 / 9 / 7,10,4,5,1 / 6,8,2 / 11,9,2,10,13 | %12.6 |
 
 **1. Koşu · 14:30 · 1800 m Kum · SATIŞ 1**
 
@@ -154,6 +165,17 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %19, hız %10, j
 
 [![bülten](https://raw.githubusercontent.com/p2h8ff6mfb-byte/tjk-yaris-veri/tablo/2026-12-22_antalya.png)](https://raw.githubusercontent.com/p2h8ff6mfb-byte/tjk-yaris-veri/tablo/2026-12-22_antalya.png)
 
+**Altılı için ayak genişliği** (net koşuya az, belirsiz koşuya çok at)
+
+| Başlangıç | Kombinasyon | Ayaklar | Geçmişte tutma |
+|:--|--:|:--|--:|
+| 1. koşu | 96 | 6,14,1,11 / 6,5 / 8,6,1 / 1,7 / 6 / 2,4 | %5.3 |
+| 1. koşu | 216 | 6,14,1 / 6,5 / 8,6,1 / 1,7,2,10 / 6 / 2,4,6 | %8.8 |
+| 1. koşu | 432 | 6,14,1 / 6,5 / 8,6,1 / 1,7,2,10 / 6,4 / 2,4,6 | %12.6 |
+| 3. koşu | 90 | 8,6,1 / 1,7,2,10,5 / 6 / 2,4,6 / 1 / 2,12 | %5.3 |
+| 3. koşu | 240 | 8,6,1 / 1,7,2,10,5 / 6,4 / 2,4,6,5 / 1 / 2,12 | %8.8 |
+| 3. koşu | 480 | 8,6,1 / 1,7,2,10,5 / 6,4 / 2,4,6,5 / 1,4 / 2,12 | %12.6 |
+
 **1. Koşu · 17:45 · 1400 m Sentetik · Maiden/Dişi**
 
 | Model | Piyasa | Birleşik | No | At | Jokey | Güçlü yanları | Dikkat |
@@ -269,18 +291,18 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %19, hız %10, j
 
 | Model | Piyasa | Birleşik | No | At | Jokey | Güçlü yanları | Dikkat |
 |--:|--:|--:|--:|:--|:--|:--|:--|
-| %18 | %12 | %16 | 12 | NİLPERİ | M.KAYA | Jokey 97, Antr 92, Güç 88 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (R.YILDIZ yerine); jokey bu şehirde başarılı |
-| %14 | %25 | %23 | 2 | DAĞARDI | A.CEYLAN | Hız 100, Stil 91, Güç 87 | son 6 koşuda sahanın en hızlısı; bu yarıştaki 3 rakiple koştu, çoğunu geçti; jokey son 30'da 1 galibiyet |
-| %12 | %7 | %9 | 4 | DERİN DERYA **DEĞER** | U.TEMUR | Antr 99, Hız 86, Dinç 84 | jokey son 30'da 1 galibiyet; galopları son koşusundan beri bozuldu |
-| %8 | %3 | %5 | 14 | YAZGILI | F.YÜCEL | Galop 96, Pist Mes 95, Stil 88 | jokey son 30'da 1 galibiyet; galoba yarış jokeyi bindi (1 kez); K takıldı: geçmişi az |
+| %18 | %14 | %17 | 12 | NİLPERİ | M.KAYA | Jokey 97, Antr 92, Güç 88 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (R.YILDIZ yerine); jokey bu şehirde başarılı |
+| %14 | %29 | %25 | 2 | DAĞARDI | A.CEYLAN | Hız 100, Stil 91, Güç 87 | son 6 koşuda sahanın en hızlısı; bu yarıştaki 3 rakiple koştu, çoğunu geçti; jokey son 30'da 1 galibiyet |
+| %12 | %5 | %7 | 4 | DERİN DERYA **DEĞER** | U.TEMUR | Antr 99, Hız 86, Dinç 84 | jokey son 30'da 1 galibiyet; galopları son koşusundan beri bozuldu |
+| %8 | %3 | %4 | 14 | YAZGILI | F.YÜCEL | Galop 96, Pist Mes 95, Stil 88 | jokey son 30'da 1 galibiyet; galoba yarış jokeyi bindi (1 kez); K takıldı: geçmişi az |
 | %8 | %5 | %6 | 11 | MRS MALİBU | B.ÇETİN | Hız 96, Dinç 89, Kilo 87 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (A.CEYLAN yerine) |
-| %7 | %9 | %8 | 1 | BANGU | N.ŞEN | Galop 96, Antr 83, Dinç 82 | galoba yarış jokeyi bindi (2 kez), onunla daha yavaş; galopları son koşusundan beri bozuldu; dış kulvardan daha başarılı |
-| %6 | %4 | %5 | 7 | HÜMANIN GÜLÜ | B.BÜLBÜL | Orijin 99, Jokey 91, Form 82 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (H.YOLAÇICI yerine) |
-| %6 | %7 | %7 | 3 | CANFERO | O.YILDIZ | Jokey 92, Güç 89, Kulvar 87 | ilk koşusu |
-| %6 | %8 | %7 | 9 | KARUK GÜZELİ | Ç.TAŞCI | Hız 96, Dinç 92, Kilo 79 | 28 gündür galop kaydı yok; jokey son 30'da 1 galibiyet; ilk kez kapalı gözlük |
-| %4 | %16 | %8 | 13 | SARAÇLAR | M.KEÇECİ | Orijin 90, Kulvar 86 | jokey son 30'da 1 galibiyet; ilk koşusu |
+| %7 | %10 | %9 | 1 | BANGU | N.ŞEN | Galop 96, Antr 83, Dinç 82 | galoba yarış jokeyi bindi (2 kez), onunla daha yavaş; galopları son koşusundan beri bozuldu; dış kulvardan daha başarılı |
+| %6 | %5 | %5 | 7 | HÜMANIN GÜLÜ | B.BÜLBÜL | Orijin 99, Jokey 91, Form 82 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (H.YOLAÇICI yerine) |
+| %6 | %8 | %7 | 3 | CANFERO | O.YILDIZ | Jokey 92, Güç 89, Kulvar 87 | ilk koşusu |
+| %6 | %10 | %7 | 9 | KARUK GÜZELİ | Ç.TAŞCI | Hız 96, Dinç 92, Kilo 79 | 28 gündür galop kaydı yok; jokey son 30'da 1 galibiyet; ilk kez kapalı gözlük |
+| %4 | %13 | %7 | 13 | SARAÇLAR | M.KEÇECİ | Orijin 90, Kulvar 86 | jokey son 30'da 1 galibiyet; ilk koşusu |
 | %3 | %2 | %2 | 15 | YEŞİM HATUN | T.YILDIZ | Dinç 83, Form 76 | jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (H.YOLAÇICI yerine); SK takıldı: ilk kez takıyor |
-| %2 | %1 | %1 | 5 | ENDAMLITAY | M.N.SUNKAR | Form 81, Pist Mes 76 | 28 gündür galop kaydı yok; daha zayıf jokeye geçti (A.VURAL yerine); K takıldı: ilk kez takıyor |
+| %2 | %2 | %1 | 5 | ENDAMLITAY | M.N.SUNKAR | Form 81, Pist Mes 76 | 28 gündür galop kaydı yok; daha zayıf jokeye geçti (A.VURAL yerine); K takıldı: ilk kez takıyor |
 | %2 | %2 | %1 | 8 | İVECEN | Y.GÖKÇE | Dinç 80, Kilo 79, Form 78 | 28 gündür galop kaydı yok; daha iyi jokeye geçti (İ.S.SÖĞÜT yerine); GKR takıldı: geçmişi az |
 | %2 | %1 | %1 | 6 | GÜLENYAR | C.YILDIRIM | Orijin 98 | jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (İ.KATAR yerine); galopları son koşusundan beri bozuldu |
 | %2 | %1 | %1 | 10 | LADY HELLA | A.VURAL | Pist Mes 85 | 28 gündür galop kaydı yok; GKR takıldı: ilk kez takıyor |
