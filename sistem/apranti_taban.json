@@ -1,0 +1,678 @@
+{
+"binici": {
+"ADEM CEYLAN": {
+"adlar": [
+"A.CEYLAN"
+],
+"sinir": 150,
+"toplam": 87,
+"yaklasik": true
+},
+"AHMET HASAN BAYAR": {
+"adlar": [
+"A.H.BAYAR"
+],
+"binis": 739,
+"galibiyet": 57,
+"mezun": "2025-10-29",
+"sinir": 150
+},
+"ALİ MEHDİ ALTIN": {
+"adlar": [
+"A.MEH.ALTIN",
+"A.MEHDİ ALTIN"
+],
+"binis": 188,
+"galibiyet": 10,
+"mezun": "2026-07-05",
+"sinir": 150
+},
+"ALİ YILDIZ": {
+"adlar": [
+"A.YILDIZ"
+],
+"binis": 5272,
+"galibiyet": 679,
+"mezun": "2023-03-18",
+"sinir": 150
+},
+"ALİ ŞENBAHAR": {
+"adlar": [
+"A.ŞENBAHAR"
+],
+"binis": 112,
+"galibiyet": 3,
+"mezun": "2024-06-12",
+"sinir": 150
+},
+"ALİBERK METİN": {
+"adlar": [
+"A.METİN"
+],
+"sinir": 150,
+"toplam": 5,
+"yaklasik": false
+},
+"ATA STANISLAV AKSOY": {
+"adlar": [
+"A.S.AKSOY"
+],
+"sinir": 150,
+"toplam": 0,
+"yaklasik": false
+},
+"ATAKAN VURAL": {
+"adlar": [
+"A.VURAL"
+],
+"sinir": 210,
+"toplam": 2,
+"yaklasik": false
+},
+"AZİZ AKDEMİR": {
+"adlar": [
+"A.AKDEMİR"
+],
+"binis": 1783,
+"galibiyet": 185,
+"mezun": "2024-08-03",
+"sinir": 150
+},
+"BAHADIR ATALAY": {
+"adlar": [
+"B.ATALAY"
+],
+"sinir": 210,
+"toplam": 0,
+"yaklasik": false
+},
+"BARAN ÇETİN": {
+"adlar": [
+"B.ÇETİN"
+],
+"sinir": 210,
+"toplam": 7,
+"yaklasik": false
+},
+"BERAT KELEŞOĞLU": {
+"adlar": [
+"B.KELEŞOĞLU"
+],
+"sinir": 150,
+"toplam": 1,
+"yaklasik": false
+},
+"BERKAN ÇIĞLA": {
+"adlar": [
+"B.ÇIĞLA"
+],
+"sinir": 150,
+"toplam": 115,
+"yaklasik": true
+},
+"BERKANT GÖKÇE": {
+"adlar": [
+"BERK.GÖKÇE"
+],
+"sinir": 150,
+"toplam": 119,
+"yaklasik": true
+},
+"BERKAY BÜLBÜL": {
+"adlar": [
+"B.BÜLBÜL"
+],
+"sinir": 150,
+"toplam": 62,
+"yaklasik": false
+},
+"BURAK BAGUÇ": {
+"adlar": [
+"B.BAGUÇ"
+],
+"sinir": 210,
+"toplam": 3,
+"yaklasik": false
+},
+"BURAK KARAGÖZ": {
+"adlar": [
+"B.KARAGÖZ"
+],
+"sinir": 210,
+"toplam": 1,
+"yaklasik": false
+},
+"BURHAN SARIDAL": {
+"adlar": [
+"B.SARIDAL"
+],
+"sinir": 150,
+"toplam": 106,
+"yaklasik": true
+},
+"CEMAL PASO": {
+"adlar": [
+"C.PASO"
+],
+"binis": 660,
+"galibiyet": 31,
+"mezun": "2024-10-15",
+"sinir": 150
+},
+"EFE ALİ BAKICI": {
+"adlar": [
+"E.ALİ BAKICI"
+],
+"sinir": 210,
+"toplam": 0,
+"yaklasik": false
+},
+"EMRE AKKILIÇ": {
+"adlar": [
+"E.AKKILIÇ"
+],
+"binis": 226,
+"galibiyet": 13,
+"mezun": "2026-02-23",
+"sinir": 150
+},
+"EMRULLAH TEPE": {
+"adlar": [
+"E.TEPE"
+],
+"sinir": 150,
+"toplam": 3,
+"yaklasik": false
+},
+"ENES ATLAMAZ": {
+"adlar": [
+"E.ATLAMAZ",
+"ENES ATLAMAZ"
+],
+"sinir": 150,
+"toplam": 54,
+"yaklasik": false
+},
+"ENES BOZDAĞ": {
+"adlar": [
+"E.BOZDAĞ"
+],
+"binis": 431,
+"galibiyet": 31,
+"mezun": "2025-12-17",
+"sinir": 150
+},
+"ERAY KARAGÖZ": {
+"adlar": [
+"E.KARAGÖZ"
+],
+"sinir": 210,
+"toplam": 0,
+"yaklasik": false
+},
+"ERAY ÇİZİK": {
+"adlar": [
+"E.ÇİZİK"
+],
+"binis": 2196,
+"galibiyet": 243,
+"mezun": "2023-12-07",
+"sinir": 150
+},
+"EREN DURSUN ÖKTEN": {
+"adlar": [
+"E.D.ÖKTEN"
+],
+"sinir": 150,
+"toplam": 74,
+"yaklasik": true
+},
+"EREN KADİRLER": {
+"adlar": [
+"E.KADİRLER"
+],
+"sinir": 150,
+"toplam": 131,
+"yaklasik": true
+},
+"ERTUĞRUL CANKILIÇ": {
+"adlar": [
+"ER.CANKILIÇ"
+],
+"binis": 21,
+"galibiyet": 3,
+"mezun": "2026-11-29",
+"sinir": 150
+},
+"FATİH SULTAN MEHMET SANSAR": {
+"adlar": [
+"F.S.M.SANSAR"
+],
+"binis": 597,
+"galibiyet": 38,
+"mezun": "2025-12-23",
+"sinir": 150
+},
+"FERHAT YÜCEL": {
+"adlar": [
+"F.YÜCEL"
+],
+"sinir": 210,
+"toplam": 5,
+"yaklasik": false
+},
+"FURKAN ÇELİK": {
+"adlar": [
+"F.ÇELİK",
+"FURKAN ÇELİK"
+],
+"sinir": 150,
+"toplam": 0,
+"yaklasik": false
+},
+"FURKAN ÇETİN": {
+"adlar": [
+"F.ÇETİN"
+],
+"sinir": 150,
+"toplam": 92,
+"yaklasik": true
+},
+"HAKİM YÖNDEN": {
+"adlar": [
+"H.YÖNDEN"
+],
+"sinir": 210,
+"toplam": 8,
+"yaklasik": false
+},
+"HALİL YOLAÇICI": {
+"adlar": [
+"H.YOLAÇICI"
+],
+"sinir": 150,
+"toplam": 88,
+"yaklasik": true
+},
+"HALİM YİĞİT ÜNVER": {
+"adlar": [
+"H.Y.ÜNVER",
+"H.YİĞİT ÜNVER"
+],
+"sinir": 150,
+"toplam": 2,
+"yaklasik": false
+},
+"HALİT AVCI": {
+"adlar": [
+"HAL.AVCI"
+],
+"sinir": 210,
+"toplam": 0,
+"yaklasik": false
+},
+"HİKMET SARIDAL": {
+"adlar": [
+"H.SARIDAL"
+],
+"binis": 346,
+"galibiyet": 12,
+"mezun": "2023-04-24",
+"sinir": 150
+},
+"KAANCAN GÖKÇE": {
+"adlar": [
+"K.GÖKÇE"
+],
+"sinir": 150,
+"toplam": 122,
+"yaklasik": true
+},
+"KADİR DEMİREL": {
+"adlar": [
+"K.DEMİREL"
+],
+"sinir": 150,
+"toplam": 112,
+"yaklasik": true
+},
+"KEREM CAN ABİŞ": {
+"adlar": [
+"K.C.ABİŞ"
+],
+"sinir": 210,
+"toplam": 7,
+"yaklasik": false
+},
+"KÜRŞAT YILMAZ": {
+"adlar": [
+"K.YILMAZ"
+],
+"sinir": 150,
+"toplam": 99,
+"yaklasik": true
+},
+"MEHMET ALİ AKGÖBEK": {
+"adlar": [
+"M.A.AKGÖBEK",
+"M.ALİ AKGÖBEK"
+],
+"binis": 320,
+"galibiyet": 11,
+"mezun": "2026-05-28",
+"sinir": 150
+},
+"MEHMET ALİ ALTUNDAĞ": {
+"adlar": [
+"M.A.ALTUNDAĞ"
+],
+"sinir": 210,
+"toplam": 0,
+"yaklasik": false
+},
+"MEHMET ALİ AYDIN": {
+"adlar": [
+"M.A.AYDIN"
+],
+"sinir": 150,
+"toplam": 0,
+"yaklasik": false
+},
+"MEHMET FATİH KAYA": {
+"adlar": [
+"M.F.KAYA"
+],
+"sinir": 210,
+"toplam": 6,
+"yaklasik": false
+},
+"MEHMET GÖMEÇ": {
+"adlar": [
+"M.GÖMEÇ"
+],
+"sinir": 210,
+"toplam": 0,
+"yaklasik": false
+},
+"MEHMET HARUN KAYACAN": {
+"adlar": [
+"M.H.KAYACAN"
+],
+"sinir": 210,
+"toplam": 0,
+"yaklasik": false
+},
+"MEHMET KIYAK": {
+"adlar": [
+"M.KIYAK"
+],
+"sinir": 150,
+"toplam": 92,
+"yaklasik": true
+},
+"MEHMET NURİ SUNKAR": {
+"adlar": [
+"M.N.SUNKAR"
+],
+"binis": 549,
+"galibiyet": 33,
+"mezun": "2025-04-06",
+"sinir": 150
+},
+"MEHMET TAHA COŞKUN": {
+"adlar": [
+"M.T.COŞKUN"
+],
+"sinir": 210,
+"toplam": 37,
+"yaklasik": false
+},
+"MEHMET TİBET MURTOĞLU": {
+"adlar": [
+"M.T.MURTOĞLU"
+],
+"sinir": 210,
+"toplam": 3,
+"yaklasik": false
+},
+"MEHMET ÇELİK": {
+"adlar": [
+"M.ÇELİK",
+"MEH.ÇELİK"
+],
+"sinir": 210,
+"toplam": 10,
+"yaklasik": false
+},
+"MEHMET ŞAKİR": {
+"adlar": [
+"M.ŞAKİR"
+],
+"sinir": 150,
+"toplam": 130,
+"yaklasik": true
+},
+"METİN MERT KARABULUT": {
+"adlar": [
+"M.M.KARABULUT",
+"M.MERT KARABULUT"
+],
+"sinir": 150,
+"toplam": 6,
+"yaklasik": false
+},
+"MUHAMMED BARAN SUBAŞI": {
+"adlar": [
+"M.B.SUBAŞI"
+],
+"sinir": 210,
+"toplam": 0,
+"yaklasik": false
+},
+"MUHAMMED BARAN ÇAKMAK": {
+"adlar": [
+"M.B.ÇAKMAK"
+],
+"sinir": 150,
+"toplam": 132,
+"yaklasik": true
+},
+"MUHAMMET TALHA ERTAL": {
+"adlar": [
+"M.T.ERTAL"
+],
+"sinir": 210,
+"toplam": 0,
+"yaklasik": false
+},
+"MUSTAFA IŞIK": {
+"adlar": [
+"M.IŞIK"
+],
+"binis": 282,
+"galibiyet": 19,
+"mezun": "2026-02-11",
+"sinir": 150
+},
+"MUSTAFA TEKPETEK": {
+"adlar": [
+"M.TEKPETEK"
+],
+"sinir": 210,
+"toplam": 5,
+"yaklasik": false
+},
+"RECEP KETME": {
+"adlar": [
+"R.KETME"
+],
+"sinir": 150,
+"toplam": 109,
+"yaklasik": true
+},
+"ROBİN BORAN DÜNDAR": {
+"adlar": [
+"R.B.DÜNDAR",
+"R.BORAN DÜNDAR"
+],
+"sinir": 150,
+"toplam": 3,
+"yaklasik": false
+},
+"ROJHAT KURT": {
+"adlar": [
+"R.KURT"
+],
+"sinir": 210,
+"toplam": 11,
+"yaklasik": false
+},
+"RÜZGAR YILDIZ": {
+"adlar": [
+"R.YILDIZ"
+],
+"sinir": 210,
+"toplam": 11,
+"yaklasik": false
+},
+"SALİH ÇELİK": {
+"adlar": [
+"SAL.ÇELİK",
+"SALİH ÇELİK"
+],
+"binis": 1226,
+"galibiyet": 119,
+"mezun": "2025-10-12",
+"sinir": 150
+},
+"SAMETCAN YAZICIOĞLU": {
+"adlar": [
+"S.YAZICIOĞLU"
+],
+"sinir": 210,
+"toplam": 2,
+"yaklasik": false
+},
+"SERHAT ÇELİK": {
+"adlar": [
+"SERH.ÇELİK",
+"SERHAT ÇELİK"
+],
+"sinir": 210,
+"toplam": 50,
+"yaklasik": false
+},
+"SERKAN YILDIZ": {
+"adlar": [
+"SER.YILDIZ"
+],
+"sinir": 150,
+"toplam": 135,
+"yaklasik": true
+},
+"YASİN ŞEREF GÜMÜŞ": {
+"adlar": [
+"Y.Ş.GÜMÜŞ"
+],
+"sinir": 210,
+"toplam": 17,
+"yaklasik": false
+},
+"YUNUS ÇELİKBAŞ": {
+"adlar": [
+"Y.ÇELİKBAŞ"
+],
+"binis": 537,
+"galibiyet": 16,
+"mezun": "2025-11-12",
+"sinir": 150
+},
+"YUSUF TALHA AKKAYA": {
+"adlar": [
+"Y.T.AKKAYA",
+"Y.TALHA AKKAYA"
+],
+"sinir": 150,
+"toplam": 1,
+"yaklasik": false
+},
+"YİĞİT ASLAN": {
+"adlar": [
+"Y.ASLAN"
+],
+"sinir": 150,
+"toplam": 0,
+"yaklasik": false
+},
+"YİĞİTCAN GÖKÇE": {
+"adlar": [
+"Y.GÖKÇE"
+],
+"sinir": 210,
+"toplam": 123,
+"yaklasik": true
+},
+"ZÜLFÜKAR AYDOĞDİ": {
+"adlar": [
+"ZÜL.AYDOĞDİ"
+],
+"sinir": 210,
+"toplam": 1,
+"yaklasik": false
+},
+"ZÜLFÜKAR KARABULUT": {
+"adlar": [
+"Z.KARABULUT"
+],
+"binis": 22,
+"galibiyet": 1,
+"mezun": "2026-11-04",
+"sinir": 150
+},
+"ÇETİN CANPOLAT": {
+"adlar": [
+"Ç.CANPOLAT"
+],
+"sinir": 150,
+"toplam": 88,
+"yaklasik": true
+},
+"ÖMER FARUK ÖZEN": {
+"adlar": [
+"Ö.F.ÖZEN",
+"Ö.FARUK ÖZEN"
+],
+"binis": 75,
+"galibiyet": 1,
+"mezun": "2026-11-23",
+"sinir": 150
+},
+"ÖMER METE EKER": {
+"adlar": [
+"Ö.M.EKER"
+],
+"sinir": 210,
+"toplam": 0,
+"yaklasik": false
+},
+"İBRAHİM SEFA SÖĞÜT": {
+"adlar": [
+"İ.S.SÖĞÜT"
+],
+"binis": 472,
+"galibiyet": 15,
+"mezun": "2025-08-22",
+"sinir": 150
+},
+"İSMAİL YILDIRIM": {
+"adlar": [
+"İS.YILDIRIM",
+"İSM.YILDIRIM"
+],
+"sinir": 150,
+"toplam": 132,
+"yaklasik": true
+}
+},
+"son": "2026-12-22"
+}

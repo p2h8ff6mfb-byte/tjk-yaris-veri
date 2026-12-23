@@ -31,7 +31,7 @@ def tablo_md(d, P, pay, guncelleme: str, ozet_metin: str, resimler: set) -> str:
                 iyi = sorted(((P.at[i, k], a) for a, k in KOLON if P.at[i, k] >= 75 and pay.get(k, 0) >= 2), reverse=True)[:3]
                 at = r["at"] + (f" **{r.etiket}**" if r.etiket else "")
                 s.append(f"| {yuzde(r.q)} | {yuzde(r.pm)} | {yuzde(r.qb)} | {int(r.no)} | {at} | {r.jok or ''} | {', '.join(f'{a} {v:.0f}' for v, a in iyi)} | "
-                         f"{'; '.join(m for _, m in r['not'][:3])} |")
+                         f"{'; '.join(([f'**{r.jnot}**'] if r.jnot else []) + [m for _, m in r['not'][:3]])} |")
             ik = deger_ikilileri(g)
             if ik:
                 s += ["", "Değer ikilisi (deneme, kanıtlanmış değil): " + ", ".join(f"{x['no'][0]}-{x['no'][1]} (%{100 * x['sans']:.0f})" for x in ik)]

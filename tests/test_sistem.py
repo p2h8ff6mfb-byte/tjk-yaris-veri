@@ -109,6 +109,23 @@ class SistemTests(unittest.TestCase):
             r = degerlendir(t + "/tahmin", t + "/s.jsonl", t + "/o.jsonl", "2026-12-02")
             self.assertEqual((r[0]["kosu"], r[0]["model_ilk"], r[0]["piyasa_favori"]), (1, 1, 0))
 
+    def test_apranti_notlari(self):
+        import pandas as pd
+        from sistem.apranti import apranti_notlari
+        tb = {"son": "2026-12-01", "binici": {
+            "A": dict(adlar=["A.A"], sinir=150, toplam=138, yaklasik=True), "B": dict(adlar=["B.B"], sinir=150, toplam=120, yaklasik=True),
+            "C": dict(adlar=["C.C"], sinir=150, mezun="2026-11-20", binis=47, galibiyet=3), "D": dict(adlar=["D.D"], sinir=150, toplam=149, yaklasik=True)}}
+        gec = pd.DataFrame([("2026-12-05", "A.A", 1., True), ("2026-12-05", "C.C", 1., False), ("2026-12-05", "D.D", 1., True),
+                            ("2026-12-06", "D.D", 4., False), ("2026-12-07", "D.D", 1., False)], columns=["tarih", "jok", "order", "apr"])
+        d = pd.DataFrame([("2026-12-10", s, j, a) for s, j, a in [("14:00", "A.A", True), ("14:00", "B.B", True), ("14:00", "C.C", False),
+                          ("14:30", "C.C", False), ("15:00", "C.C", False), ("14:00", "D.D", False), ("14:00", "X", False)]], columns=["tarih", "saat", "jok", "apr"])
+        r = apranti_notlari(d, gec, tb).tolist()
+        self.assertIn("yaklaşık 11 galibiyet", r[0])
+        self.assertEqual((r[1], r[4], r[6]), ("", "", ""))
+        self.assertIn("49. koşusu, önceki 48 koşuda 4 galibiyet", r[2])
+        self.assertIn("50. koşusu", r[3])
+        self.assertIn("(06.12): jokey olarak 2. koşusu, önceki 1 koşuda 1", r[5])
+
 
 if __name__ == "__main__":
     unittest.main()
