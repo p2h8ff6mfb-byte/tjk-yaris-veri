@@ -13,22 +13,22 @@ def grup(rid):
 def sm(x,s,l):
     m=np.maximum.reduceat(x,s);e=np.exp(x-np.repeat(m,l));return e/np.repeat(np.add.reduceat(e,s),l)
 GR={
-'Hız / derece':['hiz1','hiz3','hiz_en','hiz6','hiz_yon','hiz_kosul','hiz3_f','hiz_en_f','hiz6_f'],
-'Form (son koşular)':['son1','son3','son6','kaz10','ilk3_10','form_yon','son3_f','zarar'],
+'Hız / derece':['hiz1','hiz3','hiz_en','hiz6','hiz_yon','hiz_kosul','hiz3_f','hiz_en_f','hiz6_f','hz_omur','hz_omur_en','hz_10','hz_ort5','hz_std','hz_2en','hz_agirlik','hz_yil_en','hz_yil_ort'],
+'Form (son koşular)':['son1','son3','son6','kaz10','ilk3_10','form_yon','son3_f','zarar','fk1','fk3','fk6','fk_en','gl_omur','rs_agirlik','rs3'],
 'Güç puanı (Elo)':['elo','elo_f','elo_us','n_kosu','uyum_f','uyum_us'],
 'Aynı rakiplerle geçmiş':['h2h','h2h_n'],
-'Şehir uyumu':['u_sehir','u_sehir_n','sehir_deg'],
-'Zemin + mesafe uyumu':['u_zemin','u_mesafe','u_zemmes','u_zemmes_n','mes_deg','zem_deg','u_islak'],
+'Şehir uyumu':['u_sehir','u_sehir_n','sehir_deg','hz_sehir_en','hz_sehir_ort','hz_sehir_son','hz_sehir_n'],
+'Zemin + mesafe uyumu':['u_zemin','u_mesafe','u_zemmes','u_zemmes_n','mes_deg','zem_deg','u_islak']+[f'hz_{a}_{b}' for a in ('pist','mes','pm','ayni') for b in ('en','ort','son','n')],
 'Kulvar':['st_r','st_b','start','u_kulvar','kulvar_gen'],
 'Jokey':['elo_jok','elo_jok_f','jok_kaz','j30_kaz','j30_kaz_f','j20_ust','j10_kaz','j30_bek','j_ac_binis','j_ac_gun','j_14g','jok_sehir','jok_mesafe','jok_deg','jok_fark'],
 'Jokey + at':['u_jokey','u_jokey_n'],
 'Antrenör':['elo_ant','elo_ant_f','ant_kaz','t30_kaz','t30_ust','ant_sehir','ant_mola','ant_ilk','jok_ant','u_ant'],
 'Kilo':['kilo','kilo_r','kilo_deg','kilo_kaz','kilo_net'],
-'Handikap puanı / sınıf':['hp','hp_r','hp_deg','alan_hp','alan_deg','sinif','sinif_deg'],
+'Handikap puanı / sınıf':['hp','hp_r','hp_deg','alan_hp','alan_deg','sinif','sinif_deg','hp_kaz','gl_sinif'],
 'Takı':['neq','taki_ek','taki_cik','kg_ilk','u_taki','u_taki_n'],
 'Orijin':['baba_kaz','anneba_kaz','bababa_kaz','yet_kaz','baba_zem','baba_mes','anneba_zem','anne_k','baba_islak'],
 'Sahip':['sahip_kaz','sahip_k'],
-'Dinlenme / sıklık':['ara','kgs','last20','son60'],
+'Dinlenme / sıklık':['ara','kgs','last20','son60','ara_ort','ara_fark'],
 'Yaş / cinsiyet':['ya','cin','cin_r','ya_r'],
 'Koşu stili (video)':['v_on','v_kapan','v_on_r','v_baski','v_acik'],
 'Galop':['g_n28','g_gun','g_sert','g_spr','g_jok','g_son','g_en','g_ort','g_yon','g_3art','g_kendi','g_en_f','g_son_f','g_kendi_f','gj_n','gj_son','gj_fark','gj_gen','gy_oran','gy_pist','gy_gen','g_gelisim','g_egim'],
@@ -66,6 +66,7 @@ FB=[f for f in F if f not in GR['Galop']];GF=GR['Galop']+['n_kosu','ara']
 GP=dict(num_leaves=7,min_data_in_leaf=300,lambda_l2=100)
 def merkez(d,c):return d[c]-d.groupby('rid')[c].transform('mean')
 def _t(m,d,f):return m.predict(d[f],raw_score=True)
+EGIT='2022-06-01'      # eğitimin ilk günü (2022 başı yalnız geçmiş biriktirir)
 CK=['c_'+g for g in GR if g!='Galop']
 def _grup_katki(m,d):
     c=pd.DataFrame(m.predict(d[FB],pred_contrib=True)[:,:-1],columns=FB,index=d.index)
@@ -78,7 +79,7 @@ class Makine:
         son=H.tarih.max();k=['2025-07-01','2026-02-01','2026-07-01','2026-11-01'];k=[x for x in k if x<son];k.append('9999')
         o=[]
         for a,b in zip(k,k[1:]):
-            tr=H[(H.tarih>='2023-08-15')&(H.tarih<a)];te=H[(H.tarih>=a)&(H.tarih<b)].copy();m=egitPL(tr,FB,turlar);te['x']=_t(m,te,FB);te['x']=merkez(te,'x');te['dd']=_t(_derin(tr.reset_index(drop=True)),te,FB);te['dd']=merkez(te,'dd')-te.x;te=pd.concat([te,_grup_katki(m,te)],axis=1);o.append(te)
+            tr=H[(H.tarih>=EGIT)&(H.tarih<a)];te=H[(H.tarih>=a)&(H.tarih<b)].copy();m=egitPL(tr,FB,turlar);te['x']=_t(m,te,FB);te['x']=merkez(te,'x');te['dd']=_t(_derin(tr.reset_index(drop=True)),te,FB);te['dd']=merkez(te,'dd')-te.x;te=pd.concat([te,_grup_katki(m,te)],axis=1);o.append(te)
         O=pd.concat(o,ignore_index=True)
         ay=pd.to_numeric(O.tarih.str[5:7])%2;O['gx']=0.
         gv=O.tarih>='2026-02-01'     # galop kaydı bu tarihten sonra var
@@ -86,7 +87,7 @@ class Makine:
         O['gx']=merkez(O,'gx');self.ksd=self._kat(O).std();self._agirlik(O);O['xg']=self._birlestir(O,O[CK],O.gx);self.olcek=float(benter(O,['xg'])[0]);self.b_ganyan=benter(O,['lp','xg'])
         A=O[(O.agf>0)&(O.groupby('rid').agf.transform(lambda s:(s>0).mean())==1)].copy();ek=A.groupby(['rid','agf','ekuri'])['at'].transform('size').where(A.ekuri>0,1)
         A['la']=np.log(A.agf/ek);self.b_agf=benter(A,['la','xg']);self.oos=O
-        self.g=egitPL(O[gv].reset_index(drop=True),GF,120,off='x',params=GP);T=H[H.tarih>='2023-08-15'];self.m=[egitPL(T,FB,turlar,seed=s) for s in (1,2)];self.md=_derin(T.reset_index(drop=True))
+        self.g=egitPL(O[gv].reset_index(drop=True),GF,120,off='x',params=GP);T=H[H.tarih>=EGIT];self.m=[egitPL(T,FB,turlar,seed=s) for s in (1,2)];self.md=_derin(T.reset_index(drop=True))
         R=H[H.tarih>=(pd.Timestamp(son)-pd.Timedelta(days=240)).strftime('%Y-%m-%d')];K=self.katki(R);K=K-K.groupby(R.rid.values).transform('mean');self.ref={c:np.sort(K[c].values) for c in K};sd=K.std();self.pay=(100*sd/sd.sum()).to_dict()
         return self
     def _kat(self,d):

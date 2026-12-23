@@ -128,6 +128,32 @@ class SistemTests(unittest.TestCase):
         self.assertIn("50. koşusu", r[3])
         self.assertIn("(06.12): jokey olarak 2. koşusu, önceki 1 koşuda 1", r[5])
 
+    def test_derece_ozellik_yalniz_gecmisi_gorur(self):
+        import numpy as np
+        import pandas as pd
+        from sistem.ozellik_hiz import derece_ozellik
+        A = pd.DataFrame({"at": ["X"] * 4, "gun": [1, 10, 20, 30], "hip": "a", "pist": ["Kum", "Çim", "Kum", "Kum"], "dist": 1400., "derece": [90., 91., 89., np.nan],
+                          "hiz": [1., -1., 3., np.nan], "order": [2., 5., 1., np.nan], "rid": list("abcd"), "hp": 50., "sinif": 1., "_rs": [.1, -.2, .3, np.nan]})
+        r = derece_ozellik(A)
+        self.assertTrue(np.isnan(r.hz_omur[0]))
+        self.assertAlmostEqual(r.hz_omur[3], 1.0)
+        self.assertAlmostEqual(r.hz_pist_ort[3], 2.0)
+        self.assertEqual(r.hz_pist_en[1:].tolist()[1], 1.0)
+        B = A.copy(); B.loc[3, ["hiz", "order", "derece", "_rs"]] = [9., 1., 80., 1.]
+        pd.testing.assert_series_equal(derece_ozellik(B).loc[3], r.loc[3])       # bugünün sonucu bugünü etkilemez
+
+    def test_eski_sonuc_okuma(self):
+        import csv, gzip
+        from sistem.eski import oku
+        with tempfile.TemporaryDirectory() as t:
+            with gzip.open(t + "/2022-07.csv.gz", "wt", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows(["tarih hip kosu saat baslik hava sira at st jokey sahip_ant hnd ganyan agf derece fark".split(),
+                    ["2022-07-10", "izmir", "2", "14:30", "ANAVARZA|G 3|₺2.677|4+A|1300 Kum - Normal|₺2.677|1300 Kum - Normal|Sonuçlandı|ANAVARZA|G 3|4+A", "", "1",
+                     "(|8|)|TATLIÇAĞ|5y a k|KG|K|DB|ALTAHA|/|TÜKENMEZ|E.KADİRLER", "ST|2", "5y a k|KG|K|DB|E.KADİRLER|51|Kg|+1|(AP)|(AP)|51|Kg|+1", "D.BURAN|/|R.COŞKUN", "Hnd.|42", "Ganyan|-", "AGF|%|14.96|(|3|)", "Derece|1.24.16", "Fark|BY"]])
+            r = oku(t).iloc[0]
+        self.assertEqual((r["at"], r.no, r["eq"], r.baba, r.anne, r.jok, r.apr, r.kilo), ("TATLIÇAĞ", 8, "KG K DB", "ALTAHA", "TÜKENMEZ", "E.KADİRLER", True, 51.0))
+        self.assertEqual((r.dist, r.pist, r.grp, r.tip, r.derece, r.agf, r.ant), (1300.0, "Kum", "4 ve Yukarı Araplar", "ANAVARZA G 3", 84.16, 14.96, "R.COŞKUN"))
+
 
 if __name__ == "__main__":
     unittest.main()

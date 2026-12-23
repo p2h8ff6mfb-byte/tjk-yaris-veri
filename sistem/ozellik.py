@@ -172,4 +172,6 @@ def ozellik(A, S):   # A: ham tablo (+ bugünün programı), S: tjk-sistem/data
     A['uyum']=A.elo+.6*(A.u_sehir+A.u_zemmes+A.u_zemin)+1.*A.elo_jok;A['uyum_f']=A.uyum-A.groupby('rid').uyum.transform('mean');A['uyum_us']=A.uyum-A.groupby('rid').uyum.transform('max')
     A['elo_us']=A.elo-gr.elo.transform('max');A['_rs']=RS
     from .ozellik_ek import ek_ozellik
-    return ek_ozellik(A,S)
+    from .ozellik_hiz import derece_ozellik
+    A=ek_ozellik(A,S)
+    return pd.concat([A,derece_ozellik(A)],axis=1)

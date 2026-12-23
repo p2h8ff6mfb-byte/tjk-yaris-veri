@@ -76,7 +76,7 @@ def zenginlestir(d, P, gec, src):
     J = {j: x for j, x in gec[gec.jok.isin(d.jok)].groupby("jok")}
     R = d.groupby("rid")
     sira = lambda c, buyuk=True: R[c].rank(ascending=not buyuk, method="min")
-    hiz1, on1, kul1, kulson, gal1 = sira("hiz_en"), sira("v_on"), sira("kulvar_gen"), sira("kulvar_gen", False), sira("g_en")
+    ort1, hiz1, on1, kul1, kulson, gal1 = sira("hz_agirlik"), sira("hiz_en"), sira("v_on"), sira("kulvar_gen"), sira("kulvar_gen", False), sira("g_en")
     cogu = lambda m: m.groupby(d.rid).transform('mean') <= .5      # sahanın yarısından çoğu için geçerliyse ayrıntı değildir
     inen, cikan = (d.alan_deg <= -8), (d.alan_deg >= 8)
     inen, cikan = inen & cogu(inen), cikan & cogu(cikan)
@@ -116,7 +116,9 @@ def zenginlestir(d, P, gec, src):
         o["tket"] = taki_etkisi(h, o["tek"], o["tcik"])
         n = []          # (ağırlık, işaret, metin)
         ek = lambda k, s, m: n.append((k, s, m))
-        if hiz1[i] == 1: ek(9, 1, "son 6 koşuda sahanın en hızlısı")
+        # ortalama hız, tek iyi dereceden daha belirleyici (24 Aralık ölçümü)
+        if ort1[i] == 1: ek(10, 1, "ortalama hızı sahanın en iyisi" + (", en iyi derecesi de" if hiz1[i] == 1 else ""))
+        elif hiz1[i] == 1: ek(6, 1, "son 6 koşuda tek en iyi derece onun, ortalaması değil")
         if r.v_on_r > .25: ek(9 if on1[i] == 1 else 7, 1, "önde koşuyor" + (", tek kaçak" if on1[i] == 1 and r.v_acik > .15 else ""))
         if r.v_on_r < -.25: ek(5, -1, "hep geriden geliyor")
         if o["j30"] is not None and o["j30"] >= 7: ek(6, 1, f"jokey son 30'da {o['j30']} galibiyet")

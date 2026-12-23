@@ -31,7 +31,7 @@ def birlestir(eski: dict, yeni: dict) -> dict:
 def makine_al(yol: str, hist):
     """Geçmiş ve kod değişmediyse saklanan modeli kullan; değiştiyse None (yeniden eğitilir)."""
     kod = hashlib.md5(b"".join(open(os.path.join(os.path.dirname(__file__), f), "rb").read()
-                               for f in ("gecmis.py", "ozellik.py", "ozellik_ek.py", "model.py"))).hexdigest()
+                               for f in ("gecmis.py", "ozellik.py", "ozellik_ek.py", "ozellik_hiz.py", "eski.py", "model.py"))).hexdigest()
     son = hist.tail(3000)
     imza = (kod, len(hist), hist.tarih.max(), int(hist.order.notna().sum()), float(son.ganyan.sum()))
     try:
@@ -62,7 +62,7 @@ def main():
     ikili_yolu = os.path.join(a.veri, "ikili-olcum.jsonl")
     ikili_olc(klasor, a.src, ikili_yolu)
     metin, zaman = ozet(olcum_yolu) + " " + ikili_ozet(ikili_yolu), simdi.strftime("%d.%m.%Y %H:%M")
-    hist = build_history(a.src)
+    hist = build_history(a.src, os.path.join(a.veri, "gecmis"))
     print("geçmiş:", len(hist), "at kaydı,", hist.rid.nunique(), "koşu,", hist.tarih.min(), "->", hist.tarih.max())
     programlar = load_programs(sayfalar)
     bitmis = set() if a.gun else {d for d, _ in sonuclar(sayfalar) if d < bugun}

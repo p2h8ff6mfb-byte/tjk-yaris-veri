@@ -18,7 +18,7 @@ def sn(x):
     return np.nan if not m else int(m.group(1) or 0)*60+int(m.group(2))+int(m.group(3))/100
 
 
-def build_history(src: str) -> pd.DataFrame:
+def build_history(src: str, eski: str | None = None) -> pd.DataFrame:
     S = os.path.join(src, "data")
     rows = []
     for f in sorted(glob.glob(S+'/atyarisi/*.json.gz')):
@@ -50,6 +50,9 @@ def build_history(src: str) -> pd.DataFrame:
         P=pd.concat([pd.read_csv(f) for f in PF]).rename(columns={'hipodrom':'hip','antrenor':'ant_p','sahip':'sahip_p'})[['tarih','hip','kosu','no','ant_p','sahip_p']].drop_duplicates(['tarih','hip','kosu','no'])
         A=A.merge(P,on=['tarih','hip','kosu','no'],how='left');A['ant_guncel']=A.ant
         son=A.tarih>='2026-11-01';A['ant']=A.ant_p.where(A.ant_p.notna(),A.ant.where(son));A['sahip']=A.sahip_p.where(A.sahip_p.notna(),A.sahip.where(son));A=A.drop(columns=['ant_p','sahip_p'])
+    if eski:
+        from .eski import ekle
+        A=ekle(A,eski)
     A['rid']=A.tarih+'|'+A.hip+'|'+A.kosu.astype(int).astype(str)
     V=[]
     for f in glob.glob(S+'/video_seyir/20*.json'):
