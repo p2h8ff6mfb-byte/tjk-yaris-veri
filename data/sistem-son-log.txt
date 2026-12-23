@@ -54,7 +54,7 @@ Collecting tzdata (from python-dateutil>=2.9.0->pandas)
 Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
 Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
 Downloading psycopg_binary-3.3.10-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 187.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 140.0 MB/s  0:00:00
 Downloading pypdf-6.21.4-py3-none-any.whl (410 kB)
 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
@@ -62,19 +62,19 @@ Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_2
 Downloading idna-3.22-py3-none-any.whl (70 kB)
 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
 Downloading pandas-3.1.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 330.3 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 145.0 MB/s  0:00:00
 Downloading numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 336.5 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 98.8 MB/s  0:00:00
 Downloading scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 229.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 108.8 MB/s  0:00:00
 Downloading lightgbm-4.7.0-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.5 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 220.9 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 123.1 MB/s  0:00:00
 Downloading playwright-1.66.1-py3-none-manylinux1_x86_64.whl (54.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 54.8/54.8 MB 184.4 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 54.8/54.8 MB 138.5 MB/s  0:00:00
 Downloading greenlet-3.5.6-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (623 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 623.8/623.8 kB 94.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 623.8/623.8 kB 124.6 MB/s  0:00:00
 Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 194.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 154.0 MB/s  0:00:00
 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
 Downloading narwhals-2.31.0-py3-none-any.whl (510 kB)
 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
@@ -84,8 +84,8 @@ Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
 Building wheels for collected packages: tjk-yaris-veri
   Building editable for tjk-yaris-veri (pyproject.toml): started
   Building editable for tjk-yaris-veri (pyproject.toml): finished with status 'done'
-  Created wheel for tjk-yaris-veri: filename=tjk_yaris_veri-0.2.0-0.editable-py3-none-any.whl size=1654 sha256=69e34a7557fa2a14a6fc13cdf7af788d9c9b6083d65b0b8c2ff8c0c09fe8edc2
-  Stored in directory: /tmp/pip-ephem-wheel-cache-i9iaf5yu/wheels/2a/c8/7c/e38aa9ec251657a66a10338c1406f5621093c53bc28c671c75
+  Created wheel for tjk-yaris-veri: filename=tjk_yaris_veri-0.2.0-0.editable-py3-none-any.whl size=1654 sha256=f3a47c0249f373599a977033ab84162edbea16b63924f79e489b850b17d776d7
+  Stored in directory: /tmp/pip-ephem-wheel-cache-030vlybr/wheels/2a/c8/7c/e38aa9ec251657a66a10338c1406f5621093c53bc28c671c75
 Successfully built tjk-yaris-veri
 Installing collected packages: urllib3, tzdata, typing-extensions, soupsieve, python-dotenv, pypdf, psycopg-binary, psycopg, pillow, numpy, narwhals, idna, greenlet, charset_normalizer, certifi, scipy, requests, python-dateutil, playwright, beautifulsoup4, tjk-yaris-veri, pandas, lightgbm
 
@@ -101,9 +101,9 @@ Successfully installed beautifulsoup4-4.15.0 certifi-2026.11.20 charset_normaliz
 Cloning into '_src'...
 2026-12-21.json.gz
 2026-12-22.json.gz
-ölçülen yeni gün-hipodrom: 2
+ölçülen yeni gün-hipodrom: 0
 geçmiş: 243360 at kaydı, 25035 koşu, 2023-01-01 -> 2026-12-22
-model: yeniden eğitiliyor
+model: saklanan kullanılıyor
 etken çarpanları: {'Hız / derece': 1.0, 'Form (son koşular)': 0.89, 'Güç puanı (Elo)': 1.03, 'Aynı rakiplerle geçmiş': 1.05, 'Şehir uyumu': 1.18, 'Zemin + mesafe uyumu': 1.1, 'Kulvar': 1.1, 'Jokey': 1.1, 'Jokey + at': 0.98, 'Antrenör': 0.94, 'Kilo': 1.06, 'Handikap puanı / sınıf': 1.04, 'Takı': 1.04, 'Orijin': 1.24, 'Sahip': 1.09, 'Dinlenme / sıklık': 0.94, 'Yaş / cinsiyet': 1.0, 'Koşu stili (video)': 1.1, 'Galop': 1.02}
 düzeltme katı: {'dk': 0.03, 'dk_ks': -0.059, 'cin_mev': 0.07, 'v_on_r': 0.059, 'tk_gen': 0.017}
 ikinci modelin payı: 0.59
