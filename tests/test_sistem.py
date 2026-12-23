@@ -122,6 +122,8 @@ class SistemTests(unittest.TestCase):
         r = apranti_notlari(d, gec, tb).tolist()
         self.assertIn("yaklaşık 11 galibiyet", r[0])
         self.assertEqual((r[1], r[4], r[6]), ("", "", ""))
+        from sistem.apranti import ad_yaz
+        self.assertEqual([ad_yaz(x) for x in d.itertuples()][1:3], ["AP B.B", "C.C"])
         self.assertIn("49. koşusu, önceki 48 koşuda 4 galibiyet", r[2])
         self.assertIn("50. koşusu", r[3])
         self.assertIn("(06.12): jokey olarak 2. koşusu, önceki 1 koşuda 1", r[5])

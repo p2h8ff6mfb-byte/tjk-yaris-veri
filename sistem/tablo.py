@@ -6,7 +6,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from .apranti import apranti_notlari
+from .apranti import ad_yaz, apranti_notlari
 from .ikili import deger_ikilileri
 from .ozellik_ek import jokey_eslesir
 
@@ -211,7 +211,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "<b>Nasıl okunur?</b> Model = tüm etkenlerin birleşiminden kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF veya ganyan. Birleşik = ikisi birlikte. "
          "Etken puanları 0-100: 50 orta, yüksek iyi. Başlığın altındaki yüzde, o etkenin modeldeki etki payıdır, yani her etken aynı ağırlıkta değildir. "
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil. Kulvar: iç ve dış yarıdan galibiyet/koşu. "
-         "Koyu etiketler: <b>BANKO</b> model 1. ve en az %45; <b>SÜRPRİZ</b> model ilk 2, piyasa 5. veya gerisi; <b>DEĞER</b> model ilk 3 ve piyasanın 1,5 katı; <b>GİZLİ</b> model 4-6. sırada ama 5+ etkeni çok yüksek ya da piyasa ilk 3'te; <b>BOMBA</b> piyasa %5 altı ama model %6+. <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 15 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez.</div>",
+         "Koyu etiketler: <b>BANKO</b> model 1. ve en az %45; <b>SÜRPRİZ</b> model ilk 2, piyasa 5. veya gerisi; <b>DEĞER</b> model ilk 3 ve piyasanın 1,5 katı; <b>GİZLİ</b> model 4-6. sırada ama 5+ etkeni çok yüksek ya da piyasa ilk 3'te; <b>BOMBA</b> piyasa %5 altı ama model %6+. <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     for kosu, g in x.groupby("kosu"):
         g = g.sort_values("q", ascending=False)
@@ -245,7 +245,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
             iv = lambda v: "" if v != v else f"{v:g}"
             s.append(f"<tr><td>{f'<span class=\"et {r.etiket}\">{r.etiket}</span>' if r.etiket else ''}</td><td><b>{int(r.no)}</b></td><td class='a'>{e(r['at'])}<small>{e(str(r.baba or ''))}"
                      f"{' / ' + e(str(r.anneba)) if isinstance(r.anneba, str) else ''} · {e(str(r.yas))}</small></td><td class='mod'>{yuzde(r.q)}</td><td>{yuzde(r.pm)}</td><td><b>{yuzde(r.qb)}</b></td>"
-                     f"<td>{iv(r.kilo)}{kd}</td><td><b>{iv(r.start)}</b>{kul}</td><td>{iv(r.hp)}</td><td>{iv(r.kgs)}</td><td>{r.son6_y}</td><td>{e(str(r.jok or ''))}{j30}{jn}</td><td>{r.ja}</td><td>{tkh}</td><td>{r.derece_y if 'derece_y' in g else ''}</td><td>{gal}</td>")
+                     f"<td>{iv(r.kilo)}{kd}</td><td><b>{iv(r.start)}</b>{kul}</td><td>{iv(r.hp)}</td><td>{iv(r.kgs)}</td><td>{r.son6_y}</td><td>{e(ad_yaz(r))}{j30}{jn}</td><td>{r.ja}</td><td>{tkh}</td><td>{r.derece_y if 'derece_y' in g else ''}</td><td>{gal}</td>")
             for _, k in KOLON:
                 v = P.at[i, k]
                 bos = (k == "Galop" and not r.g_n28 == r.g_n28) or (k == "Koşu stili (video)" and r.v_on != r.v_on)

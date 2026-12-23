@@ -1,6 +1,6 @@
 """Apranti bilgisi: yalnız tabloda okunacak not. Modele, etiketlere ve kuponlara GİRMEZ.
 
-İki not: yeni jokey olanın ilk 50 koşusu; jokeyliğe 15 veya daha az galibiyeti kalan apranti.
+İki not: yeni jokey olanın ilk 50 koşusu; jokeyliğe 20 veya daha az galibiyeti kalan apranti.
 Test (23 Aralık 2026): "az kaldı" etkisi kanıtlanmadı, bu yüzden puan verilmiyor.
 
 2023 öncesi galibiyetler veride yok. Toplam, kilo indiriminin düştüğü andan çıkarılıyor (yaklaşık):
@@ -19,7 +19,7 @@ import pandas as pd
 
 TABAN = os.path.join(os.path.dirname(__file__), "apranti_taban.json")
 KURAL = "2024-05-06"
-ILK_KOSU, SON_GALIBIYET = 50, 15
+ILK_KOSU, SON_GALIBIYET = 50, 20
 
 
 def _toplam(x):
@@ -89,6 +89,12 @@ def taban_uret(src):
         out[u] = kayit
     json.dump(dict(son=son, binici=out), open(TABAN, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
     return out
+
+
+def ad_yaz(r):
+    """Tabloda görünen jokey adı: aprantinin başına AP konur."""
+    ad = str(r.jok or "")
+    return "AP " + ad if ad and getattr(r, "apr", False) in (True, 1) else ad
 
 
 def apranti_notlari(d, gec, taban=None):

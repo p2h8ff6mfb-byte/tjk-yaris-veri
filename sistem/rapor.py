@@ -1,4 +1,5 @@
 """TABLO.md: telefonda GitHub'da okunacak özet; ayrıntılı bülten resim olarak bağlanır."""
+from .apranti import ad_yaz
 from .ikili import deger_ikilileri
 from .kupon import GECMIS, kuponlar
 from .tablo import HIP_AD, KOLON, yuzde
@@ -30,7 +31,7 @@ def tablo_md(d, P, pay, guncelleme: str, ozet_metin: str, resimler: set) -> str:
             for i, r in g.iterrows():
                 iyi = sorted(((P.at[i, k], a) for a, k in KOLON if P.at[i, k] >= 75 and pay.get(k, 0) >= 2), reverse=True)[:3]
                 at = r["at"] + (f" **{r.etiket}**" if r.etiket else "")
-                s.append(f"| {yuzde(r.q)} | {yuzde(r.pm)} | {yuzde(r.qb)} | {int(r.no)} | {at} | {r.jok or ''} | {', '.join(f'{a} {v:.0f}' for v, a in iyi)} | "
+                s.append(f"| {yuzde(r.q)} | {yuzde(r.pm)} | {yuzde(r.qb)} | {int(r.no)} | {at} | {ad_yaz(r)} | {', '.join(f'{a} {v:.0f}' for v, a in iyi)} | "
                          f"{'; '.join(([f'**{r.jnot}**'] if r.jnot else []) + [m for _, m in r['not'][:3]])} |")
             ik = deger_ikilileri(g)
             if ik:
