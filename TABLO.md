@@ -1,5 +1,5 @@
 # Yarış tablosu
-_Güncelleme: 23.12.2026 10:13 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
+_Güncelleme: 23.12.2026 10:25 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
 
 **Ölçüm:** Yarıştan önce verilen 16 tahminin karşılaştırması: modelin 1. seçimi %31 kazandı, kazanan %69 ilk 3'teydi. Piyasa favorisi %31, birleşik %25 (16 koşu). Kazananın ortalama model sırası 3.4. Değer ikilisi: henüz ölçülmüş koşu yok.
 
@@ -32,7 +32,7 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %19, hız %10, j
 | %35 |  |  | 3 | THIS CHARMING MAN | H.KARATAŞ | Dinç 98, Güç 98, Yaş 96 | jokey bu şehirde başarılı; bu jokeyle 2 koşuda 2 galibiyet; bu şehirde iyi koşuyor (6 koşu) |
 | %4 |  |  | 6 | KOÇAKTAY | A.KURŞUN | Yaş 96, Sınıf 92, Galop 92 | daha iyi jokeye geçti (E.AKTUĞ yerine); daha zayıf rakiplere iniyor; hep geriden geliyor |
 | %4 |  |  | 2 | MISS CALIFORNIA | M.KAYA | Dinç 100, Stil 76 | erkeklere karşı dişi, kış ve ilkbaharda zayıf dönem; daha iyi jokeye geçti (A.YILDIZ yerine); kulvar 6 bu pistte dezavantajlı |
-| %3 |  |  | 4 | MEDITERRANEAN BOY **GİZLİ** | A.YILDIZ | Antr 97, Yaş 96, Form 86 | GİZLİ: puanı düşük ama 5 etkeni çok yüksek (Antr, Yaş, Form, Orijin); 302 gün sonra koşuyor; SK takıldı: ilk kez takıyor |
+| %3 |  |  | 4 | MEDITERRANEAN BOY | A.YILDIZ | Antr 97, Yaş 96, Form 86 | 302 gün sonra koşuyor; SK takıldı: ilk kez takıyor |
 | %2 |  |  | 5 | DARMADUMAN | G.YILDIZ | Dinç 100, Yaş 96, Form 81 | jokey son 30'da 1 galibiyet; SK takıldı: ilk kez takıyor; kilosu 3 arttı |
 | %0 |  |  | 7 | ŞAHİKA MARA | GÖK.BEKTAŞ | Dinç 100, Form 90, Kulvar 78 | erkeklere karşı dişi, kış ve ilkbaharda zayıf dönem; jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (Z.KARABULUT yerine) |
 
@@ -189,7 +189,7 @@ Etken ağırlıkları (modelin geçmişten öğrendiği): güç %19, hız %10, j
 | %27 |  |  | 13 | STAR SONN | F.YARDIMCI | Yaş 100, Orijin 97, Kilo 96 | son 3 galobu hep yükseldi; jokey bu şehirde başarılı; galopları son koşusundan beri düzeldi |
 | %26 |  |  | 5 | EGALİTE | A.AKDEMİR | Yaş 100, Şehir 99, Kulvar 92 | bu şehirde iyi koşuyor (3 koşu); kulvar 5 bu pistte avantajlı |
 | %19 |  |  | 10 | WILD FALCON | İ.AKYAVUZ | Yaş 100, Jokey 99, Orijin 99 | jokey bu şehirde başarılı; kulvar 11 bu pistte dezavantajlı |
-| %5 |  |  | 11 | ARATŞAH **GİZLİ** | M.A.AKGÖBEK | Yaş 100, Şehir 94, Kulvar 92 | GİZLİ: puanı düşük ama 5 etkeni çok yüksek (Yaş, Şehir, Kulvar, Form); daha zayıf jokeye geçti (İ.KATAR yerine); bu şehirde iyi koşuyor (4 koşu) |
+| %5 |  |  | 11 | ARATŞAH | M.A.AKGÖBEK | Yaş 100, Şehir 94, Kulvar 92 | daha zayıf jokeye geçti (İ.KATAR yerine); bu şehirde iyi koşuyor (4 koşu) |
 | %4 |  |  | 6 | GODDESS OF BEAUTY | R.DOĞAN | Şehir 97, Kulvar 91 | erkeklere karşı dişi, kış ve ilkbaharda zayıf dönem; jokey son 30'da 1 galibiyet; bu jokeyle 5 koşuda 2 galibiyet |
 | %3 |  |  | 12 | INFERNO BLAZE | M.DOĞAN | Yaş 100, Kilo 91, Kulvar 89 | jokey son 30'da 0 galibiyet; hep geriden geliyor; kulvar 6 bu pistte avantajlı |
 | %3 |  |  | 8 | SECRET GIRL | A.H.BAYAR | Hız 78 | erkeklere karşı dişi, kış ve ilkbaharda zayıf dönem; jokey son 30'da 1 galibiyet; hep geriden geliyor |
