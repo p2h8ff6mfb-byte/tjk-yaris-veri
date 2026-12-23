@@ -42,7 +42,7 @@ def degerlendir(tahmin_klasoru: str, sayfalar_yolu: str, cikti_yolu: str, bugun:
         for hip, kosular in tah.items():
             if (tarih, hip) in kayitli or (tarih, hip) not in res:
                 continue
-            say = dict(kosu=0, model_ilk=0, model_ilk3=0, piyasa_favori=0, piyasa_kosu=0, birlesik_ilk=0, gizli=0, gizli_kazandi=0)
+            say = dict(kosu=0, model_ilk=0, model_ilk3=0, piyasa_favori=0, piyasa_kosu=0, birlesik_ilk=0, gizli=0, gizli_kazandi=0, bomba=0, bomba_kazandi=0)
             kosu_kaydi = []
             for kosu, k in kosular.items():
                 kazanan = res[(tarih, hip)].get(kosu)
@@ -53,6 +53,9 @@ def degerlendir(tahmin_klasoru: str, sayfalar_yolu: str, cikti_yolu: str, bugun:
                 gz = [a["no"] for a in atlar if a.get("etiket") == "GİZLİ"]
                 say["gizli"] += len(gz)
                 say["gizli_kazandi"] += any(z in kazanan for z in gz)
+                bm = [a["no"] for a in atlar if a.get("etiket") == "BOMBA"]
+                say["bomba"] += len(bm)
+                say["bomba_kazandi"] += any(z in kazanan for z in bm)
                 say["model_ilk"] += atlar[0]["no"] in kazanan
                 say["model_ilk3"] += any(a["no"] in kazanan for a in atlar[:3])
                 if all(a["piyasa"] is not None for a in atlar):
@@ -89,5 +92,8 @@ def ozet(cikti_yolu: str) -> str:
     gz = sum(x.get("gizli", 0) for x in r)
     if gz:
         m += f" GİZLİ işaretli {gz} attan {sum(x.get('gizli_kazandi', 0) for x in r)} tanesi kazandı."
+    bm = sum(x.get("bomba", 0) for x in r)
+    if bm:
+        m += f" BOMBA işaretli {bm} attan {sum(x.get('bomba_kazandi', 0) for x in r)} tanesi kazandı."
     sr = [k["model_sira"] for x in r for k in x["kosular"] if k["model_sira"]]
     return m + f" Kazananın ortalama model sırası {sum(sr)/len(sr):.1f}." if sr else m

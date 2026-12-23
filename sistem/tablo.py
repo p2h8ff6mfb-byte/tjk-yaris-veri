@@ -173,6 +173,11 @@ def zenginlestir(d, P, gec, src):
             m.append("piyasa ilk 3'te görüyor")
         d.at[i, "not"] = [(1, "GİZLİ: " + ", ".join(m))] + d.at[i, "not"][:3]
         d.at[i, "etiket"] = "GİZLİ"
+    # Kimsenin oynamadığı ama modelin %6+ şans verdiği at. 2025-2026: böyle atlar %5,2 kazandı, modelin de beğenmediği
+    # az oynananlar %1,3. Ganyan olarak yine zarar (-%14): altılıda ek at, tek başına bahis değil.
+    for i in d.index[(d.etiket == "") & (d.q >= .06) & (d.pm <= .05)]:
+        d.at[i, "etiket"] = "BOMBA"
+        d.at[i, "not"] = [(1, f"BOMBA: az oynanıyor (%{100 * d.at[i, 'pm']:.0f}) ama model %{100 * d.at[i, 'q']:.0f} şans veriyor")] + d.at[i, "not"][:3]
     return d
 
 
@@ -187,7 +192,7 @@ table.t{border-collapse:collapse;width:100%;background:#fff;color:#1b242b;font-v
 .t td.a{text-align:left;font-weight:700;font-size:16px}.a small{display:block;font-weight:400;color:#6d7c86;font-size:11.5px}
 .t td.n{text-align:left;white-space:normal;font-size:13.5px;min-width:430px;line-height:1.3}.p{color:#0b7a4b}.m{color:#b3341f}.o{color:#5d6b75}
 .t td.g1{background:#a9e3bd!important;font-weight:700}.t td.g2{background:#dcf4e3!important}.t td.r1{background:#f8d4cc!important}.t td.mod{font-weight:800;font-size:18px;background:#fff3cf!important}
-.et{display:inline-block;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:700;color:#fff}.BANKO{background:#0b7a4b}.DEĞER{background:#1f62b3}.SÜRPRİZ{background:#c2570c}.GİZLİ{background:#7a3fa0}
+.et{display:inline-block;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:700;color:#fff}.BANKO{background:#0b7a4b}.DEĞER{background:#1f62b3}.SÜRPRİZ{background:#c2570c}.GİZLİ{background:#7a3fa0}.BOMBA{background:#b3203a}
 .alt2{display:block;color:#6d7c86;font-size:11px}.up{color:#0b7a4b;font-weight:700}.dn{color:#b3341f;font-weight:700}"""
 
 
@@ -203,7 +208,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "<b>Nasıl okunur?</b> Model = tüm etkenlerin birleşiminden kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF veya ganyan. Birleşik = ikisi birlikte. "
          "Etken puanları 0-100: 50 orta, yüksek iyi. Başlığın altındaki yüzde, o etkenin modeldeki etki payıdır, yani her etken aynı ağırlıkta değildir. "
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil. Kulvar: iç ve dış yarıdan galibiyet/koşu. "
-         "Koyu etiketler: <b>BANKO</b> model 1. ve en az %45; <b>SÜRPRİZ</b> model ilk 2, piyasa 5. veya gerisi; <b>DEĞER</b> model ilk 3 ve piyasanın 1,5 katı; <b>GİZLİ</b> model 4-6. sırada ama 5+ etkeni çok yüksek ya da piyasa ilk 3'te.</div>",
+         "Koyu etiketler: <b>BANKO</b> model 1. ve en az %45; <b>SÜRPRİZ</b> model ilk 2, piyasa 5. veya gerisi; <b>DEĞER</b> model ilk 3 ve piyasanın 1,5 katı; <b>GİZLİ</b> model 4-6. sırada ama 5+ etkeni çok yüksek ya da piyasa ilk 3'te; <b>BOMBA</b> piyasa %5 altı ama model %6+.</div>",
          "<div class='k'><table>"]
     for kosu, g in x.groupby("kosu"):
         g = g.sort_values("q", ascending=False)
