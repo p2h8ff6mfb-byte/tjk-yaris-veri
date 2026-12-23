@@ -60,11 +60,12 @@ def taki_etkisi(h, eklenen, cikan):
 def gizli_atlar(d, P):
     """Puanı düşük (model 4-6. sıra) ama güçlü yanı olan at: 5+ etkeni en üst %15'te ya da piyasa ilk 3'te görüyor.
 
-    2025-2026 yürüyen test: işaretli %12 kazandı (5+ etken %10, piyasa ilk 3 %13), aynı sıradaki işaretsizler %6.
+    2025-2026 yürüyen test (model en az %7): işaretli 5.639 atın %13,5'i kazandı (yalnız 5+ etken: %11,8),
+    aynı sıra ve aynı şans aralığındaki işaretsizler %8,4. %7'nin altında işaret anlamsız.
     """
     k = [c for c in P if c != "Galop"]
     n85 = (P[k] >= 85).sum(axis=1)
-    return d.msira.between(4, 6) & ((n85 >= 5) | (d.psira <= 3)), n85
+    return d.msira.between(4, 6) & (d.q >= .07) & ((n85 >= 5) | (d.psira <= 3)), n85
 
 
 def zenginlestir(d, P, gec, src):
