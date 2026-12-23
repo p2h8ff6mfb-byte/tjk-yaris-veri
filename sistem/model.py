@@ -34,7 +34,7 @@ GR={
 'Galop':['g_n28','g_gun','g_sert','g_spr','g_jok','g_son','g_en','g_ort','g_yon','g_3art','g_kendi','g_en_f','g_son_f','g_kendi_f','gj_n','gj_son','gj_fark','gj_gen','gy_oran','gy_pist','gy_gen','g_gelisim','g_egim'],
 }
 # Ana modelin tam yakalayamadığı, ayrı ölçülmüş etkiler: ana puanın üstüne küçük doğrusal düzeltme (22 Aralık ölçümü)
-KAT={'dk':'Yaş / cinsiyet','dk_ks':'Yaş / cinsiyet','cin_mev':'Yaş / cinsiyet','v_on_r':'Koşu stili (video)','tk_gen':'Takı'}
+KAT={'dk':'Yaş / cinsiyet','dk_ks':'Yaş / cinsiyet','cin_mev':'Yaş / cinsiyet','v_on_r':'Koşu stili (video)','tk_gen':'Takı','ilk_k':'Güç puanı (Elo)','kosu20':'Güç puanı (Elo)'}
 BAG=['dist','arap','n','handikap','maiden','db']
 F=BAG+[x for v in GR.values() for x in v]
 P=dict(learning_rate=.05,num_leaves=15,min_data_in_leaf=150,feature_fraction=.5,bagging_fraction=.8,bagging_freq=1,lambda_l2=20,verbose=-1,num_threads=2,max_bin=127)

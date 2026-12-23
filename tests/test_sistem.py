@@ -79,6 +79,13 @@ class SistemTests(unittest.TestCase):
         self.assertEqual(deger_ikilileri(g.assign(qb=g.pm)), [])
         self.assertEqual(deger_ikilileri(g.assign(pm=None)), [])
 
+    def test_hidden_horse_flag(self):
+        import pandas as pd
+        from sistem.tablo import gizli_atlar
+        d = pd.DataFrame(dict(msira=[1, 4, 5, 6, 7], psira=[1, 9, 3, 9, 2]))
+        P = pd.DataFrame({f"e{i}": [90, 90, 10, 10, 90] for i in range(5)} | {"Galop": [0, 0, 0, 99, 0]})
+        self.assertEqual(gizli_atlar(d, P)[0].tolist(), [False, True, True, False, False])
+
     def test_grup_adi(self):
         self.assertEqual(grup_adi("4+A"), "4 ve Yukarı Araplar")
         self.assertEqual(grup_adi("3İ"), "3 Yaşlı İngilizler")

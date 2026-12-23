@@ -163,4 +163,6 @@ def ek_ozellik(A, S):
         A[k] = v
     A['dk'] = ((A.cin == 0) & (kar == 1)).astype(float)                 # erkeklere karşı koşan dişi
     A['dk_ks'] = A.dk * np.isin(AY, [12, 1, 2, 3, 4, 5])                # ... kış ve ilkbaharda
+    A['ilk_k'] = (A.n_kosu == 0).astype(float)                           # ilk koşusu: model az puan veriyor, beklenenden sık kazanıyor
+    A['kosu20'] = (A.n_kosu >= 20).astype(float)                         # çok koşmuş at: model fazla puan veriyor
     return A
