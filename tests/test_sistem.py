@@ -169,6 +169,20 @@ class SistemTests(unittest.TestCase):
         self.assertAlmostEqual(la[0], la[1])
         self.assertTrue(la[3:].isna().all())         # AGF'si eksik koşu kullanılmaz
 
+    def test_idman_satir_ve_birlesim(self):
+        import pandas as pd
+        from sistem.idman import SUTUN, galop_oku, satir
+        w = {"Tarih": "15.11.2026", "Hipodrom": "Bursa", "İdman": "Galop Hafif Çalışarak", "1000": "1.03.50", "800": "·", "600": "·", "400": "26.30", "Pist": "Kum İç", "İdman jokeyi": "AYTEK DÜLGER"}
+        x = dict(zip(SUTUN, satir("Puyol", w)))
+        self.assertEqual((x["it"], x["at"], x["tur"], x["durum"], x["pist"], x["pdur"], x["p400"], x["p1000"]), ("2026-11-15", "PUYOL", "Galop", "Hafif Çalışarak", "Kum", "İç", 26.3, 63.5))
+        self.assertTrue(x["p800"] != x["p800"])
+        with tempfile.TemporaryDirectory() as t:
+            os.makedirs(t + "/galop")
+            pd.DataFrame([["2026-11-15", "Bursa", "PUYOL", 26.3]], columns=["it", "hip", "at", "p400"]).to_csv(t + "/galop/2026-11.csv.gz", index=False)
+            pd.DataFrame([x, {**x, "it": "2026-11-20"}, {**x, "it": "2025-01-01"}]).to_csv(t + "/ek.csv.gz", index=False)
+            G = galop_oku(t, t + "/ek.csv.gz")
+        self.assertEqual(sorted(G["it"]), ["2026-11-15", "2026-11-20"])      # aynı gün ikinci kez eklenmez
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,8 @@ import numpy as np,pandas as pd,warnings
 warnings.filterwarnings('ignore')
 def gunno(t): return date.fromisoformat(t).toordinal()
 def galop_yukle(S):
-    G=pd.concat([pd.read_csv(f,low_memory=False) for f in sorted(glob.glob(S+'/galop/*.csv.gz'))],ignore_index=True).drop_duplicates()
+    from .idman import galop_oku
+    G=galop_oku(S)
     for c in ['p400','p600','p800','p1000','p1200']:G[c]=pd.to_numeric(G[c],errors='coerce')
     G['gun']=G['it'].map(gunno)
     zs=[]

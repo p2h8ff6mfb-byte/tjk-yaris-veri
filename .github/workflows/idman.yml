@@ -1,0 +1,33 @@
+name: idman
+# Bugün koşacak atların herkese açık GanyanMetrik sayfasındaki galoplarını günde bir kez ekler.
+permissions:
+  contents: write
+concurrency:
+  group: idman
+  cancel-in-progress: false
+on:
+  workflow_dispatch:
+  push:
+    paths: ['data/idman-trigger.txt']
+  schedule:
+    - cron: '40 5 * * *'    # 08:40 İstanbul
+    - cron: '10 8 * * *'    # 11:10 (sabah çekilemeyen atlar)
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -e . pandas numpy scipy lightgbm
+      - name: Fresh program (local input only)
+        continue-on-error: true
+        run: PYTHONPATH=src python scripts/archive_yaristayiz.py --export data/yaristayiz-pages.jsonl --max-pages 14 --delay 2 > /dev/null
+      - run: PYTHONPATH=src:. python scripts/idman_cek.py --veri data | tee data/idman-son-log.txt
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/idman.csv.gz data/idman-durum.json data/idman-son-log.txt
+          git diff --cached --quiet && exit 0
+          git commit -qm "Add workouts of today's runners [skip ci]"; git checkout -- .
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push origin HEAD:main && break; sleep 5; done

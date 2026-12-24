@@ -20,7 +20,8 @@ def jokey_eslesir(kisa, tam):
 
 
 def galop_tablo(S):
-    G = pd.concat([pd.read_csv(f, low_memory=False) for f in sorted(glob.glob(S + '/galop/*.csv.gz'))], ignore_index=True).drop_duplicates()
+    from .idman import galop_oku
+    G = galop_oku(S)
     G['gun'] = pd.to_datetime(G['it']).map(pd.Timestamp.toordinal)
     zs = []
     for c in ['p400', 'p600', 'p800', 'p1000']:

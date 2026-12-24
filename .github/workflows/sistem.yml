@@ -30,6 +30,7 @@ jobs:
             /data/yaristayiz-pages.jsonl
             /data/tahmin/
             /data/gecmis/
+            /data/idman.csv.gz
             /data/olcum.jsonl
             /data/sistem-son-log.txt
             /TABLO.md
