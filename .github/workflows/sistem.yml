@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main          # sırada beklemiş çalışma da en güncel kopyadan başlasın
           sparse-checkout: |
             /sistem/
             /src/
@@ -88,7 +89,7 @@ jobs:
             git checkout -- . || true        # leftovers of the local crawl must never block the rebase
             for attempt in 1 2 3; do
               git fetch origin main
-              git rebase origin/main
+              git rebase -X theirs origin/main   # aynı dosyada çakışırsa yeni üretilen kalır
               if git push origin HEAD:main; then break; fi
               if [ "$attempt" -eq 3 ]; then echo "push failed"; exit 1; fi
               sleep 3
