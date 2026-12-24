@@ -186,9 +186,11 @@ def zenginlestir(d, P, gec, src):
         d.at[i, "etiket"] = "GİZLİ"
     # Kimsenin oynamadığı ama birleşiğin piyasanın 1,5 katı şans verdiği at: 2025 ve 2026'da %6,7 kazandı (piyasa %3,7 bekliyordu).
     # Altılıda ek at olarak düşünülmeli, tek başına bahis değil.
-    for i in d.index[(d.etiket == "") & (d.pm <= .05) & (d.qb >= .05) & (d.qb >= 1.5 * d.pm)]:
+    # Çok uzak atlar (piyasa %2 altı) birleşikte %5'e çıkamıyor; model %6+ diyorsa yine BOMBA: %3,9 kazandı, benzerleri %0,9 (2025 - Haziran 2026).
+    uzak = (d.pm <= .02) & (d.q >= .06)
+    for i in d.index[(d.etiket == "") & (((d.pm <= .05) & (d.qb >= .05) & (d.qb >= 1.5 * d.pm)) | uzak)]:
         d.at[i, "etiket"] = "BOMBA"
-        d.at[i, "not"] = [(1, f"BOMBA: az oynanıyor (%{100 * d.at[i, 'pm']:.0f}) ama biz %{100 * d.at[i, 'qb']:.0f} şans veriyoruz")] + d.at[i, "not"][:3]
+        d.at[i, "not"] = [(1, f"BOMBA: az oynanıyor (%{100 * d.at[i, 'pm']:.0f}) ama {'model' if uzak[i] else 'birleşik liste'} %{100 * d.at[i, 'q' if uzak[i] else 'qb']:.0f} şans veriyor")] + d.at[i, "not"][:3]
     return d
 
 
@@ -220,7 +222,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "<b>Nasıl okunur?</b> Model = tüm etkenlerin birleşiminden kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF veya ganyan. Birleşik = ikisi birlikte. "
          "Etken puanları 0-100: 50 orta, yüksek iyi. Başlığın altındaki yüzde, o etkenin modeldeki etki payıdır, yani her etken aynı ağırlıkta değildir. "
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil. Kulvar: iç ve dış yarıdan galibiyet/koşu. "
-         "Koyu etiketler: <b>BANKO</b> iki listede de 1. ve en az %60 (geçmişte 3'te 2'ye yakını kazandı, 3'te 1'i kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %9 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>GİZLİ</b> model 4-6. sırada ama 5+ etkeni çok yüksek ya da piyasa ilk 3'te; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı. <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
+         "Koyu etiketler: <b>BANKO</b> iki listede de 1. ve en az %60 (geçmişte 3'te 2'ye yakını kazandı, 3'te 1'i kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %9 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>GİZLİ</b> model 4-6. sırada ama 5+ etkeni çok yüksek ya da piyasa ilk 3'te; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     for kosu, g in x.groupby("kosu"):
         g = g.sort_values("q", ascending=False)
