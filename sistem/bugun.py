@@ -153,8 +153,7 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
     for rid, g in d.groupby("rid"):
         if g.pm.notna().all() and (g.pm > 0).all():
             b = mk.b_ganyan if g.canli.iloc[0] else mk.b_agf
-            x = b[0] * np.log(g.pm) + b[1] * g.xg
-            d.loc[g.index, "qb"] = np.exp(x - x.max()) / np.exp(x - x.max()).sum()
+            d.loc[g.index, "qb"] = model.birlesik(g, np.log(g.pm / g.pm.sum()), b)
     P, K = mk.alt_puan(d)
     return d, P, K, gec, mk
 

@@ -154,6 +154,21 @@ class SistemTests(unittest.TestCase):
         self.assertEqual((r["at"], r.no, r["eq"], r.baba, r.anne, r.jok, r.apr, r.kilo), ("TATLIÇAĞ", 8, "KG K DB", "ALTAHA", "TÜKENMEZ", "E.KADİRLER", True, 51.0))
         self.assertEqual((r.dist, r.pist, r.grp, r.tip, r.derece, r.agf, r.ant), (1300.0, "Kum", "4 ve Yukarı Araplar", "ANAVARZA G 3", 84.16, 14.96, "R.COŞKUN"))
 
+    def test_birlesik_toplam_ve_sira(self):
+        import numpy as np
+        import pandas as pd
+        from sistem import model as M
+        d = pd.DataFrame({"rid": ["a"] * 3 + ["b"] * 2, "n_kosu": [0, 4, 5, 0, 0], "xg": [.5, 0, -.5, 1., -1.], "ry": [0., .1, -.1, 0., 0.]})
+        q = M.birlesik(d, np.log([.5, .3, .2, .6, .4]), (np.array([.7, .4, .5, -.4, .3]), np.array([1.07, -.46])))
+        self.assertAlmostEqual(q[:3].sum(), 1.0)
+        self.assertAlmostEqual(q[3:].sum(), 1.0)
+        self.assertTrue(q[0] > q[1] > q[2] and q[3] > q[4])
+        e = d.assign(agf=[40., 40., 20., 10., np.nan], ekuri=[1., 1., 0., 0., 0.], at=list("vwxyz"))
+        la = M.agf_log(e)
+        self.assertAlmostEqual(float(np.exp(la[:3]).sum()), 1.0)
+        self.assertAlmostEqual(la[0], la[1])
+        self.assertTrue(la[3:].isna().all())         # AGF'si eksik koşu kullanılmaz
+
 
 if __name__ == "__main__":
     unittest.main()
