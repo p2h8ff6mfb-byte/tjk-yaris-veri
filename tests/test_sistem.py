@@ -60,14 +60,18 @@ class SistemTests(unittest.TestCase):
 
     def test_kilo_taki_notlari(self):
         import pandas as pd
-        from sistem.kilo_taki import kilo_notu, saglamlik, taki_notu
+        from sistem.kilo_taki import kilo_notu, kilo_sn, saglamlik, taki_notu
         h = pd.DataFrame(dict(kilo=[54., 54, 54, 60], order=[1, 1, 5, 8]))
-        i, m = kilo_notu(h, 60., 1400)
+        ks = kilo_sn(h, 60., 1400)
+        i, m = kilo_notu(h, 60., *ks, 0.)
         self.assertEqual(i, -1)
-        self.assertIn("4,5 kg fazla, yaklaşık 0,51 sn kayıp; bu kilo ve üstünde 0/1, diğerlerinde 2/3", m)
-        self.assertEqual(kilo_notu(h, 50., 1400)[0], 1)
-        self.assertIsNone(kilo_notu(h, 56., 1400))
-        self.assertIsNone(kilo_notu(h.head(2), 60., 1400))
+        self.assertIn("4,5 kg fazla, rakiplerine göre yaklaşık 0,51 sn kayıp; bu kilo ve üstünde 0/1, diğerlerinde 2/3", m)
+        i, m = kilo_notu(h, 60., *ks, ks[1])
+        self.assertEqual(i, 0)
+        self.assertIn("rakipleri de benzer", m)
+        self.assertEqual(kilo_notu(h, 50., *kilo_sn(h, 50., 1400), 0.)[0], 1)
+        self.assertIsNone(kilo_notu(h, 56., *kilo_sn(h, 56., 1400), 0.))
+        self.assertIsNone(kilo_sn(h.head(2), 60., 1400))
         self.assertEqual(taki_notu(.8, [], ["KG"])[0], 1)
         self.assertEqual(taki_notu(.2, ["DB"], [])[0], -1)
         self.assertIsNone(taki_notu(.8, ["DB"], []))

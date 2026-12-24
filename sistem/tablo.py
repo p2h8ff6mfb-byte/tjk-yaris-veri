@@ -8,7 +8,7 @@ import pandas as pd
 
 from .apranti import ad_yaz, apranti_notlari
 from .ikili import deger_ikilileri
-from .kilo_taki import kilo_notu, saglamlik, taki_notu
+from .kilo_taki import kilo_notu, kilo_sn, saglamlik, taki_notu
 from .ozellik_ek import jokey_eslesir
 
 HIP_AD = {"istanbul": "İstanbul", "ankara": "Ankara", "izmir": "İzmir", "bursa": "Bursa", "adana": "Adana", "antalya": "Antalya",
@@ -89,6 +89,8 @@ def zenginlestir(d, P, gec, src):
     karisik = R.cin.transform(lambda s: (s > 0).any())
     d = d.copy()
     d['k_kanit'] = d['at'].map(lambda a: a in H and (H[a].st_r <= .5).sum() >= 3 and (H[a].st_r > .5).sum() >= 3)
+    ksn = {i: kilo_sn(H[r["at"]], r.kilo, r.dist) for i, r in d.iterrows() if r["at"] in H}
+    saha = pd.Series({i: v[1] for i, v in ksn.items() if v}, dtype=float).groupby(d.rid).median()
     out = []
     for i, r in d.iterrows():
         h = H.get(r["at"], gec.iloc[:0])
@@ -162,7 +164,8 @@ def zenginlestir(d, P, gec, src):
         if not len(h): ek(6, 0, "ilk koşusu")
         if r.cin == 0 and karisik[i]: ek(8 if r.dk_ks else 6, -1, "erkeklere karşı dişi" + (", kış ve ilkbaharda zayıf dönem" if r.dk_ks else ""))
         o["not"] = [(s, m) for _, s, m in sorted(n, key=lambda x: -x[0])[:4]]
-        o["ktnot"] = [x for x in (kilo_notu(h, r.kilo, r.dist), taki_notu(r.son1, o["tek"], o["tcik"])) if x]
+        ks = ksn.get(i)
+        o["ktnot"] = [x for x in (kilo_notu(h, r.kilo, *ks, saha[r.rid]) if ks else None, taki_notu(r.son1, o["tek"], o["tcik"])) if x]
         out.append(o)
     b = pd.DataFrame(out, index=d.index)
     d = pd.concat([d, b], axis=1)
@@ -271,7 +274,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
                 v = P.at[i, k]
                 bos = (k == "Galop" and not r.g_n28 == r.g_n28) or (k == "Koşu stili (video)" and r.v_on != r.v_on)
                 s.append("<td>–</td>" if bos else f"<td class='{'g1' if v == top[k] and v >= 55 else 'g2' if v >= 80 else 'r1' if v <= 15 else ''}'>{v:.0f}</td>")
-            s.append("<td class='n'>" + (f"<b class='jm'>{e(r.jnot)}</b> · " if r.jnot else "") + " · ".join(f"<span class='{'p' if a > 0 else 'm' if a < 0 else 'o'}'>{e(b)}</span>" for a, b in r["not"]) + "".join(f"<div class='kt {'p' if a > 0 else 'm'}'>{e(b)}</div>" for a, b in r.ktnot) + "</td></tr>")
+            s.append("<td class='n'>" + (f"<b class='jm'>{e(r.jnot)}</b> · " if r.jnot else "") + " · ".join(f"<span class='{'p' if a > 0 else 'm' if a < 0 else 'o'}'>{e(b)}</span>" for a, b in r["not"]) + "".join(f"<div class='kt {'p' if a > 0 else 'm' if a < 0 else 'o'}'>{e(b)}</div>" for a, b in r.ktnot) + "</td></tr>")
         s.append("</table>")
     return "".join(s)
 

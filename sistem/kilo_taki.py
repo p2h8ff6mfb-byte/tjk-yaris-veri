@@ -13,20 +13,30 @@ def _s(v, b=1):
     return f"{v:.{b}f}".replace(".", ",")
 
 
-def kilo_notu(h, kilo, dist):
-    """(işaret, metin): bugünkü kilo atın son 6 koşu ortalamasına göre ne kadar, kaç saniye eder, bu kiloda daha önce ne yaptı."""
+def kilo_sn(h, kilo, dist):
+    """Bugünkü kilo, atın son 6 koşu ortalamasına göre (fark kg, süre etkisi sn; + kayıp). Geçmişi 3 koşudan azsa None."""
     k = h[h.kilo.notna() & h.order.notna()] if len(h) else h
-    if len(k) < 3 or kilo != kilo or kilo is None:
+    if len(k) < 3 or kilo is None or kilo != kilo:
         return None
     f = float(kilo) - k.kilo.tail(6).mean()
-    if abs(f) < 1.5:
+    return f, f * (ARTIS if f > 0 else DUSUS) * dist / HIZ
+
+
+def kilo_notu(h, kilo, f, sn, saha):
+    """(işaret, metin). saha = koşudaki atların süre etkisinin ortancası: herkes ağırlaştıysa kimse geri kalmış sayılmaz."""
+    net = sn - saha
+    if abs(f) < 1.5 and abs(net) < .12:
         return None
-    sn = abs(f) * (ARTIS if f > 0 else DUSUS) * dist / HIZ
-    agir = k.kilo >= kilo - .25 if f > 0 else k.kilo <= kilo + .25
+    m = f"kilo: son 6 ortalamasından {_s(abs(f))} kg {'fazla' if f > 0 else 'az'}, "
+    m += f"rakiplerine göre yaklaşık {_s(abs(net), 2)} sn {'kayıp' if net > 0 else 'kazanç'}" if abs(net) >= .05 else "rakipleri de benzer, fark yok"
+    k = h[h.kilo.notna() & h.order.notna()]
+    benzer = k.kilo >= kilo - .25 if f > 0 else k.kilo <= kilo + .25
     say = lambda x: f"{int((x.order == 1).sum())}/{len(x)}"
-    m = f"kilo {'ağır' if f > 0 else 'hafif'}: son 6 ortalamasından {_s(abs(f))} kg {'fazla' if f > 0 else 'az'}, yaklaşık {_s(sn, 2)} sn {'kayıp' if f > 0 else 'kazanç'}"
-    m += f"; bu kilo ve {'üstünde' if f > 0 else 'altında'} {say(k[agir])}" if agir.any() else f"; bu kadar {'ağır' if f > 0 else 'hafif'} hiç koşmadı"
-    return (-1 if f > 0 else 1), m + (f", diğerlerinde {say(k[~agir])}" if agir.any() and (~agir).any() else "")
+    yon = "üstünde" if f > 0 else "altında"
+    m += f"; bu kilo ve {yon} {say(k[benzer])}" if benzer.any() else f"; bu kadar {'ağır' if f > 0 else 'hafif'} hiç koşmadı"
+    if benzer.any() and (~benzer).any():
+        m += f", diğerlerinde {say(k[~benzer])}"
+    return (-1 if net >= .12 else 1 if net <= -.12 else 0), m
 
 
 def taki_notu(son1, takilan, cikan):
