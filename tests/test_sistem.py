@@ -58,9 +58,34 @@ class SistemTests(unittest.TestCase):
         self.assertLess(taki_etkisi(h, [], ["DB"])[0][0], 0)
         self.assertIn("DB ile 2/4, onsuz 0/4", taki_etkisi(h, ["DB"], [])[0][1])
 
+    def test_ag_puani(self):
+        import numpy as np
+        import pandas as pd
+        from sistem.ozellik_ag import ag_ozellik
+        # 6 at 40 gün aynı sahada: A hep önce; KG yalnız B'ye yarıyor
+        rng, S = np.random.default_rng(1), []
+        for g in range(40):
+            kg = g % 2 == 0
+            p = {"A": 2., "B": 1.5 if kg else -1.5, "C": .5, "D": 0., "E": -.5, "F": -1.}
+            o = sorted(p, key=lambda k: -(p[k] + rng.normal(0, .3)))
+            S += [dict(at=k, rid=str(g), gun=100 + 5 * g, order=o.index(k) + 1., derece=80. + o.index(k) * .4, dist=1200., pist="Kum", jok="J" + k, ant="T", baba="S",
+                       anne="M", kilo=56., eq="KG" if kg and k == "B" else "") for k in p]
+        A = pd.DataFrame(S)
+        F = ag_ozellik(A)
+        s = A.gun == A.gun.max()
+        self.assertEqual(A[s].loc[F.rs_at[s].idxmax(), "at"], "A")
+        b = F.rs_tak[(A["at"] == "B") & (A.gun > 250)]
+        self.assertGreater(b[A["eq"] == "KG"].min(), b[A["eq"] == ""].max())
+        # sonucu değişen gün kendi satırını etkilemez; kısa yol aynı sonucu verir
+        A2 = A.copy()
+        A2.loc[s, "order"], A2.loc[s, "derece"] = np.nan, np.nan
+        son = ag_ozellik(A2, son=int(A.gun.max()))
+        self.assertTrue(np.allclose(son.rs_top[s], ag_ozellik(A, son=int(A.gun.max())).rs_top[s]))
+        self.assertTrue(son.rs_top[~s].isna().all())
+
     def test_kilo_taki_notlari(self):
         import pandas as pd
-        from sistem.kilo_taki import kilo_notu, kilo_sn, saglamlik, taki_notu
+        from sistem.kilo_taki import kilo_notu, kilo_sn, saglamlik, taki_gecmisi, taki_notu
         h = pd.DataFrame(dict(kilo=[54., 54, 54, 60], order=[1, 1, 5, 8]))
         ks = kilo_sn(h, 60., 1400)
         i, m = kilo_notu(h, 60., *ks, 0.)
@@ -72,6 +97,9 @@ class SistemTests(unittest.TestCase):
         self.assertEqual(kilo_notu(h, 50., *kilo_sn(h, 50., 1400), 0.)[0], 1)
         self.assertIsNone(kilo_notu(h, 56., *kilo_sn(h, 56., 1400), 0.))
         self.assertIsNone(kilo_sn(h.head(2), 60., 1400))
+        t = pd.DataFrame(dict(eq=["KG SK"] * 4 + ["SK"] * 5, order=[1, 2, 3, 6, 5, 9, 1, 8, 7], _rs=[.4, .3, .2, .1, -.2, -.4, .3, -.3, -.3]))
+        self.assertEqual(taki_gecmisi(t, ["KG", "SK"], ["KG"], []), [(1, "KG ile 4 koşu: 1 birincilik, 3 ilk üç; KG'siz 5 koşu: 1, 1 → yarıyor"), (0, "SK: 9 koşunun hepsinde vardı")])
+        self.assertEqual(taki_gecmisi(t, ["DB"], ["DB"], ["KG", "SK"])[2], (0, "DB: ilk kez takıyor"))
         self.assertEqual(taki_notu(.8, [], ["KG"])[0], 1)
         self.assertEqual(taki_notu(.2, ["DB"], [])[0], -1)
         self.assertIsNone(taki_notu(.8, ["DB"], []))

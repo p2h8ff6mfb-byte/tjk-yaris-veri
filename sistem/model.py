@@ -1,5 +1,6 @@
 """Model: yarış içi sıralama (Plackett-Luce) hedefli ağaç modeli + galop katı + piyasa birleşimi."""
 import numpy as np,pandas as pd,lightgbm as lgb,warnings;warnings.filterwarnings('ignore')
+from .ozellik_ag import adlar as _ag
 def hazir(A):
     A=A[A.dist.notna()].copy()
     A['iv']=1/A.ganyan;A['ov']=A.groupby('rid').iv.transform('sum');A['w']=(A.order==1).astype(float);A['wt']=A.groupby('rid').w.transform('sum');A['nn']=A.groupby('rid')['at'].transform('size')
@@ -33,6 +34,8 @@ GR={
 'Koşu stili (video)':['v_on','v_kapan','v_on_r','v_baski','v_acik'],
 'Galop':['g_n28','g_gun','g_sert','g_spr','g_jok','g_son','g_en','g_ort','g_yon','g_3art','g_kendi','g_en_f','g_son_f','g_kendi_f','gj_n','gj_son','gj_fark','gj_gen','gy_oran','gy_pist','gy_gen','g_gelisim','g_egim'],
 }
+# Ağ puanının parçaları (25 Aralık 2026) ait oldukları etkene eklenir
+for _e,_p in (('Güç puanı (Elo)',('at','top','n','topf','atf')),('Zemin + mesafe uyumu',('ped',)),('Jokey',('jok',)),('Takı',('tak',)),('Antrenör',('ant',)),('Orijin',('ori',))):GR[_e]=GR[_e]+[x for p in _p for x in _ag(p)]
 # Ana modelin tam yakalayamadığı, ayrı ölçülmüş etkiler: ana puanın üstüne küçük doğrusal düzeltme (22 Aralık ölçümü)
 KAT={'dk':'Yaş / cinsiyet','dk_ks':'Yaş / cinsiyet','cin_mev':'Yaş / cinsiyet','v_on_r':'Koşu stili (video)','tk_gen':'Takı','ilk_k':'Güç puanı (Elo)','kosu20':'Güç puanı (Elo)'}
 BAG=['dist','arap','n','handikap','maiden','db']

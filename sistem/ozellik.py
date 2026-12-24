@@ -35,7 +35,7 @@ def par_hiz(A):
     gv=h.groupby(k).transform('median');gn=h.groupby(k).transform('count')
     return (h-gv*gn/(gn+40)*.6).clip(-8,8)
 def dband(d): return np.nan if d!=d else (0 if d<=1200 else 1 if d<=1400 else 2 if d<=1700 else 3 if d<=2000 else 4)
-def ozellik(A, S):   # A: ham tablo (+ bugünün programı), S: tjk-sistem/data
+def ozellik(A, S, son=None):   # A: ham tablo (+ bugünün programı), S: tjk-sistem/data
     A=A[~((A.ganyan<1.01)&~(A.order==1))]
     A=A.sort_values(['tarih','hip','kosu','no'],kind='stable').reset_index(drop=True)
     N=len(A);A['ya']=A.yas.fillna('').astype(str).str.extract(r'(\d+)')[0].astype(float)
@@ -173,6 +173,7 @@ def ozellik(A, S):   # A: ham tablo (+ bugünün programı), S: tjk-sistem/data
     A['uyum']=A.elo+.6*(A.u_sehir+A.u_zemmes+A.u_zemin)+1.*A.elo_jok;A['uyum_f']=A.uyum-A.groupby('rid').uyum.transform('mean');A['uyum_us']=A.uyum-A.groupby('rid').uyum.transform('max')
     A['elo_us']=A.elo-gr.elo.transform('max');A['_rs']=RS
     from .ozellik_ek import ek_ozellik
+    from .ozellik_ag import ag_ozellik
     from .ozellik_hiz import derece_ozellik
     A=ek_ozellik(A,S)
-    return pd.concat([A,derece_ozellik(A)],axis=1)
+    return pd.concat([A,derece_ozellik(A),ag_ozellik(A,son)],axis=1)

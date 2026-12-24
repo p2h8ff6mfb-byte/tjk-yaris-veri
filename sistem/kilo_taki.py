@@ -5,6 +5,8 @@ kilo düşüşü %0,064 artırıyor. Bu farkın modele eklenmesi 2025 ve 2026 y�
 Takı: iyi son koşudan sonra KG/DB/DS çıkan ya da SKG takılan 2.405 at piyasanın beklediğinden %18 fazla, kötü son koşudan sonra
 KG/DB takılan 7.816 at %14 az kazandı. Parçalar aynı veriden seçildiği için gerçek etki daha küçük olabilir; tek başına kâr yok.
 """
+import numpy as np
+
 ARTIS, DUSUS = .00127, .00064      # kg başına süre payı
 HIZ = 15.8                         # m/sn, ortalama yarış hızı
 
@@ -51,6 +53,35 @@ def taki_notu(son1, takilan, cikan):
     if kotu and not iyi and son1 < .4:
         return -1, f"takı aleyhte: kötü koşudan sonra {', '.join(kotu)}"
     return None
+
+
+TAKILAR = ["KG", "SKG", "SK", "DB", "K", "DS", "GKR"]
+
+
+def taki_gecmisi(h, bugun, takilan, cikan, en_cok=4):
+    """Her takı parçası için atın kendi geçmişi: onunla ve onsuz koşu, birincilik, ilk üç. [(işaret, metin)]
+
+    Bugün takılı ya da yeni çıkmış parçalar, değişenler önce. Yarıyor/yaramıyor: iki tarafta 3+ koşu ve geçilen rakip payı farkı belirgin.
+    """
+    k = h[h.order.notna()] if len(h) else h
+    if not len(k):
+        return []
+    E = k["eq"].fillna("").astype(str).str.split()
+    sira = [t for t in TAKILAR if t in set(takilan) | set(cikan)] + [t for t in TAKILAR if t in set(bugun) - set(takilan)]
+    s = []
+    for t in sira[:en_cok]:
+        v = E.map(lambda x: t in x).astype(bool)
+        a, b = k[v], k[~v]
+        if not len(a) or not len(b):
+            s.append((0, f"{t}: ilk kez {'takıyor' if not len(a) else 'takısız'}" if t in takilan or t in cikan else f"{t}: {len(k)} koşunun hepsinde vardı"))
+            continue
+        c = lambda x: (len(x), int((x.order == 1).sum()), int((x.order <= 3).sum()))
+        fark = a._rs.sum() / (len(a) + 2) - b._rs.sum() / (len(b) + 2)
+        yon = 0 if min(len(a), len(b)) < 3 or not abs(fark) > .05 else int(np.sign(fark))
+        m = "{} ile {} koşu: {} birincilik, {} ilk üç; ".format(t, *c(a)) + "{}'siz {} koşu: {}, {}".format(t, *c(b))
+        # renk bugünkü duruma göre: yarayan takı takılıysa ya da yaramayan çıktıysa yeşil
+        s.append((yon * (1 if t in bugun else -1), m + {1: " → yarıyor", -1: " → yaramıyor", 0: ""}[yon]))
+    return s
 
 
 def saglamlik(p):

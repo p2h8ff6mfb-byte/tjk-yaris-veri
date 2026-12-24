@@ -9,7 +9,7 @@ import pandas as pd
 from . import model
 from .gecmis import hava_tablo
 from .ikili import deger_ikilileri
-from .ozellik import ozellik
+from .ozellik import gunno, ozellik
 
 warnings.filterwarnings("ignore")
 AYLAR = {"Ocak": 1, "Şubat": 2, "Mart": 3, "Nisan": 4, "Mayıs": 5, "Haziran": 6, "Temmuz": 7, "Ağustos": 8,
@@ -147,7 +147,8 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
         t["yag2"] = t.merge(hv[["hip", "tarih", "yag2"]], on=["hip", "tarih"], how="left").yag2.values
         print("iki günlük yağış (mm):", t.groupby(["tarih", "hip"]).yag2.first().round(1).to_dict())
     ilk = t.tarih.min()
-    tum = ozellik(pd.concat([hist[hist.tarih < ilk], t], ignore_index=True), src + "/data")
+    tum = ozellik(pd.concat([hist[hist.tarih < ilk], t], ignore_index=True), src + "/data",
+                  son=gunno(ilk) if makine else None)
     gec = tum[tum.tarih < ilk]
     mk = makine or model.Makine().fit(model.hazir(gec))
     d = tum[tum.tarih >= ilk].sort_values(["tarih", "rid", "no"], kind="stable").reset_index(drop=True)
