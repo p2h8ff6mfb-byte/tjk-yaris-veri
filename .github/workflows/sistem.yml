@@ -31,6 +31,7 @@ jobs:
             /data/tahmin/
             /data/gecmis/
             /data/idman.csv.gz
+            /data/hava.csv
             /data/olcum.jsonl
             /data/sistem-son-log.txt
             /TABLO.md
@@ -52,6 +53,11 @@ jobs:
           mkdir -p data
           PYTHONPATH=src python scripts/archive_yaristayiz.py --export data/yaristayiz-pages.jsonl --max-pages 14 --delay 2 > /tmp/yz-report.json || true
           cat /tmp/yz-report.json | head -8
+      - name: Rain at the racecourses (Open-Meteo)
+        continue-on-error: true
+        run: |
+          exec > >(tee -a /tmp/sistem.log) 2>&1
+          python scripts/hava_cek.py data/hava.csv
       - name: Fetch tjk-sistem history (results 2023-2026)
         run: |
           exec > >(tee -a /tmp/sistem.log) 2>&1
@@ -76,7 +82,7 @@ jobs:
           git checkout -- data/yaristayiz-pages.jsonl || true   # the fresh crawl is only a local input; the yaristayiz workflow owns this file
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in TABLO.md data/tahmin data/olcum.jsonl data/ikili-olcum.jsonl data/sistem-son-log.txt; do [ -e "$f" ] && git add --sparse "$f"; done; true
+          for f in TABLO.md data/hava.csv data/tahmin data/olcum.jsonl data/ikili-olcum.jsonl data/sistem-son-log.txt; do [ -e "$f" ] && git add --sparse "$f"; done; true
           if ! git diff --cached --quiet; then
             git commit -m "Update predictions and table [skip ci]"
             git checkout -- . || true        # leftovers of the local crawl must never block the rebase

@@ -7,6 +7,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 from . import model
+from .gecmis import hava_tablo
 from .ikili import deger_ikilileri
 from .ozellik import ozellik
 
@@ -141,6 +142,10 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
     t["ganyan"], t["order"] = 2.0, np.nan
     for c in ["no", "start", "kilo", "hp", "kgs", "dist", "agf", "ganyan_canli", "pm", "order"]:
         t[c] = pd.to_numeric(t[c], errors="coerce").astype(float)
+    hv = hava_tablo(src + "/data")          # bugünün yağışı (tahmin) + dünkü
+    if hv is not None:
+        t["yag2"] = t.merge(hv[["hip", "tarih", "yag2"]], on=["hip", "tarih"], how="left").yag2.values
+        print("iki günlük yağış (mm):", t.groupby(["tarih", "hip"]).yag2.first().round(1).to_dict())
     ilk = t.tarih.min()
     tum = ozellik(pd.concat([hist[hist.tarih < ilk], t], ignore_index=True), src + "/data")
     gec = tum[tum.tarih < ilk]

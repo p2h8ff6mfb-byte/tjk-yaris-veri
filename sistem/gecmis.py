@@ -18,6 +18,12 @@ def sn(x):
     return np.nan if not m else int(m.group(1) or 0)*60+int(m.group(2))+int(m.group(3))/100
 
 
+HAVA_EK=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','hava.csv')
+def hava_tablo(S,ek=None):
+    """Son iki günün yağışı (mm). tjk-sistem dosyası 12 Ekim 2026'da bitiyor, sonrası data/hava.csv."""
+    ek=HAVA_EK if ek is None else ek;P=[pd.read_csv(f)[['hipodrom','tarih','yagis_mm']] for f in (S+'/hava/gunluk.csv',ek) if os.path.exists(f)]
+    if not P:return None
+    H=pd.concat(P).drop_duplicates(['hipodrom','tarih'],keep='first').sort_values(['hipodrom','tarih']);H['yag2']=H.yagis_mm+H.groupby('hipodrom').yagis_mm.shift(1).fillna(0);return H.rename(columns={'hipodrom':'hip'})
 def build_history(src: str, eski: str | None = None) -> pd.DataFrame:
     S = os.path.join(src, "data")
     rows = []
@@ -65,8 +71,7 @@ def build_history(src: str, eski: str | None = None) -> pd.DataFrame:
             if 0<i<=len(nums):V.append((b[0]+'|'+b[1]+'|'+b[2],nums[i-1],o.get('erken'),o.get('gec'),o.get('kazanc_gec'),len(nums)))
     V=pd.DataFrame(V,columns=['rid','no','v_erken','v_gec','v_kaz','v_n']);V['no']=pd.to_numeric(V.no,errors='coerce')
     A=A.merge(V.drop_duplicates(['rid','no']),on=['rid','no'],how='left')
-    if os.path.exists(S+'/hava/gunluk.csv'):
-        H=pd.read_csv(S+'/hava/gunluk.csv').sort_values(['hipodrom','tarih']);H['yag2']=H.yagis_mm+H.groupby('hipodrom').yagis_mm.shift(1).fillna(0)
-        A=A.merge(H.rename(columns={'hipodrom':'hip'})[['hip','tarih','yag2','sicaklik']],on=['hip','tarih'],how='left')
+    H=hava_tablo(S)
+    if H is not None:A=A.merge(H[['hip','tarih','yag2']],on=['hip','tarih'],how='left')
     A=A.sort_values(['tarih','hip','kosu','no'],kind='stable').reset_index(drop=True)
     return A
