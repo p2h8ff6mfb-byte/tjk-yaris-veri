@@ -8,6 +8,7 @@ import pandas as pd
 
 from .apranti import ad_yaz, apranti_notlari
 from .ikili import deger_ikilileri
+from .kilo_taki import kilo_notu, saglamlik, taki_notu
 from .ozellik_ek import jokey_eslesir
 
 HIP_AD = {"istanbul": "İstanbul", "ankara": "Ankara", "izmir": "İzmir", "bursa": "Bursa", "adana": "Adana", "antalya": "Antalya",
@@ -161,6 +162,7 @@ def zenginlestir(d, P, gec, src):
         if not len(h): ek(6, 0, "ilk koşusu")
         if r.cin == 0 and karisik[i]: ek(8 if r.dk_ks else 6, -1, "erkeklere karşı dişi" + (", kış ve ilkbaharda zayıf dönem" if r.dk_ks else ""))
         o["not"] = [(s, m) for _, s, m in sorted(n, key=lambda x: -x[0])[:4]]
+        o["ktnot"] = [x for x in (kilo_notu(h, r.kilo, r.dist), taki_notu(r.son1, o["tek"], o["tcik"])) if x]
         out.append(o)
     b = pd.DataFrame(out, index=d.index)
     d = pd.concat([d, b], axis=1)
@@ -168,6 +170,7 @@ def zenginlestir(d, P, gec, src):
     d["msira"] = d.groupby("rid").q.rank(ascending=False, method="first")
     d["psira"] = d.groupby("rid").pm.rank(ascending=False, method="min")
     son = d.qb.fillna(d.q)
+    ilk = son.groupby(d.rid).rank(ascending=False, method="first") == 1
     # SÜRPRİZ/DEĞER kuralı 2025'te seçildi, 2026'da sınandı (24 Aralık): SÜRPRİZ %13,7, DEĞER %23,7 kazandı
     ustun = d.qb >= 1.3 * d.pm
     d["etiket"] = np.select([(d.msira == 1) & (d.q >= .45) & (son >= BANKO_EN_AZ) & (son == son.groupby(d.rid).transform("max")),
@@ -191,6 +194,13 @@ def zenginlestir(d, P, gec, src):
     for i in d.index[(d.etiket == "") & (((d.pm <= .05) & (d.qb >= .05) & (d.qb >= 1.5 * d.pm)) | uzak)]:
         d.at[i, "etiket"] = "BOMBA"
         d.at[i, "not"] = [(1, f"BOMBA: az oynanıyor (%{100 * d.at[i, 'pm']:.0f}) ama {'model' if uzak[i] else 'birleşik liste'} %{100 * d.at[i, 'q' if uzak[i] else 'qb']:.0f} şans veriyor")] + d.at[i, "not"][:3]
+    # yalnız bilgi satırları: etiket, yüzde ve sıra bunlardan etkilenmez
+    d["sag"] = ""
+    for i in d.index[ilk]:
+        d.at[i, "sag"] = f"1. seçim: {saglamlik(P.loc[i])}/3 sağlam"
+    for i in d.index[d.etiket == "SÜRPRİZ"]:
+        iz = [m for k, m in (("Kilo", "kilosu lehte"), ("Hız / derece", "hızı iyi")) if P.at[i, k] >= 67]
+        d.at[i, "sag"] = " · ".join(iz)
     return d
 
 
@@ -206,7 +216,7 @@ table.t{border-collapse:collapse;width:100%;background:#fff;color:#1b242b;font-v
 .t td.n{text-align:left;white-space:normal;font-size:13.5px;min-width:430px;line-height:1.3}.p{color:#0b7a4b}.m{color:#b3341f}.o{color:#5d6b75}
 .t td.g1{background:#a9e3bd!important;font-weight:700}.t td.g2{background:#dcf4e3!important}.t td.r1{background:#f8d4cc!important}.t td.mod{font-weight:800;font-size:18px;background:#fff3cf!important}
 .et{display:inline-block;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:700;color:#fff}.BANKO{background:#0b7a4b}.DEĞER{background:#1f62b3}.SÜRPRİZ{background:#c2570c}.GİZLİ{background:#7a3fa0}.BOMBA{background:#b3203a}
-.jn{display:table;margin:2px auto 0;border:1px solid #8a5a00;color:#8a5a00;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700}.jm{color:#8a5a00}
+.jn{display:table;margin:2px auto 0;border:1px solid #8a5a00;color:#8a5a00;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700}.jm{color:#8a5a00}.sg{display:inline-block;margin-top:2px;background:#e3eef8;color:#1f4f86;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:700}.kt{font-size:12.5px;margin-top:2px;border-top:1px dotted #b9c6cd}
 .alt2{display:block;color:#6d7c86;font-size:11px}.up{color:#0b7a4b;font-weight:700}.dn{color:#b3341f;font-weight:700}"""
 
 
@@ -255,13 +265,13 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
             jn = f"<span class='jn'>{e(r.jnot.split(':')[0].split(' (')[0])}</span>" if r.jnot else ""
             iv = lambda v: "" if v != v else f"{v:g}"
             s.append(f"<tr><td>{f'<span class=\"et {r.etiket}\">{r.etiket}</span>' if r.etiket else ''}</td><td><b>{int(r.no)}</b></td><td class='a'>{e(r['at'])}<small>{e(str(r.baba or ''))}"
-                     f"{' / ' + e(str(r.anneba)) if isinstance(r.anneba, str) else ''} · {e(str(r.yas))}</small></td><td class='mod'>{yuzde(r.q)}</td><td>{yuzde(r.pm)}</td><td><b>{yuzde(r.qb)}</b></td>"
+                     f"{' / ' + e(str(r.anneba)) if isinstance(r.anneba, str) else ''} · {e(str(r.yas))}</small>{f"<span class='sg'>{e(r.sag)}</span>" if r.sag else ""}</td><td class='mod'>{yuzde(r.q)}</td><td>{yuzde(r.pm)}</td><td><b>{yuzde(r.qb)}</b></td>"
                      f"<td>{iv(r.kilo)}{kd}</td><td><b>{iv(r.start)}</b>{kul}</td><td>{iv(r.hp)}</td><td>{iv(r.kgs)}</td><td>{r.son6_y}</td><td>{e(ad_yaz(r))}{j30}{jn}</td><td>{r.ja}</td><td>{tkh}</td><td>{r.derece_y if 'derece_y' in g else ''}</td><td>{gal}</td>")
             for _, k in KOLON:
                 v = P.at[i, k]
                 bos = (k == "Galop" and not r.g_n28 == r.g_n28) or (k == "Koşu stili (video)" and r.v_on != r.v_on)
                 s.append("<td>–</td>" if bos else f"<td class='{'g1' if v == top[k] and v >= 55 else 'g2' if v >= 80 else 'r1' if v <= 15 else ''}'>{v:.0f}</td>")
-            s.append("<td class='n'>" + (f"<b class='jm'>{e(r.jnot)}</b> · " if r.jnot else "") + " · ".join(f"<span class='{'p' if a > 0 else 'm' if a < 0 else 'o'}'>{e(b)}</span>" for a, b in r["not"]) + "</td></tr>")
+            s.append("<td class='n'>" + (f"<b class='jm'>{e(r.jnot)}</b> · " if r.jnot else "") + " · ".join(f"<span class='{'p' if a > 0 else 'm' if a < 0 else 'o'}'>{e(b)}</span>" for a, b in r["not"]) + "".join(f"<div class='kt {'p' if a > 0 else 'm'}'>{e(b)}</div>" for a, b in r.ktnot) + "</td></tr>")
         s.append("</table>")
     return "".join(s)
 

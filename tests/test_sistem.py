@@ -58,6 +58,22 @@ class SistemTests(unittest.TestCase):
         self.assertLess(taki_etkisi(h, [], ["DB"])[0][0], 0)
         self.assertIn("DB ile 2/4, onsuz 0/4", taki_etkisi(h, ["DB"], [])[0][1])
 
+    def test_kilo_taki_notlari(self):
+        import pandas as pd
+        from sistem.kilo_taki import kilo_notu, saglamlik, taki_notu
+        h = pd.DataFrame(dict(kilo=[54., 54, 54, 60], order=[1, 1, 5, 8]))
+        i, m = kilo_notu(h, 60., 1400)
+        self.assertEqual(i, -1)
+        self.assertIn("4,5 kg fazla, yaklaşık 0,51 sn kayıp; bu kilo ve üstünde 0/1, diğerlerinde 2/3", m)
+        self.assertEqual(kilo_notu(h, 50., 1400)[0], 1)
+        self.assertIsNone(kilo_notu(h, 56., 1400))
+        self.assertIsNone(kilo_notu(h.head(2), 60., 1400))
+        self.assertEqual(taki_notu(.8, [], ["KG"])[0], 1)
+        self.assertEqual(taki_notu(.2, ["DB"], [])[0], -1)
+        self.assertIsNone(taki_notu(.8, ["DB"], []))
+        self.assertIsNone(taki_notu(float("nan"), ["DB"], []))
+        self.assertEqual(saglamlik({"Zemin + mesafe uyumu": 70, "Hız / derece": 66, "Antrenör": 90}), 2)
+
     def test_scratched_horse_is_dropped(self):
         from sistem.bugun import program_rows
         t = "6\n.Koşu\n17:00\nMaiden\n₺500.000\n3İ\n1400 Kum - Normal\n"
