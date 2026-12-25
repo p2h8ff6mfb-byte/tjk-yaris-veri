@@ -8,6 +8,7 @@ import pandas as pd
 
 from .apranti import ad_yaz, apranti_notlari
 from .ikili import deger_ikilileri
+from .idman import galop_oku
 from .kilo_taki import kilo_notu, kilo_sn, saglamlik, taki_gecmisi, taki_notu
 from .ozellik_ek import jokey_eslesir
 
@@ -28,11 +29,12 @@ def sure(sn):
 
 
 def galoplar(src):
-    fs = sorted(glob.glob(os.path.join(src, "data/galop/*.csv.gz")))[-3:]
-    if not fs:
+    """Modelin gördüğü galopların aynısı: iki kaynak birlikte (idman.galop_oku)."""
+    if not glob.glob(os.path.join(src, "data/galop/*.csv.gz")):
         return {}
-    g = pd.concat([pd.read_csv(f, low_memory=False) for f in fs]).drop_duplicates().sort_values("it")
+    g = galop_oku(os.path.join(src, "data"))
     g["p400"] = pd.to_numeric(g.p400, errors="coerce")
+    g = g[g.p400.notna()].drop_duplicates(["at", "it", "p400"]).sort_values("it", kind="stable")
     return {a: x for a, x in g.groupby("at")}
 
 
@@ -112,7 +114,7 @@ def zenginlestir(d, P, gec, src):
         sr = h.st_r if len(h) else pd.Series(dtype=float)
         o["kul"] = [(int((h[m].order == 1).sum()), int((h[m].order <= 3).sum()), int(m.sum())) for m in (sr <= .5, sr > .5)] if len(h) else []
         g = G.get(r["at"])
-        g = g[(pd.to_datetime(g["it"]) < t0) & (pd.to_datetime(g["it"]) >= t0 - pd.Timedelta(days=35)) & g.p400.notna()].tail(3) if g is not None else None
+        g = g[(pd.to_datetime(g["it"]) < t0) & (pd.to_datetime(g["it"]) >= t0 - pd.Timedelta(days=90))].tail(3) if g is not None else None
         o["gal"] = [(float(a), (t0 - pd.Timestamp(b)).days) for a, b in zip(g.p400, g["it"])] if g is not None else []
         o["galj"] = [(kisa_ad(j), jokey_eslesir(r.jok, j)) for j in g.jokey] if g is not None else []
         o["galy"] = sorted({str(y) for y in g.hip if sade(y) != r.hip}) if g is not None else []
@@ -137,7 +139,7 @@ def zenginlestir(d, P, gec, src):
         if r.g_3art == 1: ek(6, 1, "son 3 galobu hep yükseldi")
         if gal1[i] == 1 and r.g_en > .8: ek(5, 1, "yarışın en hızlı galobu")
         if r.g_kendi < -.6: ek(4, -1, "galopları kendi ortalamasının altında")
-        if galyok[i] and len(h): ek(8, -1, "28 gündür galop kaydı yok")
+        if galyok[i] and len(h): ek(8, -1, "28 gündür galop kaydı yok (kaynakta eksik olabilir)")
         if r.gj_n >= 1: ek(5, 1, f"galoba yarış jokeyi bindi ({int(r.gj_n)} kez)" + (", onunla daha hızlı" if r.gj_fark > .12 else ", onunla daha yavaş" if r.gj_fark < -.12 else ""))
         if r.g_gelisim > .4: ek(5, 1, "galopları son koşusundan beri düzeldi")
         if r.g_gelisim < -.4: ek(5, -1, "galopları son koşusundan beri bozuldu")
@@ -216,7 +218,7 @@ table.t{border-collapse:collapse;width:100%;background:#fff;color:#1b242b;font-v
 .t td.n{text-align:left;white-space:normal;font-size:13.5px;min-width:430px;line-height:1.3}.p{color:#0b7a4b}.m{color:#b3341f}.o{color:#5d6b75}
 .t td.g1{background:#a9e3bd!important;font-weight:700}.t td.g2{background:#dcf4e3!important}.t td.r1{background:#f8d4cc!important}.t td.mod{font-weight:800;font-size:18px;background:#fff3cf!important}
 .et{display:inline-block;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:700;color:#fff}.BANKO{background:#0b7a4b}.DEĞER{background:#1f62b3}.SÜRPRİZ{background:#c2570c}.GİZLİ{background:#7a3fa0}.BOMBA{background:#b3203a}
-.jn{display:table;margin:2px auto 0;border:1px solid #8a5a00;color:#8a5a00;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700}.jm{color:#8a5a00}.tt{border-collapse:collapse;margin:0 auto;font-size:12.5px;width:auto}.tt th,.tt td{background:none!important;border:0!important;padding:1px 5px!important;white-space:nowrap;text-align:center;color:#4d5a61}.tt th{font-size:10.5px;font-weight:400;color:#8a959b}.tt td:first-child,.tt td:last-child{text-align:left}.tt .tp td{background:#a9e5bd!important;color:#0b4a27;font-weight:700}.tt .tm td{background:#f8cfc9!important;color:#8c1f12;font-weight:700}.tt .tb td{border-top:1px solid #b9c6cd!important}.sg{display:inline-block;margin-top:2px;background:#e3eef8;color:#1f4f86;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:700}.kt{font-size:12.5px;margin-top:2px;border-top:1px dotted #b9c6cd}
+.jn{display:table;margin:2px auto 0;border:1px solid #8a5a00;color:#8a5a00;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700}.jm{color:#8a5a00}.es{color:#a3adb3}.tt{border-collapse:collapse;margin:0 auto;font-size:12.5px;width:auto}.tt th,.tt td{background:none!important;border:0!important;padding:1px 5px!important;white-space:nowrap;text-align:center;color:#4d5a61}.tt th{font-size:10.5px;font-weight:400;color:#8a959b}.tt td:first-child,.tt td:last-child{text-align:left}.tt .tp td{background:#a9e5bd!important;color:#0b4a27;font-weight:700}.tt .tm td{background:#f8cfc9!important;color:#8c1f12;font-weight:700}.tt .tb td{border-top:1px solid #b9c6cd!important}.sg{display:inline-block;margin-top:2px;background:#e3eef8;color:#1f4f86;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:700}.kt{font-size:12.5px;margin-top:2px;border-top:1px dotted #b9c6cd}
 .alt2{display:block;color:#6d7c86;font-size:11px}.up{color:#0b7a4b;font-weight:700}.dn{color:#b3341f;font-weight:700}"""
 
 
@@ -231,7 +233,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          f"<div class='alt'>Güncelleme {guncelleme}. Üçüncü taraf verisi, resmî TJK verisi değildir. {e(olcum)}</div><div class='oz'><div class='k'>",
          "<b>Nasıl okunur?</b> Model = tüm etkenlerin birleşiminden kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF veya ganyan. Birleşik = ikisi birlikte. "
          "Etken puanları 0-100: 50 orta, yüksek iyi. Başlığın altındaki yüzde, o etkenin modeldeki etki payıdır, yani her etken aynı ağırlıkta değildir. "
-         "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
+         "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil; soluk yazı 35 günden eski. Galop kaynağında eksik günler var, az galop her zaman az çalışma demek değildir. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
          "Koyu etiketler: <b>BANKO</b> iki listede de 1. ve en az %60 (geçmişte 3'te 2'ye yakını kazandı, 3'te 1'i kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %9 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>GİZLİ</b> model 4-6. sırada ama 5+ etkeni çok yüksek ya da piyasa ilk 3'te; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     for kosu, g in x.groupby("kosu"):
@@ -256,8 +258,9 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
             kd = "" if r.kd is None or r.kd != r.kd or abs(r.kd) < .5 else f" <span class='{'dn' if r.kd > 0 else 'up'}'>{r.kd:+g}</span>"
             gal = ""
             if r.gal:
-                ok = "" if len(r.gal) < 2 else ("<span class='up'>▲</span>" if r.gal[-1][0] < r.gal[0][0] - .3 else "<span class='dn'>▼</span>" if r.gal[-1][0] > r.gal[0][0] + .3 else "＝")
-                gal = " ".join(f"{a:.1f}<small>({b})</small>" for a, b in r.gal) + " " + ok
+                yeni = [x for x in r.gal if x[1] <= 35]        # yön oku yalnız son 35 günün galoplarından
+                ok = "" if len(yeni) < 2 else ("<span class='up'>▲</span>" if yeni[-1][0] < yeni[0][0] - .3 else "<span class='dn'>▼</span>" if yeni[-1][0] > yeni[0][0] + .3 else "＝")
+                gal = " ".join(f"{a:.1f}<small>({b})</small>" if b <= 35 else f"<span class='es'>{a:.1f}<small>({b})</small></span>" for a, b in r.gal) + " " + ok
                 gal += "<small class='alt2'>" + ", ".join(f"<b class='up'>{e(j)}</b>" if m else e(j) for j, m in r.galj) + (f" · {e(', '.join(r.galy))}" if r.galy else "") + "</small>"
             kul = "".join(f"<small class='alt2'>{ad} {w}/{n}</small>" for ad, (w, u, n) in zip(("iç", "dış"), r.kul) if n)
             tkh = ("<table class='tt'><tr><th></th><th>takılı</th><th>takısız</th><th></th></tr>" + "".join(
