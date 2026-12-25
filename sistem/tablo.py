@@ -120,7 +120,6 @@ def zenginlestir(d, P, gec, src):
         ne, oe = set(str(r["eq"] or "").split()), set(str(son["eq"] or "").split()) if son is not None and isinstance(son["eq"], str) else None
         o["tek"] = sorted(ne - oe) if oe is not None else []
         o["tcik"] = sorted(oe - ne) if oe is not None else []
-        o["tket"] = taki_etkisi(h, o["tek"], o["tcik"])
         n = []          # (ağırlık, işaret, metin)
         ek = lambda k, s, m: n.append((k, s, m))
         # ortalama hız, tek iyi dereceden daha belirleyici (24 Aralık ölçümü)
@@ -152,9 +151,6 @@ def zenginlestir(d, P, gec, src):
         if kul1[i] == 1 and r.kulvar_gen > .012 and P.at[i, 'Kulvar'] >= 65: ek(5, 1, f"kulvar {int(r.start)} bu pistte avantajlı")
         if kulson[i] == 1 and r.kulvar_gen < -.012 and P.at[i, 'Kulvar'] <= 35: ek(5, -1, f"kulvar {int(r.start)} bu pistte dezavantajlı")
         if r.kg_ilk == 1: ek(4, 0, "ilk kez kapalı gözlük")
-        elif o["tket"]:
-            en = max(o["tket"], key=lambda x: abs(x[0]))
-            ek(6 if en[0] else 3, int(np.sign(en[0])), en[1])
         if r.kilo_deg <= -3: ek(3, 1, f"kilosu {abs(r.kilo_deg):g} düştü")
         if r.kilo_deg >= 3: ek(3, -1, f"kilosu {r.kilo_deg:g} arttı")
         if inen[i]: ek(6, 1, "daha zayıf rakiplere iniyor")
@@ -220,7 +216,7 @@ table.t{border-collapse:collapse;width:100%;background:#fff;color:#1b242b;font-v
 .t td.n{text-align:left;white-space:normal;font-size:13.5px;min-width:430px;line-height:1.3}.p{color:#0b7a4b}.m{color:#b3341f}.o{color:#5d6b75}
 .t td.g1{background:#a9e3bd!important;font-weight:700}.t td.g2{background:#dcf4e3!important}.t td.r1{background:#f8d4cc!important}.t td.mod{font-weight:800;font-size:18px;background:#fff3cf!important}
 .et{display:inline-block;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:700;color:#fff}.BANKO{background:#0b7a4b}.DEĞER{background:#1f62b3}.SÜRPRİZ{background:#c2570c}.GİZLİ{background:#7a3fa0}.BOMBA{background:#b3203a}
-.jn{display:table;margin:2px auto 0;border:1px solid #8a5a00;color:#8a5a00;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700}.jm{color:#8a5a00}.sg{display:inline-block;margin-top:2px;background:#e3eef8;color:#1f4f86;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:700}.kt{font-size:12.5px;margin-top:2px;border-top:1px dotted #b9c6cd}
+.jn{display:table;margin:2px auto 0;border:1px solid #8a5a00;color:#8a5a00;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700}.jm{color:#8a5a00}.tt{border-collapse:collapse;margin:0 auto;font-size:12.5px;width:auto}.tt th,.tt td{background:none!important;border:0!important;padding:1px 5px!important;white-space:nowrap;text-align:center;color:#4d5a61}.tt th{font-size:10.5px;font-weight:400;color:#8a959b}.tt td:first-child,.tt td:last-child{text-align:left}.tt .tp td{background:#a9e5bd!important;color:#0b4a27;font-weight:700}.tt .tm td{background:#f8cfc9!important;color:#8c1f12;font-weight:700}.tt .tb td{border-top:1px solid #b9c6cd!important}.sg{display:inline-block;margin-top:2px;background:#e3eef8;color:#1f4f86;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:700}.kt{font-size:12.5px;margin-top:2px;border-top:1px dotted #b9c6cd}
 .alt2{display:block;color:#6d7c86;font-size:11px}.up{color:#0b7a4b;font-weight:700}.dn{color:#b3341f;font-weight:700}"""
 
 
@@ -235,7 +231,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          f"<div class='alt'>Güncelleme {guncelleme}. Üçüncü taraf verisi, resmî TJK verisi değildir. {e(olcum)}</div><div class='oz'><div class='k'>",
          "<b>Nasıl okunur?</b> Model = tüm etkenlerin birleşiminden kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF veya ganyan. Birleşik = ikisi birlikte. "
          "Etken puanları 0-100: 50 orta, yüksek iyi. Başlığın altındaki yüzde, o etkenin modeldeki etki payıdır, yani her etken aynı ağırlıkta değildir. "
-         "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil. Kulvar: iç ve dış yarıdan galibiyet/koşu. "
+         "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
          "Koyu etiketler: <b>BANKO</b> iki listede de 1. ve en az %60 (geçmişte 3'te 2'ye yakını kazandı, 3'te 1'i kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %9 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>GİZLİ</b> model 4-6. sırada ama 5+ etkeni çok yüksek ya da piyasa ilk 3'te; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     for kosu, g in x.groupby("kosu"):
@@ -251,7 +247,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
         ik = f' · Değer ikilisi: {ik}' if ik else ''
         s.append(f"<div class='y'>{int(kosu)}. KOŞU · {r0.saat} · {int(r0.dist)} m {r0.pist} · {e(r0.grp)} · {e(str(r0.tip))} · {len(g)} at{ik}</div><table class='t'><tr>"
                  "<th></th><th>No</th><th>At / orijin</th><th>Model</th><th>Piyasa</th><th>Birleşik</th><th>Kilo</th><th>Kulvar<i>iç/dış galibiyet</i></th><th>HP</th><th>KGS</th><th>Son 6</th>"
-                 "<th>Jokey<i>son 30'da galibiyet</i></th><th>Jokey+at<i>galibiyet/koşu</i></th><th>Takı<i>değişim</i></th><th>En iyi derece</th><th>Son 3 galop (400 m)<i>binen, başka şehirdeyse yeri</i></th>")
+                 "<th>Jokey<i>son 30'da galibiyet</i></th><th>Jokey+at<i>galibiyet/koşu</i></th><th>Takı<i>ilk üç / koşu</i></th><th>En iyi derece</th><th>Son 3 galop (400 m)<i>binen, başka şehirdeyse yeri</i></th>")
         for ad, k in KOLON:
             s.append(f"<th>{ad}<i>%{pay.get(k, 0):.0f}</i></th>")
         s.append("<th>Dikkat çeken</th></tr>")
@@ -264,7 +260,9 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
                 gal = " ".join(f"{a:.1f}<small>({b})</small>" for a, b in r.gal) + " " + ok
                 gal += "<small class='alt2'>" + ", ".join(f"<b class='up'>{e(j)}</b>" if m else e(j) for j, m in r.galj) + (f" · {e(', '.join(r.galy))}" if r.galy else "") + "</small>"
             kul = "".join(f"<small class='alt2'>{ad} {w}/{n}</small>" for ad, (w, u, n) in zip(("iç", "dış"), r.kul) if n)
-            tkh = e(str(r['eq'] or '')) + ("<small class='alt2'>" + " ".join([f"<b class='up'>+{e(x)}</b>" for x in r.tek] + [f"<b class='dn'>−{e(x)}</b>" for x in r.tcik]) + "</small>" if r.tek or r.tcik else "")
+            tkh = ("<table class='tt'><tr><th></th><th>takılı</th><th>takısız</th><th></th></tr>" + "".join(
+                f"<tr class='{'tp' if y > 0 else 'tm' if y < 0 else ''}{' tb' if t == 'Birlikte' else ''}'><td><b>{e(t)}</b>{'<b class=up> yeni</b>' if d_ == '+' else '<b class=dn> çıktı</b>' if d_ == '-' else ''}</td><td>{x}</td><td>{z}</td><td>{e(m)}</td></tr>"
+                for t, d_, x, z, y, m in r.tgec) + "</table>") if r.tgec else ""
             j30 = "" if r.j30 is None or r.j30 != r.j30 else f"<small style='display:block;color:#6d7c86'>{int(r.j30)}/{int(r.j30n)}" + (f", {int(r.jac)} biniştir yok" if r.jac and r.jac >= 10 else "") + "</small>"
             jn = f"<span class='jn'>{e(r.jnot.split(':')[0].split(' (')[0])}</span>" if r.jnot else ""
             iv = lambda v: "" if v != v else f"{v:g}"
@@ -275,8 +273,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
                 v = P.at[i, k]
                 bos = (k == "Galop" and not r.g_n28 == r.g_n28) or (k == "Koşu stili (video)" and r.v_on != r.v_on)
                 s.append("<td>–</td>" if bos else f"<td class='{'g1' if v == top[k] and v >= 55 else 'g2' if v >= 80 else 'r1' if v <= 15 else ''}'>{v:.0f}</td>")
-            s.append("<td class='n'>" + (f"<b class='jm'>{e(r.jnot)}</b> · " if r.jnot else "") + " · ".join(f"<span class='{'p' if a > 0 else 'm' if a < 0 else 'o'}'>{e(b)}</span>" for a, b in r["not"]) + "".join(f"<div class='kt {'p' if a > 0 else 'm' if a < 0 else 'o'}'>{e(b)}</div>" for a, b in r.ktnot)
-                     + ("<div class='kt'><b>Takı geçmişi</b> " + " · ".join(f"<span class='{'p' if a > 0 else 'm' if a < 0 else 'o'}'>{e(b)}</span>" for a, b in r.tgec) + "</div>" if r.tgec else "") + "</td></tr>")
+            s.append("<td class='n'>" + (f"<b class='jm'>{e(r.jnot)}</b> · " if r.jnot else "") + " · ".join(f"<span class='{'p' if a > 0 else 'm' if a < 0 else 'o'}'>{e(b)}</span>" for a, b in r["not"]) + "".join(f"<div class='kt {'p' if a > 0 else 'm' if a < 0 else 'o'}'>{e(b)}</div>" for a, b in r.ktnot) + "</td></tr>")
         s.append("</table>")
     return "".join(s)
 

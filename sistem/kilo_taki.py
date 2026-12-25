@@ -55,35 +55,52 @@ def taki_notu(son1, takilan, cikan):
     return None
 
 
-TAKILAR = ["KG", "SKG", "SK", "DB", "K", "DS", "GKR"]
+TAKILAR = ["KG", "SKG", "SK", "DB", "K", "DS", "GKR", "SGKR", "ÖG", "YP", "BB", "TGK"]
 
 
-def taki_gecmisi(h, bugun, takilan, cikan, en_cok=4):
-    """Her takı parçası için atın kendi geçmişi: onunla ve onsuz koşu, birincilik, ilk üç. [(işaret, metin)]
+def taki_gecmisi(h, bugun, takilan, cikan):
+    """Atın her takısı için bir satır, hiçbiri atlanmaz: (takı, durum, takılıyken ilk üç/koşu, takısızken ilk üç/koşu, renk, sonuç).
 
-    Bugün takılı ya da yeni çıkmış parçalar, değişenler önce. Yarıyor/yaramıyor: iki tarafta 5+ koşu, geçilen rakip payı farkı
-    belirgin ve ilk üç oranı da aynı yönde 10 puan farklı. Hep takılı olan parça karşılaştırılamaz, yazılmaz.
+    durum: "" takılı, "+" bugün yeni takıldı, "-" bugün çıktı. renk bugüne göredir: 1 iyi, -1 kötü, 0 nötr.
+    Hüküm için iki tarafta 5+ koşu, geçilen rakip payı farkı .05 üstü ve ilk üç oranında aynı yönde 10 puan fark aranır.
+    Bugün 2+ takı varsa son satır bugünkü takımın birebir aynısıyla olan koşulardır ("Birlikte").
     """
     k = h[h.order.notna()] if len(h) else h
-    if not len(k):
-        return []
-    E = k["eq"].fillna("").astype(str).str.split()
-    sira = [t for t in TAKILAR if t in set(takilan) | set(cikan)] + [t for t in TAKILAR if t in set(bugun) - set(takilan)]
-    s = []
-    for t in sira[:en_cok]:
-        v = E.map(lambda x: t in x).astype(bool)
-        a, b = k[v], k[~v]
-        if not len(a) or not len(b):
-            if t in takilan or t in cikan:
-                s.append((0, f"{t}: ilk kez {'takıyor' if not len(a) else 'takısız'}"))
-            continue
-        c = lambda x: (len(x), int((x.order == 1).sum()), int((x.order <= 3).sum()))
+    bugun, takilan, cikan = set(bugun), set(takilan), set(cikan)
+    sira = sorted(bugun | cikan, key=lambda t: (t in cikan, TAKILAR.index(t) if t in TAKILAR else 99, t))
+    E = [set(str(x).split()) if isinstance(x, str) else set() for x in k["eq"]] if len(k) else []
+    say = lambda x: f"{int((x.order <= 3).sum())}/{len(x)}" if len(x) else "–"
+
+    def olc(v):
+        v = np.array(v, dtype=bool)
+        a, b = (k[v], k[~v]) if len(k) else (k, k)
+        if min(len(a), len(b)) < 5:
+            return a, b, None
         fark = a._rs.sum() / (len(a) + 2) - b._rs.sum() / (len(b) + 2)
         uc = (a.order <= 3).mean() - (b.order <= 3).mean()
-        yon = int(np.sign(fark)) if min(len(a), len(b)) >= 5 and abs(fark) > .05 and fark * uc > 0 and abs(uc) >= .1 else 0
-        m = "{} ile {} koşuda {} birincilik, {} ilk üç; onsuz {} koşuda {} birincilik, {} ilk üç".format(t, *c(a), *c(b))
-        # renk bugünkü duruma göre: yarayan takı takılıysa ya da yaramayan çıktıysa yeşil
-        s.append((yon * (1 if t in bugun else -1), m + {1: " → yarıyor", -1: " → yaramıyor", 0: ""}[yon]))
+        return a, b, int(np.sign(fark)) if abs(fark) > .05 and fark * uc > 0 and abs(uc) >= .1 else 0
+
+    s = []
+    for t in sira:
+        a, b, yon = olc([t in x for x in E])
+        cikti = t in cikan
+        if not len(k):
+            renk, m = 0, "ilk koşusu"
+        elif not len(a):
+            renk, m = 0, "ilk kez"
+        elif not len(b):
+            renk, m = 0, "ilk kez takısız" if cikti else "hep takılı"
+        elif yon is None:
+            renk, m = 0, "az koşu"
+        else:
+            renk, m = yon * (-1 if cikti else 1), {1: "yarıyor", -1: "yaramıyor", 0: "fark yok"}[yon] + ("du" if cikti and yon else "")
+        s.append((t, "-" if cikti else "+" if t in takilan else "", say(a), say(b), renk, m))
+    if len(bugun) > 1 and len(k):
+        a, b, yon = olc([x == bugun for x in E])
+        if not len(a):
+            s.append(("Birlikte", "", "–", say(b), 0, "ilk kez"))
+        elif len(b):
+            s.append(("Birlikte", "", say(a), say(b), yon or 0, "az koşu" if yon is None else {1: "yarıyor", -1: "yaramıyor", 0: "fark yok"}[yon]))
     return s
 
 

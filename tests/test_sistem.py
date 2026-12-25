@@ -98,8 +98,11 @@ class SistemTests(unittest.TestCase):
         self.assertIsNone(kilo_notu(h, 56., *kilo_sn(h, 56., 1400), 0.))
         self.assertIsNone(kilo_sn(h.head(2), 60., 1400))
         t = pd.DataFrame(dict(eq=["KG SK"] * 5 + ["SK"] * 5, order=[1, 2, 3, 6, 3, 5, 9, 1, 8, 7], _rs=[.4, .3, .2, .1, .2, -.2, -.4, .3, -.3, -.3]))
-        self.assertEqual(taki_gecmisi(t, ["KG", "SK"], ["KG"], []), [(1, "KG ile 5 koşuda 1 birincilik, 4 ilk üç; onsuz 5 koşuda 1 birincilik, 1 ilk üç → yarıyor")])
-        self.assertEqual(taki_gecmisi(t, ["DB"], ["DB"], ["KG", "SK"])[2], (0, "DB: ilk kez takıyor"))
+        self.assertEqual(taki_gecmisi(t, ["KG", "SK"], ["KG"], []), [("KG", "+", "4/5", "1/5", 1, "yarıyor"), ("SK", "", "5/10", "–", 0, "hep takılı"),
+                                                                     ("Birlikte", "", "4/5", "1/5", 1, "yarıyor")])
+        self.assertEqual(taki_gecmisi(t, ["DB"], ["DB"], ["KG", "SK"]), [("DB", "+", "–", "5/10", 0, "ilk kez"), ("KG", "-", "4/5", "1/5", -1, "yarıyordu"),
+                                                                         ("SK", "-", "5/10", "–", 0, "ilk kez takısız")])
+        self.assertEqual(taki_gecmisi(t.iloc[:0], ["DB"], [], []), [("DB", "", "–", "–", 0, "ilk koşusu")])
         self.assertEqual(taki_notu(.8, [], ["KG"])[0], 1)
         self.assertEqual(taki_notu(.2, ["DB"], [])[0], -1)
         self.assertIsNone(taki_notu(.8, ["DB"], []))
