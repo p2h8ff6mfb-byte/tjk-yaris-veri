@@ -37,7 +37,7 @@ GR={
 # Ağ puanının parçaları (25 Aralık 2026) ait oldukları etkene eklenir
 for _e,_p in (('Güç puanı (Elo)',('at','top','n','topf','atf')),('Zemin + mesafe uyumu',('ped',)),('Jokey',('jok',)),('Takı',('tak',)),('Antrenör',('ant',)),('Orijin',('ori',))):GR[_e]=GR[_e]+[x for p in _p for x in _ag(p)]
 # Ana modelin tam yakalayamadığı, ayrı ölçülmüş etkiler: ana puanın üstüne küçük doğrusal düzeltme (22 Aralık ölçümü)
-KAT={'dk':'Yaş / cinsiyet','dk_ks':'Yaş / cinsiyet','cin_mev':'Yaş / cinsiyet','v_on_r':'Koşu stili (video)','tk_gen':'Takı','ilk_k':'Güç puanı (Elo)','kosu20':'Güç puanı (Elo)'}
+KAT={'dk':'Yaş / cinsiyet','dk_ks':'Yaş / cinsiyet','cin_mev':'Yaş / cinsiyet','v_on_r':'Koşu stili (video)','tk_gen':'Takı','ilk_k':'Güç puanı (Elo)','kosu20':'Güç puanı (Elo)','nk_r':'Güç puanı (Elo)'}
 BAG=['dist','arap','n','handikap','maiden','db']
 F=BAG+[x for v in GR.values() for x in v]
 P=dict(learning_rate=.05,num_leaves=15,min_data_in_leaf=150,feature_fraction=.5,bagging_fraction=.8,bagging_freq=1,lambda_l2=20,verbose=-1,num_threads=2,max_bin=127)
@@ -75,7 +75,10 @@ def _grup_katki(m,d):
     c=pd.DataFrame(m.predict(d[FB],pred_contrib=True)[:,:-1],columns=FB,index=d.index)
     r=pd.DataFrame({k:c[[x for x in GR[k[2:]] if x in FB]].sum(axis=1) for k in CK});return r-r.groupby(d.rid.values).transform('mean')
 DP=dict(extra_trees=True,num_leaves=31,min_data_in_leaf=80)     # ikinci, daha derin ve rastgele bölünen model: karışımı görülmemiş 2026'da daha isabetli (t 5,3)
-def _derin(tr):return egitPL(tr,FB,1200,params=DP,seed=1)
+def _derin(tr):
+    # biri ilk 4 sırasını, biri yalnız kazananı öğrenir (25 Aralık 2026): kazananı aradığımız için ikisinin karışımı 2025 ve 2026'da ayrı ayrı daha isabetli (t 3,8 / 3,7)
+    return egitPL(tr,FB,1200,params=DP,seed=1),egitPL(tr,FB,600,agr=(1,),params=DP,seed=3)
+def _derin_t(m,d):return .55*_t(m[0],d,FB)+.45*_t(m[1],d,FB)
 def agf_log(d):
     """log(AGF payı); aynı ekürinin tek AGF'si atlara bölünür. AGF'si eksik koşular NaN."""
     ek=d.groupby(['rid','agf','ekuri'])['at'].transform('size').where(d.ekuri>0,1);v=(d.agf/ek).where(d.agf>0);v=v.where(v.groupby(d.rid).transform('count')==d.groupby('rid')['at'].transform('size'));return np.log(v/v.groupby(d.rid).transform('sum'))
@@ -97,7 +100,7 @@ class Makine:
         son=H.tarih.max();k=['2025-07-01','2026-02-01','2026-07-01','2026-11-01'];k=[x for x in k if x<son];k.append('9999')
         o=[]
         for a,b in zip(k,k[1:]):
-            tr=H[(H.tarih>=EGIT)&(H.tarih<a)];te=H[(H.tarih>=a)&(H.tarih<b)].copy();m=egitPL(tr,FB,turlar);te['x']=_t(m,te,FB);te['x']=merkez(te,'x');te['dd']=_t(_derin(tr.reset_index(drop=True)),te,FB);te['dd']=merkez(te,'dd')-te.x;te['ry']=_t(_yanilgi(tr),te,FB);te['ry']=merkez(te,'ry');te=pd.concat([te,_grup_katki(m,te)],axis=1);o.append(te)
+            tr=H[(H.tarih>=EGIT)&(H.tarih<a)];te=H[(H.tarih>=a)&(H.tarih<b)].copy();m=egitPL(tr,FB,turlar);te['x']=_t(m,te,FB);te['x']=merkez(te,'x');te['dd']=_derin_t(_derin(tr.reset_index(drop=True)),te);te['dd']=merkez(te,'dd')-te.x;te['ry']=_t(_yanilgi(tr),te,FB);te['ry']=merkez(te,'ry');te=pd.concat([te,_grup_katki(m,te)],axis=1);o.append(te)
         O=pd.concat(o,ignore_index=True)
         ay=pd.to_numeric(O.tarih.str[5:7])%2;O['gx']=0.
         gv=O.tarih>='2026-02-01'     # galop kaydı bu tarihten sonra var
@@ -120,7 +123,7 @@ class Makine:
             q=sm(r+X@b,s,l);return -(np.log(q+1e-12)*Y).sum()/len(s)+(v*(b-h)**2).sum(),X.T@(q-Y)/len(s)+2*v*(b-h)
         b=minimize(f,h,jac=True,method='BFGS').x;self.w=dict(zip([k[2:] for k in CK]+['Galop'],b[:-K].clip(.5,3)));self.kb=pd.Series(b[-K:-1],index=list(KAT));self.kd=float(b[-1])
     def puan(self,d):
-        d=d.copy();d['x']=np.mean([_t(m,d,FB) for m in self.m],0);d['x']=merkez(d,'x');d['dd']=_t(self.md,d,FB);d['dd']=merkez(d,'dd')-d.x;d['ry']=_t(self.my,d,FB);d['ry']=merkez(d,'ry');c=sum(_grup_katki(m,d) for m in self.m)/len(self.m)
+        d=d.copy();d['x']=np.mean([_t(m,d,FB) for m in self.m],0);d['x']=merkez(d,'x');d['dd']=_derin_t(self.md,d);d['dd']=merkez(d,'dd')-d.x;d['ry']=_t(self.my,d,FB);d['ry']=merkez(d,'ry');c=sum(_grup_katki(m,d) for m in self.m)/len(self.m)
         d['gx']=_t(self.g,d,GF);d['gx']=merkez(d,'gx');d['xg']=self._birlestir(d,c,d.gx);d['xg']=merkez(d,'xg');return d
     def katki(self,d):
         """Her atın puanına her etkenin eklediği/çıkardığı miktar (SHAP), etken grubuna toplanmış."""
