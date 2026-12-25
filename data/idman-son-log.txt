@@ -1,2 +1,2 @@
 gün sayfalarında at bağlantısı: 145
-{"gun": "2026-12-25", "koşacak at": 145, "sayfası bilinen": 145, "çekilen": 145, "eklenen idman": 0, "en yeni": "2026-12-20", "hatalar": []}
+{"gun": "2026-12-25", "koşacak at": 145, "sayfası bilinen": 145, "çekilen": 0, "eklenen idman": 0, "en yeni": "2026-12-20", "hatalar": []}
