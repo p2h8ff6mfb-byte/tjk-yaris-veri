@@ -37,7 +37,7 @@ GR={
 # Ağ puanının parçaları (25 Aralık 2026) ait oldukları etkene eklenir
 for _e,_p in (('Güç puanı (Elo)',('at','top','n','topf','atf')),('Zemin + mesafe uyumu',('ped',)),('Jokey',('jok',)),('Takı',('tak',)),('Antrenör',('ant',)),('Orijin',('ori',))):GR[_e]=GR[_e]+[x for p in _p for x in _ag(p)]
 # Ana modelin tam yakalayamadığı, ayrı ölçülmüş etkiler: ana puanın üstüne küçük doğrusal düzeltme (22 Aralık ölçümü)
-KAT={'dk':'Yaş / cinsiyet','dk_ks':'Yaş / cinsiyet','cin_mev':'Yaş / cinsiyet','v_on_r':'Koşu stili (video)','tk_gen':'Takı','ilk_k':'Güç puanı (Elo)','kosu20':'Güç puanı (Elo)','nk_r':'Güç puanı (Elo)'}
+KAT={'dk':'Yaş / cinsiyet','dk_ks':'Yaş / cinsiyet','cin_mev':'Yaş / cinsiyet','v_on_r':'Koşu stili (video)','tk_gen':'Takı','ilk_k':'Güç puanı (Elo)','kosu20':'Güç puanı (Elo)','nk_r':'Güç puanı (Elo)','son1_r':'Form (son koşular)','kg_hiz_en_r':'Hız / derece','hz_mes_en_r':'Zemin + mesafe uyumu'}
 BAG=['dist','arap','n','handikap','maiden','db']
 F=BAG+[x for v in GR.values() for x in v]
 P=dict(learning_rate=.05,num_leaves=15,min_data_in_leaf=150,feature_fraction=.5,bagging_fraction=.8,bagging_freq=1,lambda_l2=20,verbose=-1,num_threads=2,max_bin=127)
@@ -78,7 +78,7 @@ DP=dict(extra_trees=True,num_leaves=31,min_data_in_leaf=80)     # ikinci, daha d
 def _derin(tr):
     # biri ilk 4 sırasını, biri yalnız kazananı öğrenir (25 Aralık 2026): kazananı aradığımız için ikisinin karışımı 2025 ve 2026'da ayrı ayrı daha isabetli (t 3,8 / 3,7)
     return egitPL(tr,FB,1200,params=DP,seed=1),egitPL(tr,FB,600,agr=(1,),params=DP,seed=3)
-def _derin_t(m,d):return .55*_t(m[0],d,FB)+.45*_t(m[1],d,FB)
+def _derin_t(m,d):return .75*_t(m[0],d,FB)+.25*_t(m[1],d,FB)     # paylar 28 aylık ileri testten
 def agf_log(d):
     """log(AGF payı); aynı ekürinin tek AGF'si atlara bölünür. AGF'si eksik koşular NaN."""
     ek=d.groupby(['rid','agf','ekuri'])['at'].transform('size').where(d.ekuri>0,1);v=(d.agf/ek).where(d.agf>0);v=v.where(v.groupby(d.rid).transform('count')==d.groupby('rid')['at'].transform('size'));return np.log(v/v.groupby(d.rid).transform('sum'))

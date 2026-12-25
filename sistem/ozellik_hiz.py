@@ -101,3 +101,28 @@ def derece_ozellik(A):
             ara = np.where(n >= 3, (sn - ilk) / np.maximum(W5.sum(1) - 1, 1), np.nan)
             yaz("ara_ort", ara); yaz("ara_fark", np.where(n >= 3, g - sn, np.nan) - ara)
     return pd.DataFrame(F, index=A.index)
+
+
+def kilo_hiz_en(A):
+    """Son 6 koşunun en iyi hızı, bugünkü kiloya göre düzeltilmiş (1 kg = %0,088 hız). Yalnız önceki günler."""
+    kod = pd.factorize(A["at"])[0]
+    o = np.lexsort((A.gun.values, kod))
+    k2, g, kg, h, r = kod[o], A.gun.values[o], A.kilo.values[o].astype(float), A.hiz.values[o].astype(float), A._rs.values[o].astype(float)
+    F = np.full(len(A), np.nan)
+    bas = np.flatnonzero(np.r_[True, k2[1:] != k2[:-1]])
+    for b, s in zip(bas, np.r_[bas[1:], len(A)]):
+        for i in range(b + 1, s):
+            if kg[i] != kg[i]:
+                continue
+            p = np.arange(b, i)
+            p = p[(g[b:i] < g[i]) & ~np.isnan(r[b:i])][-20:]
+            v = h[p] - .088 * (kg[i] - kg[p])
+            v = v[~np.isnan(v)][-6:]
+            if len(v):
+                F[o[i]] = v.max()
+    return F
+
+
+def kosu_ici_sira(A, v):
+    """Koşu içinde 0 etrafında yüzdelik sıra; bilgisi olmayan ortada sayılır."""
+    return (pd.Series(v, index=A.index).groupby(A.rid).rank(pct=True) - .5).fillna(0)

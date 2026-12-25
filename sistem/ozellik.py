@@ -174,6 +174,8 @@ def ozellik(A, S, son=None):   # A: ham tablo (+ bugünün programı), S: tjk-si
     A['elo_us']=A.elo-gr.elo.transform('max');A['_rs']=RS
     from .ozellik_ek import ek_ozellik
     from .ozellik_ag import ag_ozellik
-    from .ozellik_hiz import derece_ozellik
+    from .ozellik_hiz import derece_ozellik,kilo_hiz_en,kosu_ici_sira
     A=ek_ozellik(A,S)
-    return pd.concat([A,derece_ozellik(A),ag_ozellik(A,son)],axis=1)
+    A=pd.concat([A,derece_ozellik(A),ag_ozellik(A,son)],axis=1)
+    # düzeltme katının koşu içi sıraları (26 Aralık 2026, 28 ay ileri test): son koşuya fazla, en iyi dereceye az puan veriliyordu
+    return A.assign(son1_r=kosu_ici_sira(A,A.son1),kg_hiz_en_r=kosu_ici_sira(A,kilo_hiz_en(A)),hz_mes_en_r=kosu_ici_sira(A,A.hz_mes_en))

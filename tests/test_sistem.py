@@ -234,6 +234,16 @@ class SistemTests(unittest.TestCase):
         d = pd.DataFrame(dict(hip="izmir", kosu=3, no=[9, 2, 5], etiket=["", "GİZLİ", ""]))
         self.assertEqual(dusen_etiketler(eski, d), [["SÜRPRİZ"], ["BOMBA"], []])
 
+    def test_kilo_duzeltmeli_en_iyi_hiz(self):
+        import numpy as np
+        import pandas as pd
+        from sistem.ozellik_hiz import kilo_hiz_en, kosu_ici_sira
+        A = pd.DataFrame(dict(at=["A", "A", "A", "B"], gun=[1, 5, 9, 9], kilo=[60., 50., 55., 55.], hiz=[1., 1., 99., 0.], _rs=[.5, .5, .5, .5], rid=["x", "y", "z", "z"]))
+        F = kilo_hiz_en(A)
+        self.assertTrue(np.isnan(F[0]) and np.isnan(F[3]))
+        self.assertAlmostEqual(F[2], 1 + .088 * 5)          # 60 kiloyla koştuğu derece bugünkü 55 kiloda daha değerli; bugünün hızı görülmez
+        self.assertEqual(kosu_ici_sira(A, F).tolist()[3], 0)
+
     def test_idman_satir_ve_birlesim(self):
         import pandas as pd
         from sistem.idman import SUTUN, galop_oku, satir
