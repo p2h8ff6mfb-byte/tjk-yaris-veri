@@ -1,7 +1,7 @@
 """TABLO.md: telefonda GitHub'da okunacak özet; ayrıntılı bülten resim olarak bağlanır."""
 from .apranti import ad_yaz
 from .ikili import deger_ikilileri
-from .kupon import GECMIS, kuponlar
+from .kupon import GECMIS, kac_at, kuponlar
 from .tablo import HIP_AD, KOLON, yuzde
 
 RESIM = "https://raw.githubusercontent.com/p2h8ff6mfb-byte/tjk-yaris-veri/tablo/"
@@ -26,11 +26,12 @@ def tablo_md(d, P, pay, guncelleme: str, ozet_metin: str, resimler: set) -> str:
         for kosu, g in x.groupby("kosu"):
             g = g.sort_values("q", ascending=False)
             r0 = g.iloc[0]
-            s += [f"**{int(kosu)}. Koşu · {r0.saat} · {int(r0.dist)} m {r0.pist} · {r0.tip}**", "",
+            ka, sans = kac_at(g)
+            s += [f"**{int(kosu)}. Koşu · {r0.saat} · {int(r0.dist)} m {r0.pist} · {r0.tip}**", "", f"**{len(ka)} at yaz: {', '.join(map(str, ka))}** (kazananın içeride olma ihtimali {yuzde(sans)})", "",
                   "| Model | Piyasa | Birleşik | No | At | Jokey | Güçlü yanları | Dikkat |", "|--:|--:|--:|--:|:--|:--|:--|:--|"]
             for i, r in g.iterrows():
                 iyi = sorted(((P.at[i, k], a) for a, k in KOLON if P.at[i, k] >= 75 and pay.get(k, 0) >= 2), reverse=True)[:3]
-                at = r["at"] + (f" **{r.etiket}**" if r.etiket else "") + (f" _{r.sag}_" if r.sag else "")
+                at = r["at"] + (f" **{r.etiket}**" if r.etiket else "") + (f" _{r.sag}_" if r.sag else "") + "".join(f" _(önce {x})_" for x in getattr(r, "onceki", []))
                 s.append(f"| {yuzde(r.q)} | {yuzde(r.pm)} | {yuzde(r.qb)} | {int(r.no)} | {at} | {ad_yaz(r)} | {', '.join(f'{a} {v:.0f}' for v, a in iyi)} | "
                          f"{'; '.join(([f'**{r.jnot}**'] if r.jnot else []) + [m for _, m in r['not'][:3] + r.ktnot])} |")
             ik = deger_ikilileri(g)

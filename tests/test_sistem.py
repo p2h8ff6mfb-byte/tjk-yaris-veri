@@ -220,6 +220,20 @@ class SistemTests(unittest.TestCase):
         self.assertAlmostEqual(la[0], la[1])
         self.assertTrue(la[3:].isna().all())         # AGF'si eksik koşu kullanılmaz
 
+    def test_kac_at_ve_dusen_etiket(self):
+        import numpy as np
+        import pandas as pd
+        from sistem.calistir import dusen_etiketler
+        from sistem.kupon import kac_at
+        g = pd.DataFrame(dict(no=[1, 2, 3, 4], q=[.1, .5, .3, .1], qb=[np.nan] * 4))
+        n, p = kac_at(g)
+        self.assertEqual(n, [2, 3])
+        self.assertAlmostEqual(p, .8)
+        self.assertEqual(kac_at(g.assign(qb=[.4, .1, .1, .4]))[0], [1, 4])
+        eski = {"izmir": {"3": {"atlar": [{"no": 9, "etiket": "SÜRPRİZ"}, {"no": 2, "etiket": "GİZLİ", "onceki": ["BOMBA"]}]}}}
+        d = pd.DataFrame(dict(hip="izmir", kosu=3, no=[9, 2, 5], etiket=["", "GİZLİ", ""]))
+        self.assertEqual(dusen_etiketler(eski, d), [["SÜRPRİZ"], ["BOMBA"], []])
+
     def test_idman_satir_ve_birlesim(self):
         import pandas as pd
         from sistem.idman import SUTUN, galop_oku, satir

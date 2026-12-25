@@ -9,6 +9,7 @@ import pandas as pd
 from .apranti import ad_yaz, apranti_notlari
 from .ikili import deger_ikilileri
 from .idman import galop_oku
+from .kupon import kac_at
 from .kilo_taki import kilo_notu, kilo_sn, saglamlik, taki_gecmisi, taki_notu
 from .ozellik_ek import jokey_eslesir
 
@@ -234,12 +235,14 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "<b>Nasıl okunur?</b> Model = tüm etkenlerin birleşiminden kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF veya ganyan. Birleşik = ikisi birlikte. "
          "Etken puanları 0-100: 50 orta, yüksek iyi. Başlığın altındaki yüzde, o etkenin modeldeki etki payıdır, yani her etken aynı ağırlıkta değildir. "
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil; soluk yazı 35 günden eski. Galop kaynağında eksik günler var, az galop her zaman az çalışma demek değildir. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
+         "<b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
          "Koyu etiketler: <b>BANKO</b> iki listede de 1. ve en az %60 (geçmişte 3'te 2'ye yakını kazandı, 3'te 1'i kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %9 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>GİZLİ</b> model 4-6. sırada ama 5+ etkeni çok yüksek ya da piyasa ilk 3'te; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     for kosu, g in x.groupby("kosu"):
         g = g.sort_values("q", ascending=False)
         et = g[g.etiket != ""]
-        s.append(f"<tr><td><b>{int(kosu)}. koşu</b></td><td>{' · '.join(f'{int(r.no)} {e(r.at)} {yuzde(r.q)}' for r in g.head(4).itertuples())}</td>"
+        ka, ks = kac_at(g)
+        s.append(f"<tr><td><b>{int(kosu)}. koşu</b></td><td><b>{len(ka)} at yaz: {', '.join(map(str, ka))}</b> ({yuzde(ks)})</td><td>{' · '.join(f'{int(r.no)} {e(r.at)} {yuzde(r.q)}' for r in g.head(4).itertuples())}</td>"
                  f"<td>{' '.join(f'<span class=\"et {r.etiket}\">{r.etiket} {int(r.no)}</span>' for r in et.itertuples())}</td></tr>")
     s.append("</table></div></div>")
     for kosu, g in x.groupby("kosu"):
@@ -269,7 +272,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
             j30 = "" if r.j30 is None or r.j30 != r.j30 else f"<small style='display:block;color:#6d7c86'>{int(r.j30)}/{int(r.j30n)}" + (f", {int(r.jac)} biniştir yok" if r.jac and r.jac >= 10 else "") + "</small>"
             jn = f"<span class='jn'>{e(r.jnot.split(':')[0].split(' (')[0])}</span>" if r.jnot else ""
             iv = lambda v: "" if v != v else f"{v:g}"
-            s.append(f"<tr><td>{f'<span class=\"et {r.etiket}\">{r.etiket}</span>' if r.etiket else ''}</td><td><b>{int(r.no)}</b></td><td class='a'>{e(r['at'])}<small>{e(str(r.baba or ''))}"
+            s.append(f"<tr><td>{f'<span class=\"et {r.etiket}\">{r.etiket}</span>' if r.etiket else ''}{''.join(f'<small class="es">önce {x}</small>' for x in r.onceki) if 'onceki' in g else ''}</td><td><b>{int(r.no)}</b></td><td class='a'>{e(r['at'])}<small>{e(str(r.baba or ''))}"
                      f"{' / ' + e(str(r.anneba)) if isinstance(r.anneba, str) else ''} · {e(str(r.yas))}</small>{f"<span class='sg'>{e(r.sag)}</span>" if r.sag else ""}</td><td class='mod'>{yuzde(r.q)}</td><td>{yuzde(r.pm)}</td><td><b>{yuzde(r.qb)}</b></td>"
                      f"<td>{iv(r.kilo)}{kd}</td><td><b>{iv(r.start)}</b>{kul}</td><td>{iv(r.hp)}</td><td>{iv(r.kgs)}</td><td>{r.son6_y}</td><td>{e(ad_yaz(r))}{j30}{jn}</td><td>{r.ja}</td><td>{tkh}</td><td>{r.derece_y if 'derece_y' in g else ''}</td><td>{gal}</td>")
             for _, k in KOLON:

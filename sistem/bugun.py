@@ -175,6 +175,7 @@ def kaydet_json(d: pd.DataFrame, yol: str, P=None):
             "atlar": [{"no": int(r.no), "at": r.at, "kulvar": None if r.start != r.start else int(r.start), "jokey": r.jok,
                        "model": yv(r.q), "piyasa": yv(r.pm), "birlesik": yv(r.qb),
                        **({"etiket": r.etiket} if getattr(r, "etiket", "") else {}),
+                       **({"onceki": list(r.onceki)} if len(getattr(r, "onceki", [])) else {}),
                        **({"etken": {k: int(v) for k, v in P.loc[i].items()}} if P is not None else {})}
                       for i, r in zip(g.index, g.itertuples())]}
     json.dump(veri, open(yol, "w", encoding="utf-8"), ensure_ascii=False, indent=None if P is not None else 1, separators=(",", ":"))

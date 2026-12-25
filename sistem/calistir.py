@@ -10,6 +10,8 @@ import pickle
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import pandas as pd
+
 from .bugun import kaydet_json, load_programs, tahmin_uret
 from .gecmis import build_history
 from .ikili import ikili_olc, ikili_ozet
@@ -26,6 +28,16 @@ def birlestir(eski: dict, yeni: dict) -> dict:
             if y is None or (y["alindi_dk_kala"] <= 0 < k.get("alindi_dk_kala", -1)):
                 yeni.setdefault(hip, {})[kosu] = k
     return yeni
+
+
+def dusen_etiketler(eski: dict, sub) -> list:
+    """Bugün daha önce etiket almış ama şimdi o etiketi taşımayan atlar: etiket sessizce silinmesin."""
+    r = []
+    for hip, kosu, no, et in zip(sub.hip, sub.kosu, sub.no, sub.etiket):
+        k = eski.get(hip, {}).get(str(kosu), {})
+        a = next((a for a in k.get("atlar", []) if a["no"] == int(no)), {})
+        r.append([e for e in dict.fromkeys(a.get("onceki", []) + [a.get("etiket", "")]) if e and e != et])
+    return r
 
 
 def makine_al(yol: str, hist):
@@ -85,11 +97,16 @@ def main():
     print("ikinci modelin payı:", round(mk.kd, 2))
     print("etki payları:", {k: round(v, 1) for k, v in sorted(mk.pay.items(), key=lambda x: -x[1])})
     d = zenginlestir(d, P, gec, a.src)
+    oku = lambda t: json.load(open(os.path.join(klasor, f"{t}.json"), encoding="utf-8")).get(t, {}) if os.path.exists(os.path.join(klasor, f"{t}.json")) else {}
+    d["onceki"] = [[] for _ in range(len(d))]
+    for tarih in d.tarih.unique():
+        m = d.tarih == tarih
+        d.loc[m, "onceki"] = pd.Series(dusen_etiketler(oku(tarih), d[m]), index=d.index[m], dtype=object)
     resimler = set()
     for tarih in sorted(d.tarih.unique()):
         sub = d[d.tarih == tarih]
         yol = os.path.join(klasor, f"{tarih}.json")
-        eski = json.load(open(yol, encoding="utf-8")).get(tarih, {}) if os.path.exists(yol) else {}
+        eski = oku(tarih)
         yeni = kaydet_json(sub, yol, P)
         json.dump({tarih: birlestir(eski, yeni[tarih])}, open(yol, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         print("tahmin yazıldı:", tarih, sub.groupby("hip").kosu.nunique().to_dict())
