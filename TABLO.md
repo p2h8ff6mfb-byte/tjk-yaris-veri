@@ -1,7 +1,7 @@
 # Yarış tablosu
-_Güncelleme: 25.12.2026 20:42 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
+_Güncelleme: 25.12.2026 21:50 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
 
-**Ölçüm:** Yarıştan önce verilen 48 tahminin karşılaştırması: modelin 1. seçimi %25 kazandı, kazanan %65 ilk 3'teydi. Piyasa favorisi %23, birleşik %21 (48 koşu). GİZLİ işaretli 26 attan 2 tanesi kazandı. BOMBA işaretli 8 attan 0 tanesi kazandı. Kazananın ortalama model sırası 3.4. Değer ikilisi: 38 koşu, 166 kombinasyon, 10 koşuda tuttu, getiri %+20.
+**Ölçüm:** Yarıştan önce verilen 48 tahminin karşılaştırması: modelin 1. seçimi %25 kazandı, kazanan %65 ilk 3'teydi. Piyasa favorisi %23, birleşik %21 (48 koşu). GİZLİ işaretli 26 attan 2 tanesi kazandı. BOMBA işaretli 8 attan 0 tanesi kazandı. Kazananın ortalama model sırası 3.4. Değer ikilisi: 40 koşu, 176 kombinasyon, 11 koşuda tuttu, getiri %+39.
 
 Model = bütün etkenlerin birleşik kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF, yarışa yakınsa ganyan. Birleşik = ikisi birlikte. Piyasa sütunu yarışa 4 saat kala dolar; daha erken oranlar güvenilir değil.
 
@@ -168,8 +168,8 @@ Değer ikilisi (deneme, kanıtlanmış değil): 3-9 (%15), 6-9 (%13), 9-12 (%5),
 
 | Başlangıç | Kombinasyon | Ayaklar | Geçmişte tutma |
 |:--|--:|:--|--:|
-| 1. koşu | 96 | 4 / 4,1 / 2,1,9 / 7,5 / 4,6,10,3 / 7,5 | %5.3 |
-| 1. koşu | 240 | 4 / 4,1,3,6,2 / 2,1,9 / 7,5 / 4,6,10,3 / 7,5 | %8.8 |
+| 1. koşu | 96 | 4 / 4,1 / 2,1,9,4 / 7,5 / 4,6 / 7,5,2 | %5.3 |
+| 1. koşu | 240 | 4 / 4,1,3,6,2 / 2,1,9,4 / 7,5 / 4,6 / 7,5,2 | %8.8 |
 | 1. koşu | 450 | 4 / 4,1,3,6,2 / 2,1,9 / 7,5 / 4,6,10,3,2 / 7,5,2 | %12.6 |
 
 **1. Koşu · 19:00 · 1400 m Kum · ŞARTLI 4/Dişi**
@@ -243,36 +243,35 @@ Değer ikilisi (deneme, kanıtlanmış değil): 5-7 (%24), 4-7 (%6), 5-8 (%5), 4
 
 | Model | Piyasa | Birleşik | No | At | Jokey | Güçlü yanları | Dikkat |
 |--:|--:|--:|--:|:--|:--|:--|:--|
-| %28 | %31 | %29 | 4 | SÖZÜ GEÇER _1. seçim: 1/3 sağlam_ | M.ÇİÇEK | Sınıf 100, Galop 95, Pist Mes 94 | daha zayıf rakiplere iniyor; bu pist ve mesafede iyi (7 koşu); kilo: son 6 ortalamasından 0,9 kg fazla, rakiplerine göre yaklaşık 0,18 sn kayıp; bu kilo ve üstünde 2/7, diğerlerinde 4/31 |
-| %16 | %9 | %14 | 10 | YILDIZTEPE **SÜRPRİZ** _kilosu lehte_ | AP B.BÜLBÜL | Jokey 99, Kilo 98, Güç 81 | jokey son 30'da 7 galibiyet; daha iyi jokeye geçti (Y.GÖKÇE yerine); jokey bu şehirde başarılı; kilo: son 6 ortalamasından 3,4 kg az, rakiplerine göre yaklaşık 0,16 sn kazanç; bu kilo ve altında 0/3, diğerlerinde 1/13 |
-| %16 | %18 | %16 | 6 | TUTMAÇ | A.MEH.ALTIN | Şehir 100, Form 99, Galop 99 | jokey son 30'da 1 galibiyet; bu pist ve mesafede iyi (4 koşu); babasının tayları bu pist ve mesafede iyi; kilo: son 6 ortalamasından 3,3 kg fazla, rakiplerine göre yaklaşık 0,49 sn kayıp; bu kilo ve üstünde 1/13, diğerlerinde 0/15 |
+| %28 | %35 | %31 | 4 | SÖZÜ GEÇER _1. seçim: 1/3 sağlam_ | M.ÇİÇEK | Sınıf 100, Galop 95, Pist Mes 94 | daha zayıf rakiplere iniyor; bu pist ve mesafede iyi (7 koşu); kilo: son 6 ortalamasından 0,9 kg fazla, rakiplerine göre yaklaşık 0,18 sn kayıp; bu kilo ve üstünde 2/7, diğerlerinde 4/31 |
+| %16 | %8 | %13 | 10 | YILDIZTEPE **SÜRPRİZ** _kilosu lehte_ | AP B.BÜLBÜL | Jokey 99, Kilo 98, Güç 81 | jokey son 30'da 7 galibiyet; daha iyi jokeye geçti (Y.GÖKÇE yerine); jokey bu şehirde başarılı; kilo: son 6 ortalamasından 3,4 kg az, rakiplerine göre yaklaşık 0,16 sn kazanç; bu kilo ve altında 0/3, diğerlerinde 1/13 |
+| %16 | %20 | %18 | 6 | TUTMAÇ | A.MEH.ALTIN | Şehir 100, Form 99, Galop 99 | jokey son 30'da 1 galibiyet; bu pist ve mesafede iyi (4 koşu); babasının tayları bu pist ve mesafede iyi; kilo: son 6 ortalamasından 3,3 kg fazla, rakiplerine göre yaklaşık 0,49 sn kayıp; bu kilo ve üstünde 1/13, diğerlerinde 0/15 |
 | %11 | %13 | %12 | 3 | UMUDUNU KAYBETME | M.KAYA | Sınıf 98, Kulvar 89, Güç 88 | 28 gündür galop kaydı yok (kaynakta eksik olabilir); daha zayıf rakiplere iniyor; jokey bu şehirde başarılı |
 | %8 | %14 | %10 | 2 | KRAL YAZICI **GİZLİ** | E.AKTUĞ | Güç 90, Sınıf 87, Şehir 86 | GİZLİ: piyasa ilk 3'te görüyor; ortalama hızı sahanın en iyisi; 28 gündür galop kaydı yok (kaynakta eksik olabilir) |
 | %8 | %8 | %8 | 9 | HALİDAĞA **GİZLİ** | Ö.F.ÖZEN | Şehir 97, Kulvar 97, Kilo 95 | GİZLİ: puanı düşük ama 5 etkeni çok yüksek (Şehir, Kulvar, Kilo, Hız, Pist Mes); 28 gündür galop kaydı yok (kaynakta eksik olabilir); son 6 koşuda tek en iyi derece onun, ortalaması değil; kilo: son 6 ortalamasından 2,8 kg az, rakiplerine göre yaklaşık 0,12 sn kazanç; bu kilo ve altında 1/7, diğerlerinde 2/22 |
-| %6 | %4 | %5 | 7 | TEKİR BEYİ | A.KÜRÜNDÜK | Orijin 90, Pist Mes 87, Sınıf 76 | jokey son 30'da 0 galibiyet; daha zayıf jokeye geçti (A.İNCİ yerine); daha zayıf rakiplere iniyor; kilo: son 6 ortalamasından 2,9 kg az, rakiplerine göre yaklaşık 0,13 sn kazanç; bu kilo ve altında 0/24, diğerlerinde 3/26 |
-| %4 | %3 | %3 | 8 | AKSOYLUCAN | AP K.YILMAZ | Stil 99, Kilo 84, Hız 79 | önde koşuyor, tek kaçak; 28 gündür galop kaydı yok (kaynakta eksik olabilir); daha zayıf jokeye geçti (A.MEH.ALTIN yerine) |
-| %3 | %4 | %2 | 1 | KILIÇ OSMAN | M.KEÇECİ | Galop 96, Sınıf 95 | jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (MAH.TURAN yerine); daha zayıf rakiplere iniyor |
+| %6 | %3 | %4 | 7 | TEKİR BEYİ | A.KÜRÜNDÜK | Orijin 90, Pist Mes 87, Sınıf 76 | jokey son 30'da 0 galibiyet; daha zayıf jokeye geçti (A.İNCİ yerine); daha zayıf rakiplere iniyor; kilo: son 6 ortalamasından 2,9 kg az, rakiplerine göre yaklaşık 0,13 sn kazanç; bu kilo ve altında 0/24, diğerlerinde 3/26 |
+| %4 | %2 | %2 | 8 | AKSOYLUCAN | AP K.YILMAZ | Stil 99, Kilo 84, Hız 79 | önde koşuyor, tek kaçak; 28 gündür galop kaydı yok (kaynakta eksik olabilir); daha zayıf jokeye geçti (A.MEH.ALTIN yerine) |
+| %3 | %3 | %2 | 1 | KILIÇ OSMAN | M.KEÇECİ | Galop 96, Sınıf 95 | jokey son 30'da 1 galibiyet; daha zayıf jokeye geçti (MAH.TURAN yerine); daha zayıf rakiplere iniyor |
 | %0 | %1 | %0 | 5 | GÜRLER EFE | AP S.AKŞIN | Orijin 81 | bu yarıştaki 3 rakiple koştu, çoğuna geçildi; hep geriden geliyor; kulvar 10 bu pistte dezavantajlı |
 | %0 | %1 | %0 | 11 | SOYLU KARACA | İ.S.SÖĞÜT | Kulvar 94, Kilo 83 | 28 gündür galop kaydı yok (kaynakta eksik olabilir); jokey son 30'da 0 galibiyet; daha zayıf jokeye geçti (Y.TEKİN yerine); kilo: son 6 ortalamasından 3,2 kg az, rakiplerine göre yaklaşık 0,15 sn kazanç; bu kilo ve altında 0/1, diğerlerinde 1/15 |
 
-Değer ikilisi (deneme, kanıtlanmış değil): 4-10 (%10), 6-10 (%5), 3-10 (%4), 9-10 (%3), 7-10 (%2)
+Değer ikilisi (deneme, kanıtlanmış değil): 4-10 (%10), 6-10 (%5), 3-10 (%4), 2-10 (%3), 9-10 (%2)
 
 **6. Koşu · 21:30 · 1600 m Kum · ŞARTLI 3/Dişi**
 
 | Model | Piyasa | Birleşik | No | At | Jokey | Güçlü yanları | Dikkat |
 |--:|--:|--:|--:|:--|:--|:--|:--|
-| %22 | %41 | %30 | 7 | TI VOGLIO BENE _1. seçim: 2/3 sağlam_ | E.AKTUĞ | Güç 95, Dinç 92, Sınıf 88 | ortalama hızı sahanın en iyisi; 28 gündür galop kaydı yok (kaynakta eksik olabilir); daha zayıf jokeye geçti (B.M.MIRIK yerine); kilo: son 6 ortalamasından 2,2 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 1/6, diğerlerinde 0/15 |
-| %22 | %16 | %21 | 5 | FIREBLADE | M.M.BİLGİN | Güç 95, Pist Mes 89, Sınıf 89 | daha iyi jokeye geçti (A.MEH.ALTIN yerine); daha zayıf rakiplere iniyor; kulvar 12 bu pistte dezavantajlı; kilo: son 6 ortalamasından 2,5 kg fazla, rakiplerine göre yaklaşık 0,08 sn kayıp; bu kilo ve üstünde 0/3, diğerlerinde 1/13; takı aleyhte: kötü koşudan sonra DB takıldı |
-| %17 | %10 | %15 | 2 | MASTER KINGDOM **DEĞER** | AP R.CANPOLAT | Dinç 97, Hız 95, Galop 92 | önde koşuyor; bu yarıştaki 7 rakiple koştu, çoğunu geçti; son 6 koşuda tek en iyi derece onun, ortalaması değil; kilo: son 6 ortalamasından 1,9 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 1/1, diğerlerinde 0/8 |
-| %6 | %6 | %6 | 4 | CHILEAN BRIDE | Ö.F.ÖZEN | Dinç 95, Orijin 93, Kulvar 92 | son 3 galobu hep yükseldi; daha zayıf rakiplere iniyor; hep geriden geliyor; kilo: son 6 ortalamasından 5,2 kg fazla, rakiplerine göre yaklaşık 0,42 sn kayıp; bu kilo ve üstünde 0/5, diğerlerinde 0/12 |
-| %6 | %9 | %10 | 13 | VICTORIFLY | AP S.AKŞIN | Pist Mes 97, Kulvar 94, Dinç 94 | daha zayıf rakiplere iniyor; kulvar 4 bu pistte avantajlı; kilo: son 6 ortalamasından 0,5 kg az, rakiplerine göre yaklaşık 0,28 sn kazanç; bu kilo ve altında 0/3, diğerlerinde 0/1 |
-| %5 | %4 | %4 | 8 | HILDA | A.MEH.ALTIN | Orijin 94, Sınıf 87 | jokey son 30'da 1 galibiyet; daha zayıf rakiplere iniyor; galopları son koşusundan beri bozuldu; kilo: son 6 ortalamasından 2,1 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 0/4, diğerlerinde 2/9; takı aleyhte: kötü koşudan sonra DB takıldı |
-| %4 | %2 | %2 | 1 | CRIMEAN DREAM | AP M.TEKPETEK | Orijin 95, Stil 76 | kilo: son 6 ortalamasından 2,2 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 0/2, diğerlerinde 1/6 |
-| %4 | %3 | %2 | 3 | ÇİFTÇİ STELLA | AP B.BÜLBÜL | Jokey 100, Stil 95, Kilo 77 | önde koşuyor; jokey son 30'da 7 galibiyet; daha iyi jokeye geçti (O.ATMACA yerine); kilo: son 6 ortalamasından 3,7 kg az, rakiplerine göre yaklaşık 0,48 sn kazanç; bu kilo ve altında 0/3, diğerlerinde 0/11 |
-| %3 | %8 | %4 | 6 | HAŞARI | A.YILDIZ | Jokey 93, Güç 80 | daha iyi jokeye geçti (BERK.GÖKÇE yerine); hep geriden geliyor; 148 gün sonra koşuyor; kilo: son 6 ortalamasından 1,7 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 0/4, diğerlerinde 0/5 |
-| %3 | %1 | %1 | 12 | VALLEY OF HONOUR | A.KÜRÜNDÜK | Dinç 88, Hız 83, Galop 81 | jokey son 30'da 0 galibiyet; hep geriden geliyor; yarışın en hızlı galobu; kilo: son 6 ortalamasından 0,7 kg fazla, rakiplerine göre yaklaşık 0,16 sn kazanç; bu kilo ve üstünde 0/6, diğerlerinde 0/5 |
-| %3 | %1 | %1 | 11 | DR ZELİHA | M.KEÇECİ | Stil 97, Kulvar 92, Pist Mes 90 | önde koşuyor; bu yarıştaki 4 rakiple koştu, çoğuna geçildi; jokey son 30'da 1 galibiyet; kilo: son 6 ortalamasından 0,2 kg fazla, rakiplerine göre yaklaşık 0,23 sn kazanç; bu kilo ve üstünde 0/3, diğerlerinde 0/6 |
-| %3 | %3 | %3 | 9 | BİBİDİ BABİDİ BUU | H.ŞİMŞEK | Galop 97, Form 80 | jokey son 30'da 0 galibiyet; son 3 galobu hep yükseldi; bu şehirde kötü (4 koşu); kilo: son 6 ortalamasından 1,5 kg fazla, rakiplerine göre yaklaşık 0,05 sn kazanç; bu kilo ve üstünde 0/1, diğerlerinde 0/3 |
-| %1 | %1 | %1 | 10 | DATÇA RÜZGARI | İ.S.SÖĞÜT | Dinç 95, Kulvar 93, Stil 88 | jokey son 30'da 0 galibiyet; daha zayıf jokeye geçti (M.M.KARABULUT yerine); son 3 galobu hep yükseldi; kilo: son 6 ortalamasından 2,2 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 0/6, diğerlerinde 0/10 |
+| %24 | %47 | %34 | 7 | TI VOGLIO BENE _1. seçim: 2/3 sağlam_ | E.AKTUĞ | Güç 95, Dinç 92, Sınıf 89 | ortalama hızı sahanın en iyisi; 28 gündür galop kaydı yok (kaynakta eksik olabilir); daha zayıf jokeye geçti (B.M.MIRIK yerine); kilo: son 6 ortalamasından 2,2 kg fazla, rakiplerine göre yaklaşık 0,06 sn kayıp; bu kilo ve üstünde 1/6, diğerlerinde 0/15 |
+| %24 | %20 | %24 | 5 | FIREBLADE | M.M.BİLGİN | Güç 95, Sınıf 92, Jokey 89 | daha iyi jokeye geçti (A.MEH.ALTIN yerine); daha zayıf rakiplere iniyor; kulvar 12 bu pistte dezavantajlı; kilo: son 6 ortalamasından 2,5 kg fazla, rakiplerine göre yaklaşık 0,09 sn kayıp; bu kilo ve üstünde 0/3, diğerlerinde 1/13; takı aleyhte: kötü koşudan sonra DB takıldı |
+| %18 | %13 | %17 | 2 | MASTER KINGDOM **DEĞER** | AP R.CANPOLAT | Dinç 97, Hız 94, Orijin 93 | önde koşuyor; bu yarıştaki 7 rakiple koştu, çoğunu geçti; son 6 koşuda tek en iyi derece onun, ortalaması değil; kilo: son 6 ortalamasından 1,9 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 1/1, diğerlerinde 0/8 |
+| %6 | %3 | %4 | 4 | CHILEAN BRIDE | Ö.F.ÖZEN | Dinç 95, Orijin 95, Jokey 93 | son 3 galobu hep yükseldi; daha zayıf rakiplere iniyor; hep geriden geliyor; kilo: son 6 ortalamasından 5,2 kg fazla, rakiplerine göre yaklaşık 0,43 sn kayıp; bu kilo ve üstünde 0/5, diğerlerinde 0/12 |
+| %6 | %3 | %5 | 13 | VICTORIFLY **BOMBA** | AP S.AKŞIN | Pist Mes 96, Kulvar 94, Dinç 94 | BOMBA: az oynanıyor (%3) ama birleşik liste %5 şans veriyor; daha zayıf rakiplere iniyor; kulvar 4 bu pistte avantajlı; kilo: son 6 ortalamasından 0,5 kg az, rakiplerine göre yaklaşık 0,26 sn kazanç; bu kilo ve altında 0/3, diğerlerinde 0/1 |
+| %5 | %3 | %2 | 1 | CRIMEAN DREAM | AP M.TEKPETEK | Orijin 96, Stil 76 | kilo: son 6 ortalamasından 2,2 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 0/2, diğerlerinde 1/6 |
+| %4 | %3 | %3 | 3 | ÇİFTÇİ STELLA | AP B.BÜLBÜL | Jokey 100, Stil 95, Kilo 76 | önde koşuyor; jokey son 30'da 7 galibiyet; daha iyi jokeye geçti (O.ATMACA yerine); kilo: son 6 ortalamasından 3,7 kg az, rakiplerine göre yaklaşık 0,47 sn kazanç; bu kilo ve altında 0/3, diğerlerinde 0/11 |
+| %3 | %8 | %4 | 6 | HAŞARI | A.YILDIZ | Jokey 93, Güç 80 | daha iyi jokeye geçti (BERK.GÖKÇE yerine); daha zayıf rakiplere iniyor; hep geriden geliyor; kilo: son 6 ortalamasından 1,7 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 0/4, diğerlerinde 0/5 |
+| %3 | %1 | %1 | 12 | VALLEY OF HONOUR | A.KÜRÜNDÜK | Dinç 89, Galop 82, Hız 80 | jokey son 30'da 0 galibiyet; hep geriden geliyor; yarışın en hızlı galobu; kilo: son 6 ortalamasından 0,7 kg fazla, rakiplerine göre yaklaşık 0,14 sn kazanç; bu kilo ve üstünde 0/6, diğerlerinde 0/5 |
+| %3 | %1 | %1 | 11 | DR ZELİHA | M.KEÇECİ | Stil 97, Kulvar 93, Pist Mes 88 | önde koşuyor; bu yarıştaki 4 rakiple koştu, çoğuna geçildi; jokey son 30'da 1 galibiyet; kilo: son 6 ortalamasından 0,2 kg fazla, rakiplerine göre yaklaşık 0,21 sn kazanç; bu kilo ve üstünde 0/3, diğerlerinde 0/6 |
+| %3 | %5 | %4 | 9 | BİBİDİ BABİDİ BUU | H.ŞİMŞEK | Galop 97, Form 81 | jokey son 30'da 0 galibiyet; son 3 galobu hep yükseldi; bu şehirde kötü (4 koşu); kilo: son 6 ortalamasından 1,5 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 0/1, diğerlerinde 0/3 |
+| %1 | %1 | %1 | 10 | DATÇA RÜZGARI | İ.S.SÖĞÜT | Dinç 95, Kulvar 93, Stil 89 | önde koşuyor; jokey son 30'da 0 galibiyet; daha zayıf jokeye geçti (M.M.KARABULUT yerine); kilo: son 6 ortalamasından 2,2 kg fazla, rakipleri de benzer, fark yok; bu kilo ve üstünde 0/6, diğerlerinde 0/10 |
 
-Değer ikilisi (deneme, kanıtlanmış değil): 2-5 (%7), 5-13 (%5), 2-13 (%3), 4-5 (%3), 2-4 (%2)
+Değer ikilisi (deneme, kanıtlanmış değil): 2-5 (%10), 5-13 (%3), 4-5 (%2), 2-13 (%2), 2-4 (%2)
