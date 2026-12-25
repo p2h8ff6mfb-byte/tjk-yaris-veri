@@ -54,7 +54,7 @@ Collecting tzdata (from python-dateutil>=2.9.0->pandas)
 Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
 Downloading psycopg-3.3.11-py3-none-any.whl (229 kB)
 Downloading psycopg_binary-3.3.11-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 153.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 80.7 MB/s  0:00:00
 Downloading pypdf-6.21.4-py3-none-any.whl (410 kB)
 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
@@ -62,19 +62,19 @@ Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_2
 Downloading idna-3.22-py3-none-any.whl (70 kB)
 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
 Downloading pandas-3.1.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 213.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 146.7 MB/s  0:00:00
 Downloading numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 239.4 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 117.8 MB/s  0:00:00
 Downloading scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 254.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 142.5 MB/s  0:00:00
 Downloading lightgbm-4.7.0-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.5 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 90.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 100.4 MB/s  0:00:00
 Downloading playwright-1.66.1-py3-none-manylinux1_x86_64.whl (54.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 54.8/54.8 MB 202.0 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 54.8/54.8 MB 133.5 MB/s  0:00:00
 Downloading greenlet-3.5.6-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (623 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 623.8/623.8 kB 110.4 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 623.8/623.8 kB 163.3 MB/s  0:00:00
 Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 207.0 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 149.2 MB/s  0:00:00
 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
 Downloading narwhals-2.31.0-py3-none-any.whl (510 kB)
 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
@@ -84,8 +84,8 @@ Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
 Building wheels for collected packages: tjk-yaris-veri
   Building editable for tjk-yaris-veri (pyproject.toml): started
   Building editable for tjk-yaris-veri (pyproject.toml): finished with status 'done'
-  Created wheel for tjk-yaris-veri: filename=tjk_yaris_veri-0.2.0-0.editable-py3-none-any.whl size=1654 sha256=e2cbb49b64d5a992b9b2c8284c4b2cd55b78c62433d7a05a146d1caaa5ec6643
-  Stored in directory: /tmp/pip-ephem-wheel-cache-kh5t4372/wheels/2a/c8/7c/e38aa9ec251657a66a10338c1406f5621093c53bc28c671c75
+  Created wheel for tjk-yaris-veri: filename=tjk_yaris_veri-0.2.0-0.editable-py3-none-any.whl size=1654 sha256=fea086abf10d23d03c3c31ff1cff3f3f1e350db329db1d60411d16872890becd
+  Stored in directory: /tmp/pip-ephem-wheel-cache-0mfxrmqq/wheels/2a/c8/7c/e38aa9ec251657a66a10338c1406f5621093c53bc28c671c75
 Successfully built tjk-yaris-veri
 Installing collected packages: urllib3, tzdata, typing-extensions, soupsieve, python-dotenv, pypdf, psycopg-binary, psycopg, pillow, numpy, narwhals, idna, greenlet, charset_normalizer, certifi, scipy, requests, python-dateutil, playwright, beautifulsoup4, tjk-yaris-veri, pandas, lightgbm
 
@@ -106,6 +106,7 @@ Cloning into '_src'...
 geçmiş: 305592 at kaydı, 31574 koşu, 2022-01-01 -> 2026-12-25
 model: saklanan kullanılıyor
 koşmaz: 2026-12-25 izmir 2 5 AŞKBAZ
+koşmaz: 2026-12-25 izmir 3 10 ŞAHLANTAY
 iki günlük yağış (mm): {('2026-12-25', 'bursa'): 3.1, ('2026-12-25', 'izmir'): 9.5}
 etken çarpanları: {'Hız / derece': 1.09, 'Form (son koşular)': 1.07, 'Güç puanı (Elo)': 1.03, 'Aynı rakiplerle geçmiş': 0.83, 'Şehir uyumu': 1.1, 'Zemin + mesafe uyumu': 1.11, 'Kulvar': 1.13, 'Jokey': 1.16, 'Jokey + at': 1.04, 'Antrenör': 0.93, 'Kilo': 1.07, 'Handikap puanı / sınıf': 1.13, 'Takı': 0.89, 'Orijin': 1.06, 'Sahip': 1.3, 'Dinlenme / sıklık': 0.99, 'Yaş / cinsiyet': 1.0, 'Koşu stili (video)': 1.17, 'Galop': 0.98}
 düzeltme katı: {'dk': 0.024, 'dk_ks': -0.058, 'cin_mev': 0.062, 'v_on_r': 0.054, 'tk_gen': 0.017, 'ilk_k': 0.072, 'kosu20': -0.053}
