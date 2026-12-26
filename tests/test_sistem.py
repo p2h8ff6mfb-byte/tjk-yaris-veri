@@ -130,6 +130,24 @@ class SistemTests(unittest.TestCase):
         self.assertEqual(deger_ikilileri(g.assign(qb=g.pm)), [])
         self.assertEqual(deger_ikilileri(g.assign(pm=None)), [])
 
+    def test_surpriz_duzeltmesi(self):
+        import numpy as np
+        import pandas as pd
+        from sistem.ozellik_hiz import kilo_farki
+        from sistem.surpriz import KATSAYI, duzelt, gunun_surprizleri
+        g = pd.DataFrame(dict(pm=[.5, .3, .1, .05, .05]) | {c: [1., 1, 1, 1, 1] for c in KATSAYI})
+        qb = np.array([.5, .3, .1, .05, .05])
+        self.assertTrue(np.allclose(duzelt(g, qb), qb, atol=.01))      # bilgi eşitse yüzdeler yerinde kalır
+        q = duzelt(g.assign(gl_omur=[1, 1, 1, 9, 1]), qb)
+        self.assertAlmostEqual(q.sum(), 1)
+        self.assertGreater(q[3], q[4])
+        self.assertLess(abs(q[0] - .5), .01)
+        A = pd.DataFrame(dict(at=["A"] * 3, gun=[1, 5, 9], kilo=[60., 50., 57.], _rs=[.5, .5, np.nan]))
+        self.assertEqual(kilo_farki(A)[2], 2)
+        d = pd.DataFrame(dict(rid=["a"] * 6 + ["b"] * 6, tarih="2026-12-27", pm=[.4, .2, .15, .1, .08, .07] * 2, qb=[.3, .2, .1, .1, .12, .08, .3, .2, .1, .1, .09, .2]))
+        self.assertEqual(gunun_surprizleri(d).tolist(), [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1])
+        self.assertEqual(gunun_surprizleri(d.assign(qb=np.nan, pm=np.nan)).sum(), 0)
+
     def test_gunduz_egitim_yok(self):
         import pickle
         import tempfile

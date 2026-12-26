@@ -10,6 +10,7 @@ from . import model
 from .gecmis import hava_tablo
 from .ikili import deger_ikilileri
 from .ozellik import gunno, ozellik
+from .surpriz import duzelt
 
 warnings.filterwarnings("ignore")
 AYLAR = {"Ocak": 1, "Şubat": 2, "Mart": 3, "Nisan": 4, "Mayıs": 5, "Haziran": 6, "Temmuz": 7, "Ağustos": 8,
@@ -159,7 +160,7 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
     for rid, g in d.groupby("rid"):
         if g.pm.notna().all() and (g.pm > 0).all():
             b = mk.b_ganyan if g.canli.iloc[0] else mk.b_agf
-            d.loc[g.index, "qb"] = model.birlesik(g, np.log(g.pm / g.pm.sum()), b)
+            d.loc[g.index, "qb"] = duzelt(g, model.birlesik(g, np.log(g.pm / g.pm.sum()), b))
     P, K = mk.alt_puan(d)
     return d, P, K, gec, mk
 
@@ -175,6 +176,7 @@ def kaydet_json(d: pd.DataFrame, yol: str, P=None):
             "atlar": [{"no": int(r.no), "at": r.at, "kulvar": None if r.start != r.start else int(r.start), "jokey": r.jok,
                        "model": yv(r.q), "piyasa": yv(r.pm), "birlesik": yv(r.qb),
                        **({"etiket": r.etiket} if getattr(r, "etiket", "") else {}),
+                       **({"gunun": int(r.gunun)} if getattr(r, "gunun", 0) else {}),
                        **({"onceki": list(r.onceki)} if len(getattr(r, "onceki", [])) else {}),
                        **({"etken": {k: int(v) for k, v in P.loc[i].items()}} if P is not None else {})}
                       for i, r in zip(g.index, g.itertuples())]}

@@ -10,6 +10,7 @@ from .apranti import ad_yaz, apranti_notlari
 from .ikili import deger_ikilileri
 from .idman import galop_oku
 from .kupon import kac_at
+from .surpriz import SURPRIZ_EN_AZ, gunun_surprizleri
 from .kilo_taki import kilo_notu, kilo_sn, saglamlik, taki_gecmisi, taki_notu
 from .ozellik_ek import jokey_eslesir
 
@@ -165,8 +166,9 @@ def zenginlestir(d, P, gec, src):
     ilk = son.groupby(d.rid).rank(ascending=False, method="first") == 1
     # SÜRPRİZ/DEĞER kuralı 2025'te seçildi, 2026'da sınandı (24 Aralık): SÜRPRİZ %13,7, DEĞER %23,7 kazandı
     ustun = d.qb >= 1.3 * d.pm
+    d["gunun"] = gunun_surprizleri(d)
     d["etiket"] = np.select([(d.msira == 1) & (d.q >= BANKO_MODEL) & (son >= BANKO_EN_AZ) & (son == son.groupby(d.rid).transform("max")),
-                             (d.psira >= 5) & (d.qb >= .09) & ustun, (d.psira < 5) & (d.qb >= .10) & ustun],
+                             (d.psira >= 5) & (d.qb >= SURPRIZ_EN_AZ) & ustun, (d.psira < 5) & (d.qb >= .10) & ustun],
                             ["BANKO", "SÜRPRİZ", "DEĞER"], "")
     # Kimsenin oynamadığı ama birleşiğin piyasanın 1,5 katı şans verdiği at: 2025 ve 2026'da %6,7 kazandı (piyasa %3,7 bekliyordu).
     # Altılıda ek at olarak düşünülmeli, tek başına bahis değil.
@@ -218,9 +220,13 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "Etken puanları 0-100: 50 orta, yüksek iyi. Başlığın altındaki yüzde, o etkenin modeldeki etki payıdır, yani her etken aynı ağırlıkta değildir. "
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil; soluk yazı 35 günden eski. Galop kaynağında eksik günler var, az galop her zaman az çalışma demek değildir. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
          "<b>★</b> modelin 1. seçimi ama piyasanın favorisi değil ve DEĞER ya da SÜRPRİZ; geçmişte dörtte biri kazandı, piyasa altıda bir bekliyordu. "
+         "<b>Günün sürprizleri:</b> bütün koşulardan en iyi 5 sürpriz adayı; geçmişte 8 attan 1'i kazandı, günlerin yarısında en az biri tuttu. "
          "<b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
-         "Koyu etiketler: <b>BANKO</b> iki listede de 1., model en az %55 ve birleşik en az %65 (geçmişte 10'da 7'si kazandı, 3'ü kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %9 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
+         "Koyu etiketler: <b>BANKO</b> iki listede de 1., model en az %55 ve birleşik en az %65 (geçmişte 10'da 7'si kazandı, 3'ü kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %8 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
+    gs = d[(d.tarih == tarih) & (d.gunun > 0)].sort_values("gunun")
+    if len(gs):
+        s.append("<tr><td><b>Günün sürprizleri</b></td><td colspan='3'>" + " · ".join(f"<b>{r.gunun}.</b> {HIP_AD.get(r.hip, r.hip)} {int(r.kosu)}. koşu <b>{int(r.no)} {e(r.at)}</b> {yuzde(r.qb)} (piyasa {yuzde(r.pm)})" for r in gs[["gunun", "hip", "kosu", "no", "at", "qb", "pm"]].itertuples()) + "</td></tr>")
     for kosu, g in x.groupby("kosu"):
         g = g.sort_values("q", ascending=False)
         et = g[g.etiket != ""]

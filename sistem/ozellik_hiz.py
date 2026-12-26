@@ -126,3 +126,19 @@ def kilo_hiz_en(A):
 def kosu_ici_sira(A, v):
     """Koşu içinde 0 etrafında yüzdelik sıra; bilgisi olmayan ortada sayılır."""
     return (pd.Series(v, index=A.index).groupby(A.rid).rank(pct=True) - .5).fillna(0)
+
+
+def kilo_farki(A):
+    """Bugünkü kilo eksi son 6 koşunun ortalaması. Yalnız önceki günler."""
+    kod = pd.factorize(A["at"])[0]
+    o = np.lexsort((A.gun.values, kod))
+    k2, g, kg, r = kod[o], A.gun.values[o], A.kilo.values[o].astype(float), A._rs.values[o].astype(float)
+    F = np.full(len(A), np.nan)
+    bas = np.flatnonzero(np.r_[True, k2[1:] != k2[:-1]])
+    for b, s in zip(bas, np.r_[bas[1:], len(A)]):
+        for i in range(b + 1, s):
+            v = kg[b:i][(g[b:i] < g[i]) & ~np.isnan(r[b:i])]
+            v = v[~np.isnan(v)][-6:]
+            if len(v):
+                F[o[i]] = kg[i] - v.mean()
+    return F

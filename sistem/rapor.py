@@ -13,6 +13,9 @@ def tablo_md(d, P, pay, guncelleme: str, ozet_metin: str, resimler: set) -> str:
         return "\n".join(s + ["Bugün için henüz program gelmedi. Bir sonraki çalışmada yeniden denenecek."])
     s += ["Model = bütün etkenlerin birleşik kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF, yarışa yakınsa ganyan. Birleşik = ikisi birlikte. Piyasa sütunu yarışa 4 saat kala dolar; daha erken oranlar güvenilir değil.", "",
           "Etken ağırlıkları (modelin geçmişten öğrendiği): " + ", ".join(f"{a.lower()} %{pay.get(k, 0):.0f}" for a, k in sorted(KOLON, key=lambda x: -pay.get(x[1], 0))), ""]
+    for tarih, x in d[d.gunun > 0].groupby("tarih"):
+        s += [f"**Günün sürprizleri {tarih}** (geçmişte 8 attan 1'i kazandı, günlerin yarısında en az biri tuttu)", ""]
+        s += [f"{r.gunun}. {HIP_AD.get(r.hip, r.hip)} {int(r.kosu)}. koşu · {int(r.no)} {r.at} · bizim {yuzde(r.qb)}, piyasa {yuzde(r.pm)}" for r in x.sort_values("gunun")[["gunun", "hip", "kosu", "no", "at", "qb", "pm"]].itertuples()] + [""]
     for (tarih, hip), x in d.groupby(["tarih", "hip"]):
         s += [f"## {tarih} · {HIP_AD.get(hip, hip)}", ""]
         ad = f"{tarih}_{hip}.png"
