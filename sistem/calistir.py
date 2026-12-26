@@ -40,8 +40,12 @@ def dusen_etiketler(eski: dict, sub) -> list:
     return r
 
 
-def makine_al(yol: str, hist):
-    """Geçmiş ve kod değişmediyse saklanan modeli kullan; değiştiyse None (yeniden eğitilir)."""
+def makine_al(yol: str, hist, saat: int | None = None):
+    """Geçmiş ve kod değişmediyse saklanan modeli kullan; değiştiyse None (yeniden eğitilir).
+
+    Eğitim 40 dakika sürüyor: 09-22 arasında yalnız geçmiş yenilendiyse liste gecikmesin diye son model kullanılır
+    (etkenler yine güncel geçmişten hesaplanır), eğitim geceye kalır. Kod değiştiyse her saatte eğitilir."""
+    saat = datetime.now(ZoneInfo("Europe/Istanbul")).hour if saat is None else saat
     kod = hashlib.md5(b"".join(open(os.path.join(os.path.dirname(__file__), f), "rb").read()
                                for f in ("gecmis.py", "ozellik.py", "ozellik_ek.py", "ozellik_hiz.py", "ozellik_ag.py", "sinir.py", "eski.py", "idman.py", "model.py"))).hexdigest()
     son = hist.tail(3000)
@@ -49,7 +53,7 @@ def makine_al(yol: str, hist):
     try:
         with open(yol, "rb") as f:
             eski, mk = pickle.load(f)
-        return (mk if eski == imza else None), imza
+        return (mk if eski == imza or (eski[0] == kod and 9 <= saat < 22) else None), imza
     except Exception:
         return None, imza
 

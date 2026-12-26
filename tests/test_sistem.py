@@ -130,6 +130,22 @@ class SistemTests(unittest.TestCase):
         self.assertEqual(deger_ikilileri(g.assign(qb=g.pm)), [])
         self.assertEqual(deger_ikilileri(g.assign(pm=None)), [])
 
+    def test_gunduz_egitim_yok(self):
+        import pickle
+        import tempfile
+        import pandas as pd
+        from sistem.calistir import makine_al
+        h = pd.DataFrame(dict(tarih=["2026-12-25"], order=[1.], ganyan=[2.]))
+        with tempfile.NamedTemporaryFile() as f:
+            _, imza = makine_al(f.name, h, 12)
+            pickle.dump((imza, "model"), open(f.name, "wb"))
+            yeni = pd.concat([h, h])
+            self.assertEqual(makine_al(f.name, h, 3)[0], "model")
+            self.assertEqual(makine_al(f.name, yeni, 13)[0], "model")       # gündüz: eski model
+            self.assertIsNone(makine_al(f.name, yeni, 23)[0])               # gece: eğitim
+            pickle.dump((("başka kod",) + imza[1:], "model"), open(f.name, "wb"))
+            self.assertIsNone(makine_al(f.name, h, 13)[0])
+
     def test_sinir_agi(self):
         try:
             import jax  # noqa: F401
