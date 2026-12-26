@@ -36,14 +36,14 @@ def dusen_etiketler(eski: dict, sub) -> list:
     for hip, kosu, no, et in zip(sub.hip, sub.kosu, sub.no, sub.etiket):
         k = eski.get(hip, {}).get(str(kosu), {})
         a = next((a for a in k.get("atlar", []) if a["no"] == int(no)), {})
-        r.append([e for e in dict.fromkeys(a.get("onceki", []) + [a.get("etiket", "")]) if e and e != et])
+        r.append([e for e in dict.fromkeys(a.get("onceki", []) + [a.get("etiket", "")]) if e and e not in (et, "GİZLİ")])      # GİZLİ 26 Aralık'ta kaldırıldı
     return r
 
 
 def makine_al(yol: str, hist):
     """Geçmiş ve kod değişmediyse saklanan modeli kullan; değiştiyse None (yeniden eğitilir)."""
     kod = hashlib.md5(b"".join(open(os.path.join(os.path.dirname(__file__), f), "rb").read()
-                               for f in ("gecmis.py", "ozellik.py", "ozellik_ek.py", "ozellik_hiz.py", "ozellik_ag.py", "eski.py", "idman.py", "model.py"))).hexdigest()
+                               for f in ("gecmis.py", "ozellik.py", "ozellik_ek.py", "ozellik_hiz.py", "ozellik_ag.py", "sinir.py", "eski.py", "idman.py", "model.py"))).hexdigest()
     son = hist.tail(3000)
     imza = (kod, len(hist), hist.tarih.max(), int(hist.order.notna().sum()), float(son.ganyan.sum()))
     try:
@@ -94,7 +94,7 @@ def main():
             pickle.dump((imza, mk), f)
     print("etken çarpanları:", {k: round(float(v), 2) for k, v in mk.w.items()})
     print("düzeltme katı:", mk.kb.round(3).to_dict())
-    print("ikinci modelin payı:", round(mk.kd, 2))
+    print("ikinci modelin payı:", round(mk.kd, 2), "sinir ağının payı:", round(mk.kn, 2))
     print("etki payları:", {k: round(v, 1) for k, v in sorted(mk.pay.items(), key=lambda x: -x[1])})
     d = zenginlestir(d, P, gec, a.src)
     oku = lambda t: json.load(open(os.path.join(klasor, f"{t}.json"), encoding="utf-8")).get(t, {}) if os.path.exists(os.path.join(klasor, f"{t}.json")) else {}

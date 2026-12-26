@@ -19,7 +19,7 @@ on:
 jobs:
   sistem:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,7 +44,7 @@ jobs:
       - name: Install
         run: |
           exec > >(tee -a /tmp/sistem.log) 2>&1
-          pip install -e . pandas numpy scipy lightgbm playwright pillow
+          pip install -e . pandas numpy scipy lightgbm jax optax playwright pillow
           python -m playwright install --with-deps chromium > /tmp/pw.log 2>&1 || tail -5 /tmp/pw.log
           sudo apt-get install -y -q fonts-inter > /dev/null 2>&1 || true
       - name: Fresh yaristayiz pages (program, AGF, ganyan; not committed here)

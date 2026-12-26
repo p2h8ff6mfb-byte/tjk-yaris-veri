@@ -130,13 +130,24 @@ class SistemTests(unittest.TestCase):
         self.assertEqual(deger_ikilileri(g.assign(qb=g.pm)), [])
         self.assertEqual(deger_ikilileri(g.assign(pm=None)), [])
 
-    def test_hidden_horse_flag(self):
+    def test_sinir_agi(self):
+        try:
+            import jax  # noqa: F401
+        except ImportError:
+            self.skipTest("jax yok")
+        import numpy as np
         import pandas as pd
-        from sistem.tablo import gizli_atlar
-        d = pd.DataFrame(dict(msira=[1, 4, 5, 6, 7], psira=[1, 9, 3, 9, 2], q=[.4, .1, .1, .1, .07]))
-        P = pd.DataFrame({f"e{i}": [90, 90, 10, 10, 90] for i in range(5)} | {"Galop": [0, 0, 0, 99, 0]})
-        self.assertEqual(gizli_atlar(d, P)[0].tolist(), [False, True, True, False, False])
-        self.assertFalse(gizli_atlar(d.assign(q=.05), P)[0].any())
+        from sistem.sinir import SinirAgi
+        rng = np.random.default_rng(0)
+        d = pd.DataFrame(dict(rid=np.repeat(np.arange(300), 6), a=rng.normal(size=1800), b=rng.normal(size=1800)))
+        d.loc[::17, "b"] = np.nan
+        d["order"] = (-(d.a + rng.normal(size=1800) * .3)).groupby(d.rid).rank()
+        n = SinirAgi(["a", "b"], tohumlar=(0,), tur=60).fit(d[d.rid < 250])
+        t = d[d.rid >= 250]
+        u = pd.Series(n.puan(t), index=t.index)
+        self.assertGreater((t.a.groupby(t.rid).idxmax() == u.groupby(t.rid).idxmax()).mean(), .7)
+        k = t.sample(frac=1, random_state=1)                       # satır sırası puanı değiştirmez
+        self.assertTrue(np.allclose(pd.Series(n.puan(k), index=k.index).reindex(t.index), u, atol=1e-4))
 
     def test_grup_adi(self):
         self.assertEqual(grup_adi("4+A"), "4 ve Yukarı Araplar")
@@ -230,8 +241,8 @@ class SistemTests(unittest.TestCase):
         self.assertEqual(n, [2, 3])
         self.assertAlmostEqual(p, .8)
         self.assertEqual(kac_at(g.assign(qb=[.4, .1, .1, .4]))[0], [1, 4])
-        eski = {"izmir": {"3": {"atlar": [{"no": 9, "etiket": "SÜRPRİZ"}, {"no": 2, "etiket": "GİZLİ", "onceki": ["BOMBA"]}]}}}
-        d = pd.DataFrame(dict(hip="izmir", kosu=3, no=[9, 2, 5], etiket=["", "GİZLİ", ""]))
+        eski = {"izmir": {"3": {"atlar": [{"no": 9, "etiket": "SÜRPRİZ"}, {"no": 2, "etiket": "DEĞER", "onceki": ["BOMBA", "GİZLİ"]}]}}}
+        d = pd.DataFrame(dict(hip="izmir", kosu=3, no=[9, 2, 5], etiket=["", "DEĞER", ""]))
         self.assertEqual(dusen_etiketler(eski, d), [["SÜRPRİZ"], ["BOMBA"], []])
 
     def test_kilo_duzeltmeli_en_iyi_hiz(self):

@@ -22,7 +22,7 @@ KOLON = [("Güç", "Güç puanı (Elo)"), ("Hız", "Hız / derece"), ("Form", "F
 
 
 # 24 Aralık 2026 ölçümü (iki ayrı dönem, 10.679 koşu): birleşik %42-60 arası atlar yalnız %48 kazandı, %60 ve üstü %62-65.
-BANKO_EN_AZ = .60
+BANKO_EN_AZ, BANKO_MODEL = .65, .55      # 26 Aralık 2026: 2025-2026 ileri testte 486 at, %71 kazandı (eski .60/.45: 822 at, %64)
 
 
 def sure(sn):
@@ -64,17 +64,6 @@ def taki_etkisi(h, eklenen, cikan):
         yon = isaret * np.sign(rs) if abs(rs) > .05 else 0
         s.append((yon * min(abs(rs), 1), f"{ad}: {t} ile {k(a)}, onsuz {k(b)} galibiyet{hz}"))
     return s
-
-
-def gizli_atlar(d, P):
-    """Puanı düşük (model 4-6. sıra) ama güçlü yanı olan at: 5+ etkeni en üst %15'te ya da piyasa ilk 3'te görüyor.
-
-    2025-2026 yürüyen test (model en az %7): işaretli 5.639 atın %13,5'i kazandı (yalnız 5+ etken: %11,8),
-    aynı sıra ve aynı şans aralığındaki işaretsizler %8,4. %7'nin altında işaret anlamsız.
-    """
-    k = [c for c in P if c != "Galop"]
-    n85 = (P[k] >= 85).sum(axis=1)
-    return d.msira.between(4, 6) & (d.q >= .07) & ((n85 >= 5) | (d.psira <= 3)), n85
 
 
 def zenginlestir(d, P, gec, src):
@@ -176,20 +165,9 @@ def zenginlestir(d, P, gec, src):
     ilk = son.groupby(d.rid).rank(ascending=False, method="first") == 1
     # SÜRPRİZ/DEĞER kuralı 2025'te seçildi, 2026'da sınandı (24 Aralık): SÜRPRİZ %13,7, DEĞER %23,7 kazandı
     ustun = d.qb >= 1.3 * d.pm
-    d["etiket"] = np.select([(d.msira == 1) & (d.q >= .45) & (son >= BANKO_EN_AZ) & (son == son.groupby(d.rid).transform("max")),
+    d["etiket"] = np.select([(d.msira == 1) & (d.q >= BANKO_MODEL) & (son >= BANKO_EN_AZ) & (son == son.groupby(d.rid).transform("max")),
                              (d.psira >= 5) & (d.qb >= .09) & ustun, (d.psira < 5) & (d.qb >= .10) & ustun],
                             ["BANKO", "SÜRPRİZ", "DEĞER"], "")
-    d["gizli"], n85 = gizli_atlar(d, P)
-    kisa = {k: a for a, k in KOLON}
-    for i in d.index[d.gizli]:
-        ust = [kisa[k] for k in P.loc[i].sort_values(ascending=False).index if k in kisa and k != "Galop" and P.at[i, k] >= 85]
-        m = []
-        if n85[i] >= 5:
-            m.append(f"puanı düşük ama {n85[i]} etkeni çok yüksek ({', '.join(ust[:5])})")
-        if d.at[i, "psira"] <= 3:
-            m.append("piyasa ilk 3'te görüyor")
-        d.at[i, "not"] = [(1, "GİZLİ: " + ", ".join(m))] + d.at[i, "not"][:3]
-        d.at[i, "etiket"] = "GİZLİ"
     # Kimsenin oynamadığı ama birleşiğin piyasanın 1,5 katı şans verdiği at: 2025 ve 2026'da %6,7 kazandı (piyasa %3,7 bekliyordu).
     # Altılıda ek at olarak düşünülmeli, tek başına bahis değil.
     # Çok uzak atlar (piyasa %2 altı) birleşikte %5'e çıkamıyor; model %6+ diyorsa yine BOMBA: %3,9 kazandı, benzerleri %0,9 (2025 - Haziran 2026).
@@ -222,7 +200,7 @@ table.t{border-collapse:collapse;width:100%;background:#fff;color:#1b242b;font-v
 .t td.a{text-align:left;font-weight:700;font-size:16px}.a small{display:block;font-weight:400;color:#6d7c86;font-size:11.5px}
 .t td.n{text-align:left;white-space:normal;font-size:13.5px;min-width:430px;line-height:1.3}.p{color:#0b7a4b}.m{color:#b3341f}.o{color:#5d6b75}
 .t td.g1{background:#a9e3bd!important;font-weight:700}.t td.g2{background:#dcf4e3!important}.t td.r1{background:#f8d4cc!important}.t td.mod{font-weight:800;font-size:18px;background:#fff3cf!important}
-.et{display:inline-block;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:700;color:#fff}.BANKO{background:#0b7a4b}.DEĞER{background:#1f62b3}.SÜRPRİZ{background:#c2570c}.GİZLİ{background:#7a3fa0}.BOMBA{background:#b3203a}
+.et{display:inline-block;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:700;color:#fff}.BANKO{background:#0b7a4b}.DEĞER{background:#1f62b3}.SÜRPRİZ{background:#c2570c}.BOMBA{background:#b3203a}
 .jn{display:table;margin:2px auto 0;border:1px solid #8a5a00;color:#8a5a00;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700}.jm{color:#8a5a00}.es{color:#a3adb3}.tt{border-collapse:collapse;margin:0 auto;font-size:12.5px;width:auto}.tt th,.tt td{background:none!important;border:0!important;padding:1px 5px!important;white-space:nowrap;text-align:center;color:#4d5a61}.tt th{font-size:10.5px;font-weight:400;color:#8a959b}.tt td:first-child,.tt td:last-child{text-align:left}.tt .tp td{background:#a9e5bd!important;color:#0b4a27;font-weight:700}.tt .tm td{background:#f8cfc9!important;color:#8c1f12;font-weight:700}.tt .tb td{border-top:1px solid #b9c6cd!important}.sg{display:inline-block;margin-top:2px;background:#e3eef8;color:#1f4f86;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:700}.kt{font-size:12.5px;margin-top:2px;border-top:1px dotted #b9c6cd}
 .alt2{display:block;color:#6d7c86;font-size:11px}.up{color:#0b7a4b;font-weight:700}.dn{color:#b3341f;font-weight:700}"""
 
@@ -241,7 +219,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil; soluk yazı 35 günden eski. Galop kaynağında eksik günler var, az galop her zaman az çalışma demek değildir. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
          "<b>★</b> modelin 1. seçimi ama piyasanın favorisi değil ve DEĞER ya da SÜRPRİZ; geçmişte dörtte biri kazandı, piyasa altıda bir bekliyordu. "
          "<b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
-         "Koyu etiketler: <b>BANKO</b> iki listede de 1. ve en az %60 (geçmişte 3'te 2'ye yakını kazandı, 3'te 1'i kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %9 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>GİZLİ</b> model 4-6. sırada ama 5+ etkeni çok yüksek ya da piyasa ilk 3'te; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
+         "Koyu etiketler: <b>BANKO</b> iki listede de 1., model en az %55 ve birleşik en az %65 (geçmişte 10'da 7'si kazandı, 3'ü kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %9 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     for kosu, g in x.groupby("kosu"):
         g = g.sort_values("q", ascending=False)

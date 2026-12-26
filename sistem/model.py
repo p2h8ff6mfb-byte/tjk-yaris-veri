@@ -1,6 +1,7 @@
 """Model: yarış içi sıralama (Plackett-Luce) hedefli ağaç modeli + galop katı + piyasa birleşimi."""
 import numpy as np,pandas as pd,lightgbm as lgb,warnings;warnings.filterwarnings('ignore')
 from .ozellik_ag import adlar as _ag
+from .sinir import SinirAgi
 def hazir(A):
     A=A[A.dist.notna()].copy()
     A['iv']=1/A.ganyan;A['ov']=A.groupby('rid').iv.transform('sum');A['w']=(A.order==1).astype(float);A['wt']=A.groupby('rid').w.transform('sum');A['nn']=A.groupby('rid')['at'].transform('size')
@@ -75,10 +76,21 @@ def _grup_katki(m,d):
     c=pd.DataFrame(m.predict(d[FB],pred_contrib=True)[:,:-1],columns=FB,index=d.index)
     r=pd.DataFrame({k:c[[x for x in GR[k[2:]] if x in FB]].sum(axis=1) for k in CK});return r-r.groupby(d.rid.values).transform('mean')
 DP=dict(extra_trees=True,num_leaves=31,min_data_in_leaf=80)     # ikinci, daha derin ve rastgele bölünen model: karışımı görülmemiş 2026'da daha isabetli (t 5,3)
+def egitZ(tr,rounds,yari=540.,seed=12):
+    """İlk 4 sırasını öğrenir; eski koşuların ağırlığı 540 günde yarıya iner."""
+    s,l=grup(tr.rid);o=np.nan_to_num(tr.order.values.astype(float),nan=99);g=pd.to_datetime(tr.tarih).values.astype('datetime64[D]').astype(int);w=.5**((g.max()-g)/yari);P_=[]
+    for k,a in enumerate((1,.7,.5,.3),1):
+        yk=(o==k)*1.;c=np.repeat(np.add.reduceat(yk,s),l);P_.append((a,o<k,np.where(c>0,yk/np.maximum(c,1),0),c>0))
+    def obj(pr,ds):
+        g=np.zeros(len(pr));h=np.full(len(pr),1e-4)
+        for a,m,yk,v in P_:
+            q=sm(np.where(m,-50,pr),s,l)*v;g+=a*(q-yk)*w;h+=a*q*(1-q)*w
+        return g,h
+    return lgb.train(dict(P,objective=obj,seed=seed,**DP),lgb.Dataset(tr[FB]),rounds)
 def _derin(tr):
     # biri ilk 4 sırasını, biri yalnız kazananı öğrenir (25 Aralık 2026): kazananı aradığımız için ikisinin karışımı 2025 ve 2026'da ayrı ayrı daha isabetli (t 3,8 / 3,7)
-    return egitPL(tr,FB,1200,params=DP,seed=1),egitPL(tr,FB,600,agr=(1,),params=DP,seed=3)
-def _derin_t(m,d):return .75*_t(m[0],d,FB)+.25*_t(m[1],d,FB)     # paylar 28 aylık ileri testten
+    return egitPL(tr,FB,1200,params=DP,seed=1),egitPL(tr,FB,600,agr=(1,),params=DP,seed=3),egitZ(tr,1200)
+def _derin_t(m,d):return .46*_t(m[0],d,FB)+.15*_t(m[1],d,FB)+.39*_t(m[2],d,FB)     # paylar 28 aylık ileri testten
 def agf_log(d):
     """log(AGF payı); aynı ekürinin tek AGF'si atlara bölünür. AGF'si eksik koşular NaN."""
     ek=d.groupby(['rid','agf','ekuri'])['at'].transform('size').where(d.ekuri>0,1);v=(d.agf/ek).where(d.agf>0);v=v.where(v.groupby(d.rid).transform('count')==d.groupby('rid')['at'].transform('size'));return np.log(v/v.groupby(d.rid).transform('sum'))
@@ -100,30 +112,30 @@ class Makine:
         son=H.tarih.max();k=['2025-07-01','2026-02-01','2026-07-01','2026-11-01'];k=[x for x in k if x<son];k.append('9999')
         o=[]
         for a,b in zip(k,k[1:]):
-            tr=H[(H.tarih>=EGIT)&(H.tarih<a)];te=H[(H.tarih>=a)&(H.tarih<b)].copy();m=egitPL(tr,FB,turlar);te['x']=_t(m,te,FB);te['x']=merkez(te,'x');te['dd']=_derin_t(_derin(tr.reset_index(drop=True)),te);te['dd']=merkez(te,'dd')-te.x;te['ry']=_t(_yanilgi(tr),te,FB);te['ry']=merkez(te,'ry');te=pd.concat([te,_grup_katki(m,te)],axis=1);o.append(te)
+            tr=H[(H.tarih>=EGIT)&(H.tarih<a)];te=H[(H.tarih>=a)&(H.tarih<b)].copy();m=egitPL(tr,FB,turlar);te['x']=_t(m,te,FB);te['x']=merkez(te,'x');te['dd']=_derin_t(_derin(tr.reset_index(drop=True)),te);te['dd']=merkez(te,'dd')-te.x;te['nn']=SinirAgi(FB).fit(tr).puan(te);te['nn']=merkez(te,'nn')-te.x;te['ry']=_t(_yanilgi(tr),te,FB);te['ry']=merkez(te,'ry');te=pd.concat([te,_grup_katki(m,te)],axis=1);o.append(te)
         O=pd.concat(o,ignore_index=True)
         ay=pd.to_numeric(O.tarih.str[5:7])%2;O['gx']=0.
         gv=O.tarih>='2026-02-01'     # galop kaydı bu tarihten sonra var
         for p in (0,1):O.loc[gv&(ay==p),'gx']=_t(egitPL(O[gv&(ay!=p)].reset_index(drop=True),GF,120,off='x',params=GP),O[gv&(ay==p)],GF)
         O['gx']=merkez(O,'gx');self.ksd=self._kat(O).std();self._agirlik(O);O['xg']=self._birlestir(O,O[CK],O.gx);self.olcek=float(benter(O,['xg'])[0]);O=O.sort_values(['tarih','rid','no'],kind='stable').reset_index(drop=True);self.b_ganyan=ogren_birlesik(O,O.lp)
         A=O.assign(la=agf_log(O));A=A[A.la.notna()].reset_index(drop=True);self.b_agf=ogren_birlesik(A,A.la);self.oos=O
-        self.g=egitPL(O[gv].reset_index(drop=True),GF,120,off='x',params=GP);T=H[H.tarih>=EGIT];self.m=[egitPL(T,FB,turlar,seed=s) for s in (1,2)];self.md=_derin(T.reset_index(drop=True));self.my=_yanilgi(T)
+        self.g=egitPL(O[gv].reset_index(drop=True),GF,120,off='x',params=GP);T=H[H.tarih>=EGIT];self.m=[egitPL(T,FB,turlar,seed=s) for s in (1,2)];self.md=_derin(T.reset_index(drop=True));self.my=_yanilgi(T);self.mn=SinirAgi(FB).fit(T)
         R=H[H.tarih>=(pd.Timestamp(son)-pd.Timedelta(days=240)).strftime('%Y-%m-%d')];K=self.katki(R);K=K-K.groupby(R.rid.values).transform('mean');self.ref={c:np.sort(K[c].values) for c in K};sd=K.std();self.pay=(100*sd/sd.sum()).to_dict()
         return self
     def _kat(self,d):
         Z=d[list(KAT)].astype(float).fillna(0);Z=Z-Z.groupby(d.rid.values).transform('mean');return (Z/self.ksd).clip(-4,4) if hasattr(self,'ksd') else Z
     def _birlestir(self,d,c,gx):
         """Etken katkıları, öğrenilmiş çarpanlarıyla toplanır (çarpan 1 = ağaç modelinin verdiği ağırlık) + düzeltme katı."""
-        return d.x+sum((self.w[k[2:]]-1)*c[k] for k in CK)+self.w['Galop']*gx+self._kat(d)@self.kb+self.kd*d.dd
+        return d.x+sum((self.w[k[2:]]-1)*c[k] for k in CK)+self.w['Galop']*gx+self._kat(d)@self.kb+self.kd*d.dd+self.kn*d.nn
     def _agirlik(self,O,lam=.01):
         """Her etken fazla mı az mı tartılıyor: modelin görmediği yarışlarda ölçülür, 1'e doğru çekilir."""
         from scipy.optimize import minimize
-        O=O.sort_values(['tarih','rid','no'],kind='stable');s,l=grup(O.rid);X=np.c_[O[CK].values,O.gx.values,self._kat(O).values,O.dd.values];K=len(KAT)+1;h=np.r_[np.ones(X.shape[1]-K),np.zeros(K)];Y=O.y.values;r=O.x.values-O[CK].sum(axis=1).values;v=X[:,:-K].std(0)**2;v=np.r_[lam*v/v.mean(),np.full(K,.02)];v[-1]=.001     # küçük etkenler (takı gibi) sırf küçük diye bastırılmasın
+        O=O.sort_values(['tarih','rid','no'],kind='stable');s,l=grup(O.rid);X=np.c_[O[CK].values,O.gx.values,self._kat(O).values,O.dd.values,O.nn.values];K=len(KAT)+2;h=np.r_[np.ones(X.shape[1]-K),np.zeros(K)];Y=O.y.values;r=O.x.values-O[CK].sum(axis=1).values;v=X[:,:-K].std(0)**2;v=np.r_[lam*v/v.mean(),np.full(K,.02)];v[-2:]=.001     # küçük etkenler (takı gibi) sırf küçük diye bastırılmasın
         def f(b):
             q=sm(r+X@b,s,l);return -(np.log(q+1e-12)*Y).sum()/len(s)+(v*(b-h)**2).sum(),X.T@(q-Y)/len(s)+2*v*(b-h)
-        b=minimize(f,h,jac=True,method='BFGS').x;self.w=dict(zip([k[2:] for k in CK]+['Galop'],b[:-K].clip(.5,3)));self.kb=pd.Series(b[-K:-1],index=list(KAT));self.kd=float(b[-1])
+        b=minimize(f,h,jac=True,method='BFGS').x;self.w=dict(zip([k[2:] for k in CK]+['Galop'],b[:-K].clip(.5,3)));self.kb=pd.Series(b[-K:-2],index=list(KAT));self.kd=float(b[-2]);self.kn=float(b[-1])
     def puan(self,d):
-        d=d.copy();d['x']=np.mean([_t(m,d,FB) for m in self.m],0);d['x']=merkez(d,'x');d['dd']=_derin_t(self.md,d);d['dd']=merkez(d,'dd')-d.x;d['ry']=_t(self.my,d,FB);d['ry']=merkez(d,'ry');c=sum(_grup_katki(m,d) for m in self.m)/len(self.m)
+        d=d.copy();d['x']=np.mean([_t(m,d,FB) for m in self.m],0);d['x']=merkez(d,'x');d['dd']=_derin_t(self.md,d);d['dd']=merkez(d,'dd')-d.x;d['nn']=self.mn.puan(d);d['nn']=merkez(d,'nn')-d.x;d['ry']=_t(self.my,d,FB);d['ry']=merkez(d,'ry');c=sum(_grup_katki(m,d) for m in self.m)/len(self.m)
         d['gx']=_t(self.g,d,GF);d['gx']=merkez(d,'gx');d['xg']=self._birlestir(d,c,d.gx);d['xg']=merkez(d,'xg');return d
     def katki(self,d):
         """Her atın puanına her etkenin eklediği/çıkardığı miktar (SHAP), etken grubuna toplanmış."""
