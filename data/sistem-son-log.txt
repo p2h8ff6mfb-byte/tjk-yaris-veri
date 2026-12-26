@@ -66,7 +66,7 @@ Collecting tzdata (from python-dateutil>=2.9.0->pandas)
 Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
 Downloading psycopg-3.3.11-py3-none-any.whl (229 kB)
 Downloading psycopg_binary-3.3.11-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 31.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 175.4 MB/s  0:00:00
 Downloading pypdf-6.21.4-py3-none-any.whl (410 kB)
 Downloading python_dotenv-1.2.5-py3-none-any.whl (25 kB)
 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
@@ -74,24 +74,24 @@ Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_2
 Downloading idna-3.22-py3-none-any.whl (70 kB)
 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
 Downloading pandas-3.1.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 69.3 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 242.8 MB/s  0:00:00
 Downloading numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 75.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 314.5 MB/s  0:00:00
 Downloading scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 107.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 284.4 MB/s  0:00:00
 Downloading lightgbm-4.7.0-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.5 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 78.0 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 82.5 MB/s  0:00:00
 Downloading jax-0.12.2-py3-none-any.whl (3.7 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 76.2 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 62.8 MB/s  0:00:00
 Downloading jaxlib-0.12.2-cp313-cp313-manylinux_2_27_x86_64.whl (83.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 83.3/83.3 MB 68.9 MB/s  0:00:01
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 83.3/83.3 MB 100.3 MB/s  0:00:00
 Downloading optax-0.2.9-py3-none-any.whl (416 kB)
 Downloading playwright-1.66.1-py3-none-manylinux1_x86_64.whl (54.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 54.8/54.8 MB 127.3 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 54.8/54.8 MB 220.1 MB/s  0:00:00
 Downloading greenlet-3.5.6-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (623 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 623.8/623.8 kB 69.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 623.8/623.8 kB 84.0 MB/s  0:00:00
 Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 101.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 197.2 MB/s  0:00:00
 Downloading absl_py-2.5.1-py3-none-any.whl (137 kB)
 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
 Downloading ml_dtypes-0.7.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (463 kB)
@@ -104,8 +104,8 @@ Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
 Building wheels for collected packages: tjk-yaris-veri
   Building editable for tjk-yaris-veri (pyproject.toml): started
   Building editable for tjk-yaris-veri (pyproject.toml): finished with status 'done'
-  Created wheel for tjk-yaris-veri: filename=tjk_yaris_veri-0.2.0-0.editable-py3-none-any.whl size=1654 sha256=0f6e28456890a318edbaff0c3ccc78ca571c13bf7b1c5d6d8067a5014cd28087
-  Stored in directory: /tmp/pip-ephem-wheel-cache-7zd4_ri7/wheels/2a/c8/7c/e38aa9ec251657a66a10338c1406f5621093c53bc28c671c75
+  Created wheel for tjk-yaris-veri: filename=tjk_yaris_veri-0.2.0-0.editable-py3-none-any.whl size=1654 sha256=6fc8bfc725d5e4e81bf22bf8b1114146d2a6c7a4d5c26d47836406a2bf248194
+  Stored in directory: /tmp/pip-ephem-wheel-cache-_cs27ajd/wheels/2a/c8/7c/e38aa9ec251657a66a10338c1406f5621093c53bc28c671c75
 Successfully built tjk-yaris-veri
 Installing collected packages: urllib3, tzdata, typing-extensions, soupsieve, python-dotenv, pypdf, psycopg-binary, psycopg, pillow, opt_einsum, numpy, narwhals, idna, greenlet, charset_normalizer, certifi, absl-py, scipy, requests, python-dateutil, playwright, ml_dtypes, beautifulsoup4, tjk-yaris-veri, pandas, lightgbm, jaxlib, jax, optax
 
@@ -113,7 +113,7 @@ Successfully installed absl-py-2.5.1 beautifulsoup4-4.15.0 certifi-2026.11.20 ch
 {
   "today": "2026-12-26",
   "fetched": 4,
-  "records_added": 3,
+  "records_added": 2,
   "pages_with_tables": 4,
   "links_discovered": 4,
   "backlog_left": 0,
