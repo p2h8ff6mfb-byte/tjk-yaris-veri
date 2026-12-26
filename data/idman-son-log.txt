@@ -1,2 +1,2 @@
 gün sayfalarında at bağlantısı: 183
-{"gun": "2026-12-26", "koşacak at": 183, "sayfası bilinen": 183, "çekilen": 183, "eklenen idman": 0, "en yeni": "2026-12-20", "hatalar": []}
+{"gun": "2026-12-26", "koşacak at": 183, "sayfası bilinen": 183, "çekilen": 0, "eklenen idman": 0, "en yeni": "2026-12-20", "hatalar": []}
