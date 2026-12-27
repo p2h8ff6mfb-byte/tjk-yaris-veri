@@ -1,9 +1,9 @@
 # Yarış tablosu
-_Güncelleme: 27.12.2026 00:58 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
+_Güncelleme: 27.12.2026 03:26 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
 
 **Ölçüm:** Yarıştan önce verilen 80 tahminin karşılaştırması: modelin 1. seçimi %30 kazandı, kazanan %72 ilk 3'teydi. Piyasa favorisi %30, birleşik %29 (80 koşu). GİZLİ işaretli 36 attan 2 tanesi kazandı. BOMBA işaretli 8 attan 0 tanesi kazandı. Kazananın ortalama model sırası 3.0. Değer ikilisi: 57 koşu, 245 kombinasyon, 16 koşuda tuttu, getiri %+18.
 
-Model = bütün etkenlerin birleşik kazanma ihtimali, piyasaya bakmaz. Piyasa = AGF, yarışa yakınsa ganyan. Birleşik = ikisi birlikte. Piyasa sütunu yarışa 4 saat kala dolar; daha erken oranlar güvenilir değil.
+Model = bütün etkenlerin birleşik kazanma ihtimali, piyasaya bakmaz. Piyasa = sabit ihtimalli oran ile AGF'nin birleşimi. Birleşik = ikisi birlikte. Piyasa sütunu öğleye doğru, sabit oranlar açılınca dolar.
 
 Etken ağırlıkları (modelin geçmişten öğrendiği): güç %27, dinç %7, yaş %7, hız %6, sınıf %6, kilo %6, pist mes %5, galop %5, kulvar %5, form %4, jokey %4, stil %4, orijin %3, şehir %3, j+at %2, takı %1, antr %1, rakip %1
 
