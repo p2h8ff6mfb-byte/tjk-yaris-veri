@@ -47,7 +47,7 @@ def makine_al(yol: str, hist, saat: int | None = None):
     (etkenler yine güncel geçmişten hesaplanır), eğitim geceye kalır. Kod değiştiyse her saatte eğitilir."""
     saat = datetime.now(ZoneInfo("Europe/Istanbul")).hour if saat is None else saat
     kod = hashlib.md5(b"".join(open(os.path.join(os.path.dirname(__file__), f), "rb").read()
-                               for f in ("gecmis.py", "ozellik.py", "ozellik_ek.py", "ozellik_hiz.py", "ozellik_ag.py", "sinir.py", "eski.py", "idman.py", "model.py"))).hexdigest()
+                               for f in ("gecmis.py", "ozellik.py", "ozellik_ek.py", "ozellik_hiz.py", "ozellik_ag.py", "sinir.py", "dizi.py", "eski.py", "idman.py", "model.py"))).hexdigest()
     son = hist.tail(3000)
     imza = (kod, len(hist), hist.tarih.max(), int(hist.order.notna().sum()), float(son.ganyan.sum()))
     try:

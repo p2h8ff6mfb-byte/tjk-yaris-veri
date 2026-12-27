@@ -190,12 +190,35 @@ class SistemTests(unittest.TestCase):
         d = pd.DataFrame(dict(rid=np.repeat(np.arange(300), 6), a=rng.normal(size=1800), b=rng.normal(size=1800)))
         d.loc[::17, "b"] = np.nan
         d["order"] = (-(d.a + rng.normal(size=1800) * .3)).groupby(d.rid).rank()
+        from sistem.dizi import N, SUTUN
+        J = rng.normal(size=(1800, len(SUTUN))).astype("float16")
+        J[rng.random(1800) < .3] = np.nan                         # hiç koşmamış at
+        J[:, 5 * N:] = np.nan                                      # en çok 5 eski koşu
+        d = pd.concat([d, pd.DataFrame(J, columns=SUTUN)], axis=1)
         n = SinirAgi(["a", "b"], tohumlar=(0,), tur=60).fit(d[d.rid < 250])
         t = d[d.rid >= 250]
         u = pd.Series(n.puan(t), index=t.index)
         self.assertGreater((t.a.groupby(t.rid).idxmax() == u.groupby(t.rid).idxmax()).mean(), .7)
         k = t.sample(frac=1, random_state=1)                       # satır sırası puanı değiştirmez
         self.assertTrue(np.allclose(pd.Series(n.puan(k), index=k.index).reindex(t.index), u, atol=1e-4))
+
+    def test_dizi_yalniz_eski_kosular(self):
+        import numpy as np
+        import pandas as pd
+        from sistem.dizi import N, jetonlar
+        r = []
+        for g in range(4):
+            for i, a in enumerate("ABCDE"):
+                r.append(dict(rid=f"r{g}", at=a, gun=g * 10, order=(i + g) % 5 + 1, derece=90. + (i + g) % 5, ganyan=2. + i, elo=0., hiz=i, hp=50, kilo=56,
+                              kilo_r=0, v_erken=np.nan, v_gec=np.nan, v_kaz=np.nan, st_r=.5, maiden=0, handikap=1, neq=1, pist="Kum", jok="J", hip="x", eq="KG", dist=1400.))
+        A = pd.DataFrame(r)
+        J = jetonlar(A)
+        self.assertTrue(J.iloc[:5].isna().all().all())            # ilk koşuda geçmiş yok
+        self.assertEqual(J.loc[15:, [f"z{j}_0" for j in range(4)]].notna().sum(axis=1).tolist(), [3] * 5)
+        self.assertEqual(J.loc[15, "z0_3"], 0)
+        self.assertEqual(J.loc[17, "z0_3"], float(A.order[12] == 1))
+        A2 = A.copy(); A2.loc[15:, ["order", "ganyan", "derece"]] = np.nan      # bugünün sonucu tahmini değiştirmez
+        self.assertTrue(np.allclose(J.iloc[15:, :4 * N], jetonlar(A2).iloc[15:, :4 * N], equal_nan=True))
 
     def test_grup_adi(self):
         self.assertEqual(grup_adi("4+A"), "4 ve Yukarı Araplar")
