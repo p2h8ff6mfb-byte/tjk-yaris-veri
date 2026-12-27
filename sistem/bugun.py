@@ -10,6 +10,7 @@ from . import model
 from .gecmis import hava_tablo
 from .ikili import deger_ikilileri
 from .ozellik import gunno, ozellik
+from . import sabit
 from .surpriz import duzelt
 
 warnings.filterwarnings("ignore")
@@ -93,14 +94,13 @@ AGF_EN_ERKEN_DK = 240
 
 
 def market(g: pd.DataFrame) -> pd.Series:
-    """Piyasa payı: bahse 60 dk kala ganyan, uzaktaysa AGF. Aynı AGF'li (ekürü) atlar bir birim sayılır."""
-    use_g = g.dakika.min() <= 60 and g.ganyan_canli.notna().all() and (g.ganyan_canli > 1.01).all()
-    raw = 1 / g.ganyan_canli if use_g else pd.to_numeric(g.agf, errors="coerce")
-    # Yarışa 4 saatten çok varken AGF havuzunda çok az kupon var ve oranlar yanıltıcı (22 Aralık ölçümü): kullanma.
-    if raw.isna().any() or (raw <= 0).any() or (not use_g and g.dakika.min() > AGF_EN_ERKEN_DK):
+    """AGF payı. Aynı AGF'li (ekürü) atlar bir birim sayılır.
+
+    Yarışa 4 saatten çok varken AGF havuzunda çok az kupon var ve oranlar yanıltıcı (22 Aralık ölçümü): kullanılmaz."""
+    raw = pd.to_numeric(g.agf, errors="coerce")
+    if raw.isna().any() or (raw <= 0).any() or g.dakika.min() > AGF_EN_ERKEN_DK:
         return pd.Series(np.nan, index=g.index)
-    dup = g.assign(r=raw).duplicated(["r"], keep="first") & g.assign(r=raw).r.notna()
-    return raw / raw[~dup].sum()
+    return raw / raw[~raw.duplicated(keep="first")].sum()
 
 
 def programi_tamamla(t: pd.DataFrame, hist: pd.DataFrame) -> pd.DataFrame:
@@ -138,8 +138,16 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
         return None
     t = programi_tamamla(pd.concat(parca, ignore_index=True), hist)
     t["rid"] = t.tarih + "|" + t.hip + "|" + t.kosu.astype(str)
-    t["pm"] = t.groupby("rid", group_keys=False)[["dakika", "ganyan_canli", "agf"]].apply(market)
-    t["canli"] = t.groupby("rid").dakika.transform("min") <= 60
+    t["pm"] = t.groupby("rid", group_keys=False)[["dakika", "agf"]].apply(market)
+    # yaristayiz'in "ganyan"ı da sabit ihtimalli oran (27 Aralık: 379 atta %98 aynı); sayfa yeniyse o, eksikse tjk-sistem kaydı
+    canli = pd.to_numeric(t.ganyan_canli, errors="coerce")
+    t["sabit"] = canli.where((canli > 1.01).groupby(t.rid).transform("all")).fillna(sabit.ekle(t, sabit.oku(src, sorted(t.tarih.unique()))))
+    t["sabitli"] = False
+    for _, g in t.groupby("rid"):
+        v = sabit.birlestir(g, g.pm)
+        if v is not None:
+            t.loc[g.index, "pm"], t.loc[g.index, "sabitli"] = v, True
+    print("sabit oranlı koşu:", t[t.sabitli].rid.nunique(), "/", t.rid.nunique())
     t["ganyan"], t["order"] = 2.0, np.nan
     for c in ["no", "start", "kilo", "hp", "kgs", "dist", "agf", "ganyan_canli", "pm", "order"]:
         t[c] = pd.to_numeric(t[c], errors="coerce").astype(float)
@@ -159,8 +167,7 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
     d["qb"] = np.nan
     for rid, g in d.groupby("rid"):
         if g.pm.notna().all() and (g.pm > 0).all():
-            b = mk.b_ganyan if g.canli.iloc[0] else mk.b_agf
-            d.loc[g.index, "qb"] = duzelt(g, model.birlesik(g, np.log(g.pm / g.pm.sum()), b))
+            d.loc[g.index, "qb"] = duzelt(g, model.birlesik(g, np.log(g.pm / g.pm.sum()), mk.b_agf))
     P, K = mk.alt_puan(d)
     return d, P, K, gec, mk
 
@@ -172,7 +179,7 @@ def kaydet_json(d: pd.DataFrame, yol: str, P=None):
         g = g.sort_values("q", ascending=False)
         veri.setdefault(tarih, {}).setdefault(hip, {})[str(kosu)] = {
             "saat": g.saat.iloc[0], "mesafe": int(g.dist.iloc[0]), "pist": g.pist.iloc[0],
-            "alindi_dk_kala": round(float(g.dakika.iloc[0])), "ikili": deger_ikilileri(g),
+            "alindi_dk_kala": round(float(g.dakika.iloc[0])), **({"sabit": 1} if "sabitli" in g and g.sabitli.iloc[0] else {}), "ikili": deger_ikilileri(g),
             "atlar": [{"no": int(r.no), "at": r.at, "kulvar": None if r.start != r.start else int(r.start), "jokey": r.jok,
                        "model": yv(r.q), "piyasa": yv(r.pm), "birlesik": yv(r.qb),
                        **({"etiket": r.etiket} if getattr(r, "etiket", "") else {}),

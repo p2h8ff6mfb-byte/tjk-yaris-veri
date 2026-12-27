@@ -16,12 +16,9 @@ class SistemTests(unittest.TestCase):
         self.assertEqual(program_date("x\n20 Aralık 2026\ny"), "2026-12-20")
         self.assertIsNone(program_date("tarih yok"))
 
-    def test_market_uses_agf_far_from_post_and_ganyan_near_post(self):
+    def test_market_is_agf_share(self):
         g = pd.DataFrame({"agf": [60.0, 40.0], "ganyan_canli": [1.5, 3.0], "dakika": [200.0, 200.0]})
         self.assertAlmostEqual(market(g).iloc[0], 0.6)
-        g["dakika"] = 30.0
-        m = market(g)
-        self.assertAlmostEqual(m.iloc[0], (1 / 1.5) / (1 / 1.5 + 1 / 3.0))
 
     def test_market_counts_equal_agf_pair_once(self):
         g = pd.DataFrame({"agf": [20.0, 20.0, 60.0], "ganyan_canli": [None] * 3, "dakika": [200.0] * 3})
@@ -42,6 +39,23 @@ class SistemTests(unittest.TestCase):
         g = pd.DataFrame(dict(dakika=[400, 400], agf=[60., 40.], ganyan_canli=[None, None]))
         self.assertTrue(market(g).isna().all())
         self.assertAlmostEqual(market(g.assign(dakika=200)).iloc[0], .6)
+
+    def test_sabit_oran(self):
+        import pandas as pd
+        from sistem import sabit
+        t = pd.DataFrame({"tarih": "2026-12-26", "hip": "adana", "kosu": 1.0, "no": [1.0, 2.0], "saat": "14:00", "dakika": 90.0})
+        P = pd.DataFrame({"tarih": "2026-12-26", "hip": "adana", "kosu": 1, "no": [1, 2, 1, 1], "t": [700, 700, 830, 845], "oran": [2.0, 3.0, 4.0, 9.0]})
+        t["sabit"] = sabit.ekle(t, P)
+        self.assertEqual(list(t.sabit), [4.0, 3.0])          # koşu saatinden sonraki oran kullanılmaz
+        yok = pd.Series([float("nan")] * 2)
+        v = sabit.birlestir(t, yok)
+        self.assertAlmostEqual(v.sum(), 1)
+        self.assertGreater(v[1], v[0])
+        self.assertGreater(sabit.birlestir(t, pd.Series([.9, .1]))[0], v[0])      # AGF de pay alır
+        self.assertIsNone(sabit.birlestir(t.assign(sabit=[1.0, 3.0]), yok))       # açılmamış oran 1.0 yazılıyor
+        self.assertIsNone(sabit.birlestir(t.assign(dakika=600), yok))
+        self.assertTrue(sabit.ekle(t, P.iloc[:0]).isna().all())
+        self.assertEqual(len(sabit.oku("/yok", ["2026-12-26"])), 0)
 
     def test_gallop_rider_matches_race_jockey(self):
         from sistem.ozellik_ek import jokey_eslesir as j
