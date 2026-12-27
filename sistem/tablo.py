@@ -7,9 +7,8 @@ import numpy as np
 import pandas as pd
 
 from .apranti import ad_yaz, apranti_notlari
-from .ikili import deger_ikilileri
 from .idman import galop_oku
-from .kupon import kac_at
+from .kupon import deger_kuponlari, kac_at
 from .surpriz import SURPRIZ_EN_AZ, gunun_surprizleri
 from .kilo_taki import kilo_notu, kilo_sn, saglamlik, taki_gecmisi, taki_notu
 from .ozellik_ek import jokey_eslesir
@@ -221,7 +220,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil; soluk yazı 35 günden eski. Galop kaynağında eksik günler var, az galop her zaman az çalışma demek değildir. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
          "<b>★</b> modelin 1. seçimi ama piyasanın favorisi değil ve DEĞER ya da SÜRPRİZ; geçmişte dörtte biri kazandı, piyasa altıda bir bekliyordu. "
          "<b>Günün sürprizleri:</b> bütün koşulardan en iyi 5 sürpriz adayı; geçmişte 8 attan 1'i kazandı, günlerin yarısında en az biri tuttu. "
-         "Özetteki yüzdeler oran geldiyse birleşik, gelmediyse model. <b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
+         "<b>Değer çiftesi:</b> bu koşu ve sonraki; halkın AGF'de az değer verdiği atlardan 4 kombinasyon, geçmişte 10'da 3'ü tuttu. Özetteki yüzdeler oran geldiyse birleşik, gelmediyse model. <b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
          "Koyu etiketler: <b>BANKO</b> iki listede de 1., model en az %55 ve birleşik en az %65 (geçmişte 10'da 7'si kazandı, 3'ü kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %8 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     gs = d[(d.tarih == tarih) & (d.gunun > 0)].sort_values("gunun")
@@ -235,12 +234,17 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
         sk = "qb" if g.qb.notna().all() else "q"
         s.append(f"<tr><td><b>{int(kosu)}. koşu</b></td><td><b>{len(ka)} at yaz: {', '.join(map(str, ka))}</b> ({yuzde(ks)})</td><td>{' · '.join(f'{int(r.no)} {e(r.at)} {yuzde(getattr(r, sk))}' for r in g.sort_values(sk, ascending=False).head(4).itertuples())}</td>"
                  f"<td>{' '.join(f'<span class=\"et {r.etiket}\">{r.etiket} {int(r.no)}</span>' for r in et.itertuples())}</td></tr>")
+    dk = deger_kuponlari(x)
+    for k in dk:
+        if k["tur"] != "ÇİFTE":
+            s.append(f"<tr><td><b>Değer altılısı</b></td><td colspan='3'><b>{k['ilk']}-{k['ilk'] + 5}. koşu:</b> {' / '.join(','.join(map(str, a)) for a in k['ayak'])} ({k['n']} kombinasyon, tutma ihtimali {yuzde(k['sans'])})</td></tr>")
+    cifte = {k["ilk"]: k for k in dk if k["tur"] == "ÇİFTE"}
     s.append("</table></div></div>")
     for kosu, g in x.groupby("kosu"):
         g = g.sort_values("q", ascending=False)
         r0 = g.iloc[0]
-        ik = ', '.join('-'.join(map(str, x['no'])) for x in deger_ikilileri(g))
-        ik = f' · Değer ikilisi: {ik}' if ik else ''
+        c = cifte.get(int(kosu))
+        ik = f" · Değer çiftesi ({int(kosu)}+{int(kosu) + 1}): {' / '.join(','.join(map(str, a)) for a in c['ayak'])}" if c else ''
         s.append(f"<div class='y'>{int(kosu)}. KOŞU · {r0.saat} · {int(r0.dist)} m {r0.pist} · {e(r0.grp)} · {e(str(r0.tip))} · {len(g)} at{ik}</div><table class='t'><tr>"
                  "<th></th><th>No</th><th>At / orijin</th><th>Model</th><th>Piyasa</th><th>Birleşik</th><th>Kilo</th><th>Kulvar<i>iç/dış galibiyet</i></th><th>HP</th><th>KGS</th><th>Son 6</th>"
                  "<th>Jokey<i>son 30'da galibiyet</i></th><th>Jokey+at<i>galibiyet/koşu</i></th><th>Takı<i>ilk üç / koşu</i></th><th>En iyi derece</th><th>Son 3 galop (400 m)<i>binen, başka şehirdeyse yeri</i></th>")

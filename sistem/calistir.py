@@ -15,6 +15,7 @@ import pandas as pd
 from .bugun import kaydet_json, load_programs, tahmin_uret
 from .gecmis import build_history
 from .ikili import ikili_olc, ikili_ozet
+from .kupon import kupon_olc, kupon_ozet
 from .olcum import degerlendir, ozet, sonuclar
 from .rapor import tablo_md
 from .tablo import html_yap, png_yap, zenginlestir
@@ -77,7 +78,9 @@ def main():
     print("ölçülen yeni gün-hipodrom:", len(degerlendir(klasor, sayfalar, olcum_yolu, bugun)))
     ikili_yolu = os.path.join(a.veri, "ikili-olcum.jsonl")
     ikili_olc(klasor, a.src, ikili_yolu)
-    metin, zaman = ozet(olcum_yolu) + " " + ikili_ozet(ikili_yolu), simdi.strftime("%d.%m.%Y %H:%M")
+    kupon_yolu = os.path.join(a.veri, "kupon-olcum.jsonl")
+    kupon_olc(klasor, a.src, kupon_yolu)
+    metin, zaman = " ".join([ozet(olcum_yolu), ikili_ozet(ikili_yolu), kupon_ozet(kupon_yolu)]), simdi.strftime("%d.%m.%Y %H:%M")
     hist = build_history(a.src, os.path.join(a.veri, "gecmis"))
     print("geçmiş:", len(hist), "at kaydı,", hist.rid.nunique(), "koşu,", hist.tarih.min(), "->", hist.tarih.max())
     programlar = load_programs(sayfalar)

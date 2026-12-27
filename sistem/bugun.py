@@ -9,6 +9,7 @@ import pandas as pd
 from . import model
 from .gecmis import hava_tablo
 from .ikili import deger_ikilileri
+from .kupon import deger_kuponlari
 from .ozellik import gunno, ozellik
 from . import sabit
 from .surpriz import duzelt
@@ -175,11 +176,16 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
 def kaydet_json(d: pd.DataFrame, yol: str, P=None):
     veri = {}
     yv = lambda v: None if v != v else round(float(v), 4)
+    kup = {}
+    for (tarih, hip), x in d.groupby(["tarih", "hip"]):
+        for k in deger_kuponlari(x):
+            kup.setdefault((tarih, hip, k["ilk"]), []).append({a: k[a] for a in ("tur", "ayak", "n", "sans")})
     for (tarih, hip, kosu), g in d.groupby(["tarih", "hip", "kosu"]):
         g = g.sort_values("q", ascending=False)
         veri.setdefault(tarih, {}).setdefault(hip, {})[str(kosu)] = {
             "saat": g.saat.iloc[0], "mesafe": int(g.dist.iloc[0]), "pist": g.pist.iloc[0],
             "alindi_dk_kala": round(float(g.dakika.iloc[0])), **({"sabit": 1} if "sabitli" in g and g.sabitli.iloc[0] else {}), "ikili": deger_ikilileri(g),
+            **({"kupon": kup[(tarih, hip, int(kosu))]} if (tarih, hip, int(kosu)) in kup else {}),
             "atlar": [{"no": int(r.no), "at": r.at, "kulvar": None if r.start != r.start else int(r.start), "jokey": r.jok,
                        "model": yv(r.q), "piyasa": yv(r.pm), "birlesik": yv(r.qb),
                        **({"etiket": r.etiket} if getattr(r, "etiket", "") else {}),

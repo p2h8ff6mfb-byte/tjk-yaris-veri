@@ -316,6 +316,31 @@ class SistemTests(unittest.TestCase):
         d = pd.DataFrame(dict(hip="izmir", kosu=3, no=[9, 2, 5], etiket=["", "DEĞER", ""]))
         self.assertEqual(dusen_etiketler(eski, d), [["SÜRPRİZ"], ["BOMBA"], []])
 
+    def test_deger_kuponu(self):
+        import gzip
+        import json
+        import os
+        import tempfile
+        import pandas as pd
+        from sistem.kupon import deger_kuponlari, kupon_olc, kupon_ozet
+        x = pd.concat([pd.DataFrame(dict(kosu=k, no=[1, 2, 3, 4], qb=[.4, .3, .2, .1], agf=[60., 10., 25., 5.], dakika=30. * k)) for k in range(1, 8)], ignore_index=True)
+        r = deger_kuponlari(x)
+        c = [k for k in r if k["tur"] == "ÇİFTE"]
+        self.assertEqual(len(c), 6)
+        self.assertTrue(all(k["n"] <= 4 and 2 in k["ayak"][0] and 1 not in k["ayak"][0] for k in c))     # 2 no: %30 şans, AGF %10
+        self.assertEqual([k["ilk"] for k in r if k["tur"] != "ÇİFTE"], [1, 2])
+        self.assertEqual([k["ilk"] for k in deger_kuponlari(x.assign(dakika=x.dakika - 40)) if k["tur"] != "ÇİFTE"], [2])     # başlamış kupon yok
+        self.assertEqual(deger_kuponlari(x.assign(agf=float("nan"))), [])
+        with tempfile.TemporaryDirectory() as k:
+            os.makedirs(k + "/data/odeme"); os.makedirs(k + "/t")
+            with gzip.open(k + "/data/odeme/2026-12.csv.gz", "wt", encoding="utf-8") as f:
+                f.write("tarih,hipodrom,kosu,tur,seq,kombo,tutar\n2026-12-27,izmir,2,ÇİFTE,1,2/4,30.5\n2026-12-27,izmir,3,GANYAN,0,1,2.0\n")
+            json.dump({"2026-12-27": {"izmir": {str(i): {"alindi_dk_kala": 5, "kupon": [{"tur": "ÇİFTE", "ayak": [[2, 3], [2, 4]], "n": 4}]} for i in (1, 2)}}}, open(k + "/t/2026-12-27.json", "w"))
+            kupon_olc(k + "/t", k, k + "/o.jsonl")
+            y = [json.loads(q) for q in open(k + "/o.jsonl", encoding="utf-8")]
+            self.assertEqual([(q["bedel"], q["donus"]) for q in y], [(4.0, 30.5), (4.0, 0.0)])
+            self.assertIn("2 kuponun 1 tanesi tuttu", kupon_ozet(k + "/o.jsonl"))
+
     def test_kilo_duzeltmeli_en_iyi_hiz(self):
         import numpy as np
         import pandas as pd
