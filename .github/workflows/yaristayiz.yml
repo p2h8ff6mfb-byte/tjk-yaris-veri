@@ -25,7 +25,7 @@ on:
   schedule:
     - cron: '0 16 * * *'    # 19:00 Europe/Istanbul: next-day program
     - cron: '30 4 * * *'    # 07:30: refreshed program
-    - cron: '30 20 * * *'   # 23:30: results and history backfill
+    - cron: '12 21 * * *'   # 00:12: results (the site publishes a day's result pages after midnight) and history backfill
 jobs:
   crawl:
     runs-on: ubuntu-latest

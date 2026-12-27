@@ -221,7 +221,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil; soluk yazı 35 günden eski. Galop kaynağında eksik günler var, az galop her zaman az çalışma demek değildir. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
          "<b>★</b> modelin 1. seçimi ama piyasanın favorisi değil ve DEĞER ya da SÜRPRİZ; geçmişte dörtte biri kazandı, piyasa altıda bir bekliyordu. "
          "<b>Günün sürprizleri:</b> bütün koşulardan en iyi 5 sürpriz adayı; geçmişte 8 attan 1'i kazandı, günlerin yarısında en az biri tuttu. "
-         "<b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
+         "Özetteki yüzdeler oran geldiyse birleşik, gelmediyse model. <b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
          "Koyu etiketler: <b>BANKO</b> iki listede de 1., model en az %55 ve birleşik en az %65 (geçmişte 10'da 7'si kazandı, 3'ü kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %8 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     gs = d[(d.tarih == tarih) & (d.gunun > 0)].sort_values("gunun")
@@ -231,7 +231,9 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
         g = g.sort_values("q", ascending=False)
         et = g[g.etiket != ""]
         ka, ks = kac_at(g)
-        s.append(f"<tr><td><b>{int(kosu)}. koşu</b></td><td><b>{len(ka)} at yaz: {', '.join(map(str, ka))}</b> ({yuzde(ks)})</td><td>{' · '.join(f'{int(r.no)} {e(r.at)} {yuzde(r.q)}' for r in g.head(4).itertuples())}</td>"
+        # Oran gelince özet birleşik sırayla: model ile piyasa 2 kattan çok ayrıştığında modelin 1.'si %23, birleşiğin 1.'si %34 kazandı (120 koşu)
+        sk = "qb" if g.qb.notna().all() else "q"
+        s.append(f"<tr><td><b>{int(kosu)}. koşu</b></td><td><b>{len(ka)} at yaz: {', '.join(map(str, ka))}</b> ({yuzde(ks)})</td><td>{' · '.join(f'{int(r.no)} {e(r.at)} {yuzde(getattr(r, sk))}' for r in g.sort_values(sk, ascending=False).head(4).itertuples())}</td>"
                  f"<td>{' '.join(f'<span class=\"et {r.etiket}\">{r.etiket} {int(r.no)}</span>' for r in et.itertuples())}</td></tr>")
     s.append("</table></div></div>")
     for kosu, g in x.groupby("kosu"):
