@@ -179,7 +179,7 @@ def kaydet_json(d: pd.DataFrame, yol: str, P=None):
     kup = {}
     for (tarih, hip), x in d.groupby(["tarih", "hip"]):
         for k in deger_kuponlari(x):
-            kup.setdefault((tarih, hip, k["ilk"]), []).append({a: k[a] for a in ("tur", "ayak", "n", "sans")})
+            kup.setdefault((tarih, hip, k["ilk"]), []).append({a: k[a] for a in ("tur", "ayak", "n", "sans", "deger")})
     for (tarih, hip, kosu), g in d.groupby(["tarih", "hip", "kosu"]):
         g = g.sort_values("q", ascending=False)
         veri.setdefault(tarih, {}).setdefault(hip, {})[str(kosu)] = {

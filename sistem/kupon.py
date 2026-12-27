@@ -62,16 +62,18 @@ def kuponlar(x):
 # Sıralama ölçüsü: olasılık x (olasılık / AGF payı)^US. Model görmeden, gerçek ödemeler ve o günkü birim fiyatla, Ocak 2025 - 23 Aralık 2026, 5.925 çifte,
 # 4 kombinasyon: üs 0 -> %37 tuttu, dönüş 0,96; üs 2 -> %30 tuttu, dönüş 1,23 (2025: 1,12; 2026 ilk yarı 1,27; ikinci yarı 1,31).
 # Altılı (1.395 kupon, 300 kombinasyona kadar, üs 1,5): %9 tuttu, en uzun boş dizi 57. En büyük %3 ödeme kırpılarak hesaplandı.
+# Beklenen dönüşe göre beşte birlik dilimler (0,92 / 1,12 / 1,30 / 1,56 / 2,27) gerçekte 0,96 / 1,17 / 1,31 / 1,53 / 1,45 döndü.
+HAVUZ = {"ÇİFTE": .75, "6'LI GANYAN": .55}        # ödemenin AGF çarpımına oranı (ortanca)
 CIFTE_US, CIFTE_BUTCE, ALTILI_US, ALTILI_BUTCE = 2.0, 4, 1.5, 300
 
 
 def _deger_ayak(g, us):
-    """(skorlar, numaralar, olasılıklar) büyükten küçüğe; AGF ya da birleşik olasılık eksikse None."""
+    """(skorlar, numaralar, olasılıklar, olasılık/AGF) büyükten küçüğe; AGF ya da birleşik olasılık eksikse None."""
     if "agf" not in g or not g.qb.notna().all() or not (g.agf > 0).all():
         return None
     p, a = g.qb / g.qb.sum(), g.agf / g.agf.sum()
     v = (p * (p / a.clip(lower=1e-4)) ** us).sort_values(ascending=False)
-    return v.tolist(), g.no.loc[v.index].astype(int).tolist(), p.loc[v.index].tolist()
+    return v.tolist(), g.no.loc[v.index].astype(int).tolist(), p.loc[v.index].tolist(), (p / a.clip(lower=1e-4)).loc[v.index].tolist()
 
 
 def deger_kuponlari(x):
@@ -86,7 +88,8 @@ def deger_kuponlari(x):
         if any(a is None for a in A):
             return
         n = ayaklar([a[0] for a in A], butce)
-        r.append({"tur": tur, "ilk": legs[0], "ayak": [sorted(a[1][:m]) for a, m in zip(A, n)], "n": int(np.prod(n)), "sans": round(float(np.prod([sum(a[2][:m]) for a, m in zip(A, n)])), 4)})
+        r.append({"tur": tur, "ilk": legs[0], "ayak": [sorted(a[1][:m]) for a, m in zip(A, n)], "n": int(np.prod(n)), "sans": round(float(np.prod([sum(a[2][:m]) for a, m in zip(A, n)])), 4),
+                  "deger": round(float(HAVUZ[tur] * np.prod([np.mean(a[3][:m]) for a, m in zip(A, n)])), 2)})      # 1 TL'nin beklenen dönüşü
     ks = sorted(gr)
     for k in ks[:-1]:
         ekle("ÇİFTE", [k, k + 1], CIFTE_US, CIFTE_BUTCE)

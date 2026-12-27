@@ -239,6 +239,9 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
         if k["tur"] != "ÇİFTE":
             s.append(f"<tr><td><b>Değer altılısı</b></td><td colspan='3'><b>{k['ilk']}-{k['ilk'] + 5}. koşu:</b> {' / '.join(','.join(map(str, a)) for a in k['ayak'])} ({k['n']} kombinasyon, tutma ihtimali {yuzde(k['sans'])})</td></tr>")
     cifte = {k["ilk"]: k for k in dk if k["tur"] == "ÇİFTE"}
+    iyi = sorted((k for k in cifte.values() if k["deger"] >= 1.1), key=lambda k: -k["deger"])[:3]
+    if iyi:
+        s.append("<tr><td><b>En iyi çifteler</b></td><td colspan='3'>" + " · ".join(f"<b>{k['ilk']}+{k['ilk'] + 1}. koşu:</b> {' / '.join(','.join(map(str, a)) for a in k['ayak'])} (tutma {yuzde(k['sans'])})" for k in iyi) + "</td></tr>")
     s.append("</table></div></div>")
     for kosu, g in x.groupby("kosu"):
         g = g.sort_values("q", ascending=False)
