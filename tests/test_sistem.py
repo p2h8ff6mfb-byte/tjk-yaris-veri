@@ -316,6 +316,25 @@ class SistemTests(unittest.TestCase):
         d = pd.DataFrame(dict(hip="izmir", kosu=3, no=[9, 2, 5], etiket=["", "DEĞER", ""]))
         self.assertEqual(dusen_etiketler(eski, d), [["SÜRPRİZ"], ["BOMBA"], []])
 
+    def test_bos_gunler_doldurulur(self):
+        import os
+        import tempfile
+        import pandas as pd
+        from sistem.eski import bosluk_doldur
+        A = pd.DataFrame({"tarih": ["2026-09-30", "2026-10-22"], "hip": "izmir", "kosu": 1, "at": ["X (USA)", "Y"], "no": 1, "order": 1.0, "ganyan": 2.0, "derece": 80.0, "kilo": 56.0, "hp": 40.0,
+                          "kgs": 9.0, "start": 1.0, "dist": 1200.0, "agf": 30.0, "baba": "B (GB)", "eq": "KG", "ant": "Z", "sahip": "S", "jok": "J", "yas": "3y d e", "ekuri": 0.0})
+        k = {"tarih": ["2026-10-05", "2026-10-22"], "kosu": 1, "no": 1}
+        with tempfile.TemporaryDirectory() as t:
+            for d in ("data/temiz", "data/program", "g"):
+                os.makedirs(f"{t}/{d}")
+            pd.DataFrame({**k, "hipodrom": "izmir", "sira": 3, "jokey": "J", "apranti": False, "kilo": 57, "derece_sn": 81.0, "kosmadi": False, "ganyan": 4.0, "hnd": 0}).to_csv(f"{t}/data/temiz/2026-10.csv.gz", index=False)
+            pd.DataFrame({**k, "hipodrom": "izmir", "yas_ham": "3y d e", "baba": "B", "sahip": "S", "antrenor": "Z", "st": 2, "kgs": 11}).to_csv(f"{t}/data/program/2026-10.csv.gz", index=False)
+            pd.DataFrame({**k, "hip": "izmir", "at": "X", "dist": 1400, "pist": "Kum", "grp": "3", "tip": "Maiden", "eq": "SK", "anne": "A", "agf": 12.0}).to_csv(f"{t}/g/ek-2026-10.csv.gz", index=False)
+            R = bosluk_doldur(A, t, f"{t}/g")
+        self.assertEqual(R.tarih.tolist(), ["2026-09-30", "2026-10-05", "2026-10-22"])       # var olan güne dokunulmaz, tarih sırası korunur
+        self.assertEqual((R["at"][1], R.order[1], R["eq"][1], R.dist[1]), ("X (USA)", 3, "SK", 1400))
+        self.assertTrue(pd.isna(R.hp[1]))
+
     def test_deger_kuponu(self):
         import gzip
         import json

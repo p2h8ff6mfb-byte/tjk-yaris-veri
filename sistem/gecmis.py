@@ -57,8 +57,8 @@ def build_history(src: str, eski: str | None = None) -> pd.DataFrame:
         A=A.merge(P,on=['tarih','hip','kosu','no'],how='left');A['ant_guncel']=A.ant
         son=A.tarih>='2026-11-01';A['ant']=A.ant_p.where(A.ant_p.notna(),A.ant.where(son));A['sahip']=A.sahip_p.where(A.sahip_p.notna(),A.sahip.where(son));A=A.drop(columns=['ant_p','sahip_p'])
     if eski:
-        from .eski import ekle
-        A=ekle(A,eski)
+        from .eski import bosluk_doldur, ekle
+        A=ekle(bosluk_doldur(A,src,eski),eski)
     A['rid']=A.tarih+'|'+A.hip+'|'+A.kosu.astype(int).astype(str)
     V=[]
     for f in glob.glob(S+'/video_seyir/20*.json'):

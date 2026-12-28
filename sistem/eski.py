@@ -100,3 +100,38 @@ def ekle(A, klasor):
         m = A.dropna(subset=[h, anahtar]).drop_duplicates(anahtar, keep="last").set_index(anahtar)[h]
         A[h] = A[h].where(A[h].notna(), A[anahtar].map(m))
     return A
+
+
+def bosluk_doldur(A, src, klasor):
+    """Ana kaynakta hiç olmayan günler (1-21 Ekim 2026, 378 koşu; 28 Aralık'ta fark edildi).
+
+    Sonuç, kilo, derece, ganyan tjk-sistem data/temiz'den; baba, sahip, antrenör, kulvar data/program'dan;
+    mesafe, pist, sınıf, takı, anne, AGF bu deponun yaristayiz arşivinden (data/gecmis/ek-AAAA-AA.csv.gz)."""
+    k = ["tarih", "hip", "kosu", "no"]
+    for f in sorted(glob.glob(os.path.join(klasor, "ek-*.csv.gz"))):
+        ay = os.path.basename(f)[3:10]
+        T, P = (os.path.join(src, "data", d, ay + ".csv.gz") for d in ("temiz", "program"))
+        if not (os.path.exists(T) and os.path.exists(P)):
+            continue
+        E = pd.read_csv(f)
+        E = E[~E.tarih.isin(A.tarih.unique())]
+        T = pd.read_csv(T).rename(columns={"hipodrom": "hip", "sira": "order", "jokey": "jok", "derece_sn": "derece", "hnd": "hp", "apranti": "apr"})
+        P = pd.read_csv(P).rename(columns={"hipodrom": "hip", "antrenor": "ant", "st": "start", "yas_ham": "yas"})
+        Y = E.merge(T[~T.kosmadi.astype(bool)][k + ["order", "jok", "apr", "kilo", "derece", "ganyan", "hp"]], on=k)
+        Y = Y.merge(P[k + ["yas", "baba", "sahip", "ant", "start", "kgs"]].drop_duplicates(k), on=k, how="left")
+        if not len(Y):
+            continue
+        for c in ("at", "baba"):
+            m = A[c].dropna().astype(str).drop_duplicates(keep="last")
+            m = dict(zip(m.map(sade), m))
+            Y[c] = Y[c].map(lambda v: m.get(sade(v), v) if isinstance(v, str) else v)
+        Y["ekuri"], Y["ant_guncel"], Y["eq"] = 0.0, Y.ant, Y["eq"].fillna("")
+        for c in ("yet", "anneba", "bababa", "dogum", "cins"):
+            if c in A:
+                Y[c] = Y["at"].map(A.dropna(subset=[c]).drop_duplicates("at", keep="last").set_index("at")[c])
+        for c in ("order", "ganyan", "derece", "kilo", "hp", "kgs", "start", "dist", "agf"):
+            Y[c] = pd.to_numeric(Y[c], errors="coerce")
+        Y["hp"] = Y.hp.where(Y.hp > 0)
+        A = pd.concat([A, Y[[c for c in Y if c in A]]], ignore_index=True).sort_values("tarih", kind="stable", ignore_index=True)
+        print("boş günler dolduruldu:", ay, Y.groupby(["tarih", "hip"]).kosu.nunique().sum(), "koşu")
+    return A
