@@ -83,6 +83,10 @@ def main():
     metin, zaman = " ".join([ozet(olcum_yolu), ikili_ozet(ikili_yolu), kupon_ozet(kupon_yolu)]), simdi.strftime("%d.%m.%Y %H:%M")
     hist = build_history(a.src, os.path.join(a.veri, "gecmis"))
     print("geçmiş:", len(hist), "at kaydı,", hist.rid.nunique(), "koşu,", hist.tarih.min(), "->", hist.tarih.max())
+    son120 = pd.date_range(end=hist.tarih.max(), periods=120).strftime("%Y-%m-%d")
+    bos = [g for g in son120 if g not in set(hist.tarih)]
+    if bos:      # 1-21 Ekim 2026 iki ay fark edilmedi; bir daha sessiz kalmasın
+        print("UYARI: geçmişte hiç koşusu olmayan günler:", ", ".join(bos))
     programlar = load_programs(sayfalar)
     bitmis = set() if a.gun else {d for d, _ in sonuclar(sayfalar) if d < bugun}
     tarihler = {a.gun} if a.gun else {d for d, _ in programlar if d >= bugun and d not in bitmis}
