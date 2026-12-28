@@ -1,4 +1,2 @@
-gün sayfalarında at bağlantısı: 162
-koşmaz: 2026-12-27 izmir 4 4 GALA
-koşmaz: 2026-12-27 izmir 6 6 CANVELO
-{"gun": "2026-12-27", "koşacak at": 162, "sayfası bilinen": 162, "çekilen": 0, "eklenen idman": 0, "en yeni": "2026-12-20", "hatalar": []}
+gün sayfalarında at bağlantısı: 96
+{"gun": "2026-12-28", "koşacak at": 193, "sayfası bilinen": 128, "çekilen": 128, "eklenen idman": 0, "en yeni": "2026-12-20", "hatalar": []}
