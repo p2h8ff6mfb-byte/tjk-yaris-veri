@@ -66,7 +66,7 @@ Collecting tzdata (from python-dateutil>=2.9.0->pandas)
 Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
 Downloading psycopg-3.3.11-py3-none-any.whl (229 kB)
 Downloading psycopg_binary-3.3.11-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 76.9 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 52.5 MB/s  0:00:00
 Downloading pypdf-6.21.4-py3-none-any.whl (410 kB)
 Downloading python_dotenv-1.2.5-py3-none-any.whl (25 kB)
 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
@@ -74,24 +74,24 @@ Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_2
 Downloading idna-3.22-py3-none-any.whl (70 kB)
 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
 Downloading pandas-3.1.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 109.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 124.1 MB/s  0:00:00
 Downloading numpy-2.6.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.4 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.4/16.4 MB 159.6 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.4/16.4 MB 118.9 MB/s  0:00:00
 Downloading scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 132.6 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 124.3 MB/s  0:00:00
 Downloading lightgbm-4.7.0-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.5 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 89.9 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 151.9 MB/s  0:00:00
 Downloading jax-0.12.2-py3-none-any.whl (3.7 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 162.0 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 95.4 MB/s  0:00:00
 Downloading jaxlib-0.12.2-cp313-cp313-manylinux_2_27_x86_64.whl (83.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 83.3/83.3 MB 95.0 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 83.3/83.3 MB 100.0 MB/s  0:00:00
 Downloading optax-0.2.9-py3-none-any.whl (416 kB)
 Downloading playwright-1.66.1-py3-none-manylinux1_x86_64.whl (54.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 54.8/54.8 MB 128.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 54.8/54.8 MB 139.1 MB/s  0:00:00
 Downloading greenlet-3.5.6-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (623 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 623.8/623.8 kB 134.6 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 623.8/623.8 kB 67.0 MB/s  0:00:00
 Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 164.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 83.2 MB/s  0:00:00
 Downloading absl_py-2.5.1-py3-none-any.whl (137 kB)
 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
 Downloading ml_dtypes-0.7.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (463 kB)
@@ -104,8 +104,8 @@ Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
 Building wheels for collected packages: tjk-yaris-veri
   Building editable for tjk-yaris-veri (pyproject.toml): started
   Building editable for tjk-yaris-veri (pyproject.toml): finished with status 'done'
-  Created wheel for tjk-yaris-veri: filename=tjk_yaris_veri-0.2.0-0.editable-py3-none-any.whl size=1654 sha256=3e2e1aa5b5253dfcb3ade74fea01c54ae8977e26a1182a8bba2f521ec49d3de5
-  Stored in directory: /tmp/pip-ephem-wheel-cache-w_vjahx6/wheels/2a/c8/7c/e38aa9ec251657a66a10338c1406f5621093c53bc28c671c75
+  Created wheel for tjk-yaris-veri: filename=tjk_yaris_veri-0.2.0-0.editable-py3-none-any.whl size=1654 sha256=d2692bb7e0540b1f7d3858213660bb45a6d8e06a959a82540980d22d296daa5b
+  Stored in directory: /tmp/pip-ephem-wheel-cache-28gm8bhb/wheels/2a/c8/7c/e38aa9ec251657a66a10338c1406f5621093c53bc28c671c75
 Successfully built tjk-yaris-veri
 Installing collected packages: urllib3, tzdata, typing-extensions, soupsieve, python-dotenv, pypdf, psycopg-binary, psycopg, pillow, opt_einsum, numpy, narwhals, idna, greenlet, charset_normalizer, certifi, absl-py, scipy, requests, python-dateutil, playwright, ml_dtypes, beautifulsoup4, tjk-yaris-veri, pandas, lightgbm, jaxlib, jax, optax
 
@@ -122,10 +122,10 @@ hava: 910 satır, son gün 2026-12-30
 Cloning into '_src'...
 2026-12-27.json.gz
 2026-12-28.json.gz
-ölçülen yeni gün-hipodrom: 2
+ölçülen yeni gün-hipodrom: 0
 boş günler dolduruldu: 2026-10 378 koşu
 geçmiş: 310023 at kaydı, 32006 koşu, 2022-01-01 -> 2026-12-28
-model: yeniden eğitiliyor
+model: saklanan kullanılıyor
 sabit oranlı koşu: 0 / 18
 iki günlük yağış (mm): {('2026-12-29', 'adana'): 24.3, ('2026-12-29', 'antalya'): 5.7}
 etken çarpanları: {'Hız / derece': 0.98, 'Form (son koşular)': 1.15, 'Güç puanı (Elo)': 1.02, 'Aynı rakiplerle geçmiş': 0.82, 'Şehir uyumu': 1.02, 'Zemin + mesafe uyumu': 1.05, 'Kulvar': 1.2, 'Jokey': 1.19, 'Jokey + at': 1.06, 'Antrenör': 0.94, 'Kilo': 1.02, 'Handikap puanı / sınıf': 1.07, 'Takı': 0.82, 'Orijin': 1.06, 'Sahip': 1.14, 'Dinlenme / sıklık': 1.08, 'Yaş / cinsiyet': 0.99, 'Koşu stili (video)': 1.26, 'Galop': 0.96}
