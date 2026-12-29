@@ -335,6 +335,29 @@ class SistemTests(unittest.TestCase):
         self.assertEqual((R["at"][1], R.order[1], R["eq"][1], R.dist[1]), ("X (USA)", 3, "SK", 1400))
         self.assertTrue(pd.isna(R.hp[1]))
 
+    def test_firsat(self):
+        import json
+        import os
+        import tempfile
+        import pandas as pd
+        from sistem.firsat import firsat_olc, firsat_ozet, uygula
+        d = pd.DataFrame(dict(hip="izmir", kosu=1, no=[1, 2, 3, 4], qb=[.40, .20, .05, .35], sabit=[2.5, 6.0, 40.0, 3.2], sabitli=True, dakika=200.0))
+        r = uygula(d, {}, "11:15")
+        self.assertEqual([bool(x) for x in r], [False, True, False, True])        # 1: 1,00 · 3: şans %10'un altında
+        eski = {"izmir": {"1": {"atlar": [{"no": 2, "firsat": r[1]}]}}}
+        y = uygula(d.assign(sabit=2.0), eski, "13:00")
+        self.assertEqual((y[1]["oran"], y[1]["saat"], y[3]), (6.0, "11:15", None))        # ilk oran korunur
+        self.assertEqual(uygula(d.assign(dakika=-5.0), {}, "18:00"), [None] * 4)
+        self.assertEqual(uygula(d.assign(sabitli=False), {}, "09:00"), [None] * 4)
+        with tempfile.TemporaryDirectory() as k:
+            os.makedirs(k + "/t")
+            json.dump({"2026-12-30": {"izmir": {"1": {"atlar": [{"no": n, "at": "A", **({"firsat": f} if f else {})} for n, f in zip(d.no, r)]}}}}, open(k + "/t/2026-12-30.json", "w"))
+            biten = {("2026-12-30", "izmir"): pd.DataFrame(dict(kosu=[1, 1, 1], no=[1, 2, 3], order=[2.0, 1.0, 3.0]))}      # 4 koşmadı: sayılmaz
+            firsat_olc(k + "/t", biten, k + "/o.jsonl")
+            y = [json.loads(q) for q in open(k + "/o.jsonl", encoding="utf-8")]
+            self.assertEqual([(q["no"], q["donus"]) for q in y], [(2, 6.0)])
+            self.assertIn("1 attan 1 tanesi", firsat_ozet(k + "/o.jsonl"))
+
     def test_deger_kuponu(self):
         import gzip
         import json

@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from .bugun import kaydet_json, load_programs, tahmin_uret
+from .firsat import firsat_olc, firsat_ozet, uygula
 from .gecmis import build_history
 from .ikili import ikili_olc, ikili_ozet
 from .kupon import kupon_olc, kupon_ozet
@@ -87,6 +88,9 @@ def main():
     bos = [g for g in son120 if g not in set(hist.tarih)]
     if bos:      # 1-21 Ekim 2026 iki ay fark edilmedi; bir daha sessiz kalmasın
         print("UYARI: geçmişte hiç koşusu olmayan günler:", ", ".join(bos))
+    firsat_yolu = os.path.join(a.veri, "firsat-olcum.jsonl")
+    firsat_olc(klasor, dict(list(hist[hist.tarih >= "2026-12-29"].groupby(["tarih", "hip"]))), firsat_yolu)
+    metin = f"{metin} {firsat_ozet(firsat_yolu)}".strip()
     programlar = load_programs(sayfalar)
     bitmis = set() if a.gun else {d for d, _ in sonuclar(sayfalar) if d < bugun}
     tarihler = {a.gun} if a.gun else {d for d, _ in programlar if d >= bugun and d not in bitmis}
@@ -109,9 +113,10 @@ def main():
     print("etki payları:", {k: round(v, 1) for k, v in sorted(mk.pay.items(), key=lambda x: -x[1])})
     d = zenginlestir(d, P, gec, a.src)
     oku = lambda t: json.load(open(os.path.join(klasor, f"{t}.json"), encoding="utf-8")).get(t, {}) if os.path.exists(os.path.join(klasor, f"{t}.json")) else {}
-    d["onceki"] = [[] for _ in range(len(d))]
+    d["onceki"], d["firsat"] = [[] for _ in range(len(d))], None
     for tarih in d.tarih.unique():
         m = d.tarih == tarih
+        d.loc[m, "firsat"] = pd.Series(uygula(d[m], oku(tarih), simdi.strftime("%H:%M")), index=d.index[m], dtype=object)
         d.loc[m, "onceki"] = pd.Series(dusen_etiketler(oku(tarih), d[m]), index=d.index[m], dtype=object)
     resimler = set()
     for tarih in sorted(d.tarih.unique()):

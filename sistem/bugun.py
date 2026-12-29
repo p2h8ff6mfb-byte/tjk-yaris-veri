@@ -190,6 +190,7 @@ def kaydet_json(d: pd.DataFrame, yol: str, P=None):
                        "model": yv(r.q), "piyasa": yv(r.pm), "birlesik": yv(r.qb),
                        **({"etiket": r.etiket} if getattr(r, "etiket", "") else {}),
                        **({"gunun": int(r.gunun)} if getattr(r, "gunun", 0) else {}),
+                       **({"firsat": r.firsat} if isinstance(getattr(r, "firsat", None), dict) else {}),
                        **({"onceki": list(r.onceki)} if len(getattr(r, "onceki", [])) else {}),
                        **({"etken": {k: int(v) for k, v in P.loc[i].items()}} if P is not None else {})}
                       for i, r in zip(g.index, g.itertuples())]}

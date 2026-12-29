@@ -13,7 +13,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '0 5 * * *'      # 08:00 İstanbul
-    - cron: '35 8 * * *'     # 11:35 sabit oranlar açılmış olur
+    - cron: '12 8 * * *'     # 11:12 sabit oranlar açılır açılmaz: FIRSAT
+    - cron: '42 8 * * *'     # 11:42
     - cron: '30 9 * * *'     # 12:30
     - cron: '7,37 10-18 * * *'   # 13:07-21:37 İstanbul, yarım saatte bir: oranlar yarışa yakın değişiyor
     - cron: '30 21 * * *'    # 00:30 (sonuç ölçümü)
@@ -84,7 +85,7 @@ jobs:
           git checkout -- data/yaristayiz-pages.jsonl || true   # the fresh crawl is only a local input; the yaristayiz workflow owns this file
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in TABLO.md data/hava.csv data/tahmin data/olcum.jsonl data/ikili-olcum.jsonl data/kupon-olcum.jsonl data/sistem-son-log.txt; do [ -e "$f" ] && git add --sparse "$f"; done; true
+          for f in TABLO.md data/hava.csv data/tahmin data/olcum.jsonl data/ikili-olcum.jsonl data/kupon-olcum.jsonl data/firsat-olcum.jsonl data/sistem-son-log.txt; do [ -e "$f" ] && git add --sparse "$f"; done; true
           if ! git diff --cached --quiet; then
             git commit -m "Update predictions and table [skip ci]"
             git checkout -- . || true        # leftovers of the local crawl must never block the rebase
