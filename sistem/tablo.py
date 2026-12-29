@@ -8,7 +8,7 @@ import pandas as pd
 
 from .apranti import ad_yaz, apranti_notlari
 from .idman import galop_oku
-from .kupon import deger_kuponlari, kac_at
+from .kupon import IYI, deger_kuponlari, kac_at
 from .surpriz import SURPRIZ_EN_AZ, gunun_surprizleri
 from .kilo_taki import kilo_notu, kilo_sn, saglamlik, taki_gecmisi, taki_notu
 from .ozellik_ek import jokey_eslesir
@@ -220,7 +220,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil; soluk yazı 35 günden eski. Galop kaynağında eksik günler var, az galop her zaman az çalışma demek değildir. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
          "<b>★</b> modelin 1. seçimi ama piyasanın favorisi değil ve DEĞER ya da SÜRPRİZ; geçmişte dörtte biri kazandı, piyasa altıda bir bekliyordu. "
          "<b>Günün sürprizleri:</b> bütün koşulardan en iyi 5 sürpriz adayı; geçmişte 8 attan 1'i kazandı, günlerin yarısında en az biri tuttu. "
-         "<b>Değer çiftesi:</b> bu koşu ve sonraki; halkın AGF'de az değer verdiği atlardan 4 kombinasyon, geçmişte 10'da 3'ü tuttu. Özetteki yüzdeler oran geldiyse birleşik, gelmediyse model. <b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
+         "<b>Değer çiftesi:</b> bu koşu ve sonraki; 4 kombinasyon, yalnız tutma ihtimali en az %20 olanlar yazılır. Özetteki yüzdeler oran geldiyse birleşik, gelmediyse model. <b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
          "Koyu etiketler: <b>BANKO</b> iki listede de 1., model en az %55 ve birleşik en az %65 (geçmişte 10'da 7'si kazandı, 3'ü kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %8 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     gs = d[(d.tarih == tarih) & (d.gunun > 0)].sort_values("gunun")
@@ -237,9 +237,9 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
     dk = deger_kuponlari(x)
     for k in dk:
         if k["tur"] != "ÇİFTE":
-            s.append(f"<tr><td><b>Değer altılısı</b></td><td colspan='3'><b>{k['ilk']}-{k['ilk'] + 5}. koşu:</b> {' / '.join(','.join(map(str, a)) for a in k['ayak'])} ({k['n']} kombinasyon, tutma ihtimali {yuzde(k['sans'])})</td></tr>")
+            s.append(f"<tr><td><b>Değer altılısı</b> (kanıtlanmadı)</td><td colspan='3'><b>{k['ilk']}-{k['ilk'] + 5}. koşu:</b> {' / '.join(','.join(map(str, a)) for a in k['ayak'])} ({k['n']} kombinasyon, tutma ihtimali {yuzde(k['sans'])})</td></tr>")
     cifte = {k["ilk"]: k for k in dk if k["tur"] == "ÇİFTE"}
-    iyi = sorted((k for k in cifte.values() if k["deger"] >= 1.1), key=lambda k: -k["deger"])[:3]
+    iyi = sorted((k for k in cifte.values() if k["sans"] >= IYI[0] and k["deger"] >= IYI[1]), key=lambda k: -k["deger"])[:3]
     if iyi:
         s.append("<tr><td><b>En iyi çifteler</b></td><td colspan='3'>" + " · ".join(f"<b>{k['ilk']}+{k['ilk'] + 1}. koşu:</b> {' / '.join(','.join(map(str, a)) for a in k['ayak'])} (tutma {yuzde(k['sans'])})" for k in iyi) + "</td></tr>")
     s.append("</table></div></div>")

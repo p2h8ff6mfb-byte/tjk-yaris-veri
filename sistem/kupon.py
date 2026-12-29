@@ -64,7 +64,12 @@ def kuponlar(x):
 # Altılı (1.395 kupon, 300 kombinasyona kadar, üs 1,5): %9 tuttu, en uzun boş dizi 57. En büyük %3 ödeme kırpılarak hesaplandı.
 # Beklenen dönüşe göre beşte birlik dilimler (0,92 / 1,12 / 1,30 / 1,56 / 2,27) gerçekte 0,96 / 1,17 / 1,31 / 1,53 / 1,45 döndü.
 HAVUZ = {"ÇİFTE": .75, "6'LI GANYAN": .55}        # ödemenin AGF çarpımına oranı (ortanca)
-CIFTE_US, CIFTE_BUTCE, ALTILI_US, ALTILI_BUTCE = 2.0, 4, 1.5, 300
+# 29 Aralık: üs 2 sabit oranla birlikte çok uzak atlara kayıyordu (tutma ihtimali %3-10 olan kuponlar; canlıda 28-29 Aralık'ta 30'da 1). Üs 1'e indirildi ve
+# taban kondu. Üs 1, ihtimal >= %30, değer >= 1,2, şehir başına en çok 3: 799 kupon, %39 tuttu, dönüş 1,24; yarıştan 10 dk önceki bilgiyle 158 kupon, %39, 1,90.
+# Altılı yarıştan önceki bilgiyle kanıtlanmadı (205 kupon, dönüş 0,34-0,47): üs 0,5 ve en az %10 ihtimal.
+CIFTE_US, CIFTE_BUTCE, ALTILI_US, ALTILI_BUTCE = 1.0, 4, .5, 300
+EN_AZ = {"ÇİFTE": (.20, 1.0), "6'LI GANYAN": (.10, 1.0)}      # (tutma ihtimali, beklenen dönüş)
+IYI = (.30, 1.2)
 
 
 def _deger_ayak(g, us):
@@ -90,6 +95,8 @@ def deger_kuponlari(x):
         n = ayaklar([a[0] for a in A], butce)
         r.append({"tur": tur, "ilk": legs[0], "ayak": [sorted(a[1][:m]) for a, m in zip(A, n)], "n": int(np.prod(n)), "sans": round(float(np.prod([sum(a[2][:m]) for a, m in zip(A, n)])), 4),
                   "deger": round(float(HAVUZ[tur] * np.prod([np.mean(a[3][:m]) for a, m in zip(A, n)])), 2)})      # 1 TL'nin beklenen dönüşü
+        if r[-1]["sans"] < EN_AZ[tur][0] or r[-1]["deger"] < EN_AZ[tur][1]:
+            r.pop()
     ks = sorted(gr)
     for k in ks[:-1]:
         ekle("ÇİFTE", [k, k + 1], CIFTE_US, CIFTE_BUTCE)

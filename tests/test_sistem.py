@@ -346,11 +346,11 @@ class SistemTests(unittest.TestCase):
         r = deger_kuponlari(x)
         c = [k for k in r if k["tur"] == "ÇİFTE"]
         self.assertEqual(len(c), 6)
-        self.assertTrue(all(k["n"] <= 4 and 2 in k["ayak"][0] and 1 not in k["ayak"][0] for k in c))     # 2 no: %30 şans, AGF %10
+        self.assertTrue(all(k["n"] <= 4 and 2 in k["ayak"][0] and k["sans"] >= .2 for k in c))     # 2 no: %30 şans, AGF %10
         self.assertEqual([k["ilk"] for k in r if k["tur"] != "ÇİFTE"], [1, 2])
         self.assertEqual([k["ilk"] for k in deger_kuponlari(x.assign(dakika=x.dakika - 40)) if k["tur"] != "ÇİFTE"], [2])     # başlamış kupon yok
         self.assertTrue(all(k["deger"] > 1 for k in r))
-        self.assertAlmostEqual(deger_kuponlari(x.assign(agf=x.qb))[0]["deger"], .75)       # AGF ile aynı düşünüyorsak kesinti kalır
+        self.assertEqual(deger_kuponlari(x.assign(agf=x.qb)), [])       # AGF ile aynı düşünüyorsak yalnız kesinti kalır, kupon yazılmaz
         self.assertEqual(deger_kuponlari(x.assign(agf=float("nan"))), [])
         with tempfile.TemporaryDirectory() as k:
             os.makedirs(k + "/data/odeme"); os.makedirs(k + "/t")
