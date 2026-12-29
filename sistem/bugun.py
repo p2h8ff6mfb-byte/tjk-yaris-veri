@@ -140,6 +140,7 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
     t = programi_tamamla(pd.concat(parca, ignore_index=True), hist)
     t["rid"] = t.tarih + "|" + t.hip + "|" + t.kosu.astype(str)
     t["pm"] = t.groupby("rid", group_keys=False)[["dakika", "agf"]].apply(market)
+    t["pa"] = t.pm          # yalnız AGF payı: GANYAN-PLASE kuralı bununla ölçüldü
     # yaristayiz'in "ganyan"ı da sabit ihtimalli oran (27 Aralık: 379 atta %98 aynı); sayfa yeniyse o, eksikse tjk-sistem kaydı
     canli = pd.to_numeric(t.ganyan_canli, errors="coerce")
     t["sabit"] = canli.where((canli > 1.01).groupby(t.rid).transform("all")).fillna(sabit.ekle(t, sabit.oku(src, sorted(t.tarih.unique()))))
@@ -152,7 +153,7 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
             t.loc[g.index, "pm"], t.loc[g.index, "sabitli"] = v, True
     print("sabit oranlı koşu:", t[t.sabitli].rid.nunique(), "/", t.rid.nunique())
     t["ganyan"], t["order"] = 2.0, np.nan
-    for c in ["no", "start", "kilo", "hp", "kgs", "dist", "agf", "ganyan_canli", "pm", "order"]:
+    for c in ["no", "start", "kilo", "hp", "kgs", "dist", "agf", "ganyan_canli", "pm", "pa", "order"]:
         t[c] = pd.to_numeric(t[c], errors="coerce").astype(float)
     hv = hava_tablo(src + "/data")          # bugünün yağışı (tahmin) + dünkü
     if hv is not None:
@@ -167,10 +168,12 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
     d = mk.puan(d)
     s, l = model.grup(d.rid)
     d["q"] = model.sm(d.xg.values * mk.olcek, s, l)
-    d["qb"] = np.nan
+    d["qb"], d["qa"] = np.nan, np.nan
     for rid, g in d.groupby("rid"):
         if g.pm.notna().all() and (g.pm > 0).all():
             d.loc[g.index, "qb"] = duzelt(g, model.birlesik(g, np.log(g.pm / g.pm.sum()), mk.b_agf))
+        if g.pa.notna().all() and (g.pa > 0).all():
+            d.loc[g.index, "qa"] = model.birlesik(g, np.log(g.pa / g.pa.sum()), mk.b_agf)
     P, K = mk.alt_puan(d)
     return d, P, K, gec, mk
 
@@ -194,6 +197,7 @@ def kaydet_json(d: pd.DataFrame, yol: str, P=None):
                        **({"gunun": int(r.gunun)} if getattr(r, "gunun", 0) else {}),
                        **({"firsat": r.firsat} if isinstance(getattr(r, "firsat", None), dict) else {}),
                        **({"yer": r.yer} if isinstance(getattr(r, "yer", None), dict) else {}),
+                       **({"gp": r.gp} if isinstance(getattr(r, "gp", None), dict) else {}),
                        **({"onceki": list(r.onceki)} if len(getattr(r, "onceki", [])) else {}),
                        **({"etken": {k: int(v) for k, v in P.loc[i].items()}} if P is not None else {})}
                       for i, r in zip(g.index, g.itertuples())]}

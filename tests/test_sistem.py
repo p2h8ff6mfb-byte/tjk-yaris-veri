@@ -383,6 +383,32 @@ class SistemTests(unittest.TestCase):
             self.assertEqual(json.loads(open(k + "/o.jsonl", encoding="utf-8").read())["donus"], 2.5)
             self.assertIn("SAĞLAM FIRSAT", firsat_ozet(k + "/o.jsonl"))
 
+    def test_ganyan_plase(self):
+        import gzip
+        import json
+        import os
+        import tempfile
+        import pandas as pd
+        from sistem.firsat import gp_olc, gp_ozet, gp_uygula
+        d = pd.DataFrame(dict(hip="izmir", kosu=1, no=range(1, 8), qa=[.40, .20, .09, .15, .08, .05, .03], pa=[.40, .10, .02, .11, .17, .1, .1], dakika=60.0))
+        r = gp_uygula(d, {}, "13:00")
+        self.assertEqual([bool(x) for x in r], [False, True] + [False] * 5)
+        self.assertEqual(r[1]["plase"], 1)
+        eski = {"izmir": {"1": {"atlar": [{"no": 2, "gp": r[1]}]}}}
+        self.assertEqual(gp_uygula(d.assign(dakika=-3.0, qa=.01), eski, "14:05")[1]["saat"], "13:00")
+        self.assertIsNone(gp_uygula(d.assign(pa=float("nan")), eski, "13:30")[1])
+        with tempfile.TemporaryDirectory() as k:
+            os.makedirs(k + "/t")
+            os.makedirs(k + "/data/odeme")
+            json.dump({"2026-12-30": {"izmir": {"1": {"atlar": [{"no": 2, "at": "A", "gp": r[1]}]}}}}, open(k + "/t/2026-12-30.json", "w"))
+            with gzip.open(k + "/data/odeme/2026-12.csv.gz", "wt", encoding="utf-8") as s:
+                s.write("tarih,hipodrom,kosu,tur,seq,kombo,tutar\n2026-12-30,izmir,1,GANYAN,0,1,2.5\n2026-12-30,izmir,1,PLASE,0,1,1.2\n2026-12-30,izmir,1,PLASE,1,2,3.4\n")
+            biten = {("2026-12-30", "izmir"): pd.DataFrame(dict(kosu=1, no=[1, 2], order=[1.0, 2.0]))}
+            gp_olc(k + "/t", k, biten, k + "/o.jsonl")
+            y = json.loads(open(k + "/o.jsonl", encoding="utf-8").read())
+            self.assertEqual((y["ganyan"], y["plase"]), (0.0, 3.4))
+            self.assertIn("plase 1 attan 1 tuttu, 100 TL'ye 340 TL", gp_ozet(k + "/o.jsonl"))
+
     def test_deger_kuponu(self):
         import gzip
         import json

@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from .bugun import kaydet_json, load_programs, tahmin_uret
-from .firsat import firsat_olc, firsat_ozet, uygula, yer_uygula
+from .firsat import firsat_olc, firsat_ozet, gp_olc, gp_ozet, gp_uygula, uygula, yer_uygula
 from .gecmis import build_history
 from .ikili import ikili_olc, ikili_ozet
 from .kupon import kupon_olc, kupon_ozet
@@ -89,8 +89,11 @@ def main():
     if bos:      # 1-21 Ekim 2026 iki ay fark edilmedi; bir daha sessiz kalmasın
         print("UYARI: geçmişte hiç koşusu olmayan günler:", ", ".join(bos))
     firsat_yolu = os.path.join(a.veri, "firsat-olcum.jsonl")
-    firsat_olc(klasor, dict(list(hist[hist.tarih >= "2026-12-29"].groupby(["tarih", "hip"]))), firsat_yolu)
-    metin = f"{metin} {firsat_ozet(firsat_yolu)}".strip()
+    biten = dict(list(hist[hist.tarih >= "2026-12-29"].groupby(["tarih", "hip"])))
+    firsat_olc(klasor, biten, firsat_yolu)
+    gp_yolu = os.path.join(a.veri, "gp-olcum.jsonl")
+    gp_olc(klasor, a.src, biten, gp_yolu)
+    metin = " ".join(f"{metin} {gp_ozet(gp_yolu)} {firsat_ozet(firsat_yolu)}".split())
     programlar = load_programs(sayfalar)
     bitmis = set() if a.gun else {d for d, _ in sonuclar(sayfalar) if d < bugun}
     tarihler = {a.gun} if a.gun else {d for d, _ in programlar if d >= bugun and d not in bitmis}
@@ -113,10 +116,11 @@ def main():
     print("etki payları:", {k: round(v, 1) for k, v in sorted(mk.pay.items(), key=lambda x: -x[1])})
     d = zenginlestir(d, P, gec, a.src)
     oku = lambda t: json.load(open(os.path.join(klasor, f"{t}.json"), encoding="utf-8")).get(t, {}) if os.path.exists(os.path.join(klasor, f"{t}.json")) else {}
-    d["onceki"], d["firsat"], d["yer"] = [[] for _ in range(len(d))], None, None
+    d["onceki"], d["firsat"], d["yer"], d["gp"] = [[] for _ in range(len(d))], None, None, None
     for tarih in d.tarih.unique():
         m = d.tarih == tarih
         d.loc[m, "firsat"] = pd.Series(uygula(d[m], oku(tarih), simdi.strftime("%H:%M")), index=d.index[m], dtype=object)
+        d.loc[m, "gp"] = pd.Series(gp_uygula(d[m], oku(tarih), simdi.strftime("%H:%M")), index=d.index[m], dtype=object)
         d.loc[m, "yer"] = pd.Series(yer_uygula(d[m], oku(tarih), simdi.strftime("%H:%M")), index=d.index[m], dtype=object)
         d.loc[m, "onceki"] = pd.Series(dusen_etiketler(oku(tarih), d[m]), index=d.index[m], dtype=object)
     resimler = set()

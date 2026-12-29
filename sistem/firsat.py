@@ -11,6 +11,7 @@ import json
 import os
 
 import numpy as np
+import pandas as pd
 
 SANS, DEGER, EN_GEC_DK = .10, 1.10, 5
 
@@ -66,6 +67,69 @@ def yer_uygula(sub, eski: dict, saat: str) -> list:
                 _, t, o, q = max(aday)
                 r[i] = {"tur": t, "oran": round(float(o), 2), "saat": saat, "sans": round(float(q), 4), "dk": round(float(x.dakika))}
     return list(r.values())
+
+
+# GANYAN-PLASE: TJK'nın kendi ganyan ve plase havuzu, yalnız AGF'ye göre. Kural: şans >= %10 ve şans, AGF payının 1,1/0,72 katından fazla.
+# Resmî ödemelerle, her dönem yalnız öncesiyle eğitilen modelle, Ocak 2025 - Aralık 2026: ganyan 4.397 at 100 TL'ye 120 (%90 aralık 113-127),
+# plase 2.724 at 131 (122-143; en büyük 10 ödeme çıkınca 119); ikisi de 8 çeyreğin 8'inde 100'ün üstünde. Karıştırılmış model: ganyan 72, plase 84.
+# Eylül sonuna kadar eğitilmiş modelle 24 Ekim - 28 Aralık: ganyan 112 (85-138), plase 122 (88-161). AGF'nin 1 saat önceki haliyle sonuç bozulmadı.
+GP_SANS, GP_DEGER, GP_PAY, PLASE_AT = .10, 1.10, .72, 7
+
+
+def gp_uygula(sub, eski: dict, saat: str) -> list:
+    """Her at için {sans, agf, saat, dk, plase} ya da None. Her güncellemede yeniden hesaplanır; koşu başlayınca son hali kalır."""
+    n = sub.groupby(["hip", "kosu"]).no.transform("size")
+    r = []
+    for x, k in zip(sub.itertuples(), n):
+        if x.dakika <= EN_GEC_DK:
+            r.append(next((a.get("gp") for a in eski.get(x.hip, {}).get(str(x.kosu), {}).get("atlar", []) if a["no"] == int(x.no)), None))
+        elif x.qa == x.qa and x.pa == x.pa and x.qa >= GP_SANS and x.qa * GP_PAY / x.pa > GP_DEGER:
+            r.append({"sans": round(float(x.qa), 4), "agf": round(float(x.pa), 4), "saat": saat, "dk": round(float(x.dakika)), "plase": int(k >= PLASE_AT)})
+        else:
+            r.append(None)
+    return r
+
+
+def odeme_oku(src, aylar):
+    """{(tarih, hip, koşu, tür): {at no: resmî ödeme}}; tür GANYAN ya da PLASE."""
+    r = {}
+    for ay in aylar:
+        yol = os.path.join(src, "data", "odeme", f"{ay}.csv.gz")
+        if os.path.exists(yol):
+            d = pd.read_csv(yol, dtype=str)
+            for x in d[d.tur.isin(["GANYAN", "PLASE"])].itertuples():
+                for no in str(x.kombo).split("/"):
+                    if no.isdigit():
+                        r.setdefault((x.tarih, x.hipodrom, int(x.kosu), x.tur), {})[int(no)] = float(x.tutar)
+    return r
+
+
+def gp_olc(tahmin_klasoru, src, biten, cikti):
+    dosya = sorted(os.listdir(tahmin_klasoru))
+    odeme = odeme_oku(src, sorted({f[:7] for f in dosya if f[:10] >= "2026-12-30"}))
+    with open(cikti, "w", encoding="utf-8") as s:
+        for f in dosya:
+            with open(os.path.join(tahmin_klasoru, f), encoding="utf-8") as g:
+                veri = json.load(g)
+            for tarih, hipler in veri.items():
+                for hip, kosular in hipler.items():
+                    d = biten.get((tarih, hip))
+                    kosan = set() if d is None else {(int(k), int(n)) for k, n, o in zip(d.kosu, d.no, d.order) if o == o}
+                    for k, v in kosular.items():
+                        gan, pl = (odeme.get((tarih, hip, int(k), t)) for t in ("GANYAN", "PLASE"))
+                        for a in v["atlar"]:
+                            if a.get("gp") and gan and (int(k), a["no"]) in kosan:
+                                s.write(json.dumps({"tarih": tarih, "hip": hip, "kosu": int(k), "no": a["no"], "at": a["at"], **a["gp"],
+                                                    "ganyan": gan.get(a["no"], 0.0), "plase": pl.get(a["no"], 0.0) if pl else None}, ensure_ascii=False) + "\n")
+
+
+def gp_ozet(yol):
+    h = [json.loads(x) for x in open(yol, encoding="utf-8")] if os.path.exists(yol) else []
+    m = []
+    for ad, r in (("ganyan", [x["ganyan"] for x in h]), ("plase", [x["plase"] for x in h if x["plase"] is not None])):
+        if r:
+            m.append(f"{ad} {len(r)} attan {sum(x > 0 for x in r)} tuttu, 100 TL'ye {100 * sum(r) / len(r):.0f} TL")
+    return "GANYAN-PLASE: " + "; ".join(m) + "." if m else ""
 
 
 def firsat_olc(tahmin_klasoru, biten, cikti):
