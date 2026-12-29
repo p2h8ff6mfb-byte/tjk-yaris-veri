@@ -18,11 +18,15 @@ SANS, DEGER, EN_GEC_DK = .10, 1.10, 5
 def uygula(sub, eski: dict, saat: str) -> list:
     """Her at için {oran, saat, sans} ya da None. eski: bugünün daha önce kaydedilmiş listesi."""
     r = []
-    for x in sub.itertuples():
+    pay = (1 / sub.sabit).where(sub.sabit > 1.01) if "sabit" in sub else sub.qb * float("nan")
+    pay = pay / pay.groupby([sub.hip, sub.kosu]).transform("sum")
+    for x, py in zip(sub.itertuples(), pay):
         k = eski.get(x.hip, {}).get(str(x.kosu), {})
         f = next((a.get("firsat") for a in k.get("atlar", []) if a["no"] == int(x.no)), None)
+        if f and x.dakika > 0 and py == py:
+            f = {**f, "son_pay": round(float(py), 4)}          # para bu ata geldi mi: ilk ve son piyasa payı
         if not f and getattr(x, "sabitli", False) and x.qb == x.qb and x.dakika > EN_GEC_DK and x.qb >= SANS and x.qb * x.sabit >= DEGER:
-            f = {"oran": round(float(x.sabit), 2), "saat": saat, "sans": round(float(x.qb), 4), "dk": round(float(x.dakika))}
+            f = {"oran": round(float(x.sabit), 2), "saat": saat, "sans": round(float(x.qb), 4), "dk": round(float(x.dakika)), "ilk_pay": round(float(py), 4), "son_pay": round(float(py), 4)}
         r.append(f or None)
     return r
 
@@ -94,4 +98,7 @@ def firsat_ozet(yol):
     for ad, r in (("FIRSAT (ganyan)", [x for x in h if "tur" not in x]), ("SAĞLAM FIRSAT (İlk 3/İlk 4)", [x for x in h if "tur" in x])):
         if r:
             m.append(f"{ad}: {len(r)} attan {sum(x['donus'] > 0 for x in r)} tanesi tuttu ({sum(x['sans'] for x in r):.1f} bekleniyordu), 100 TL'ye {100 * sum(x['donus'] for x in r) / len(r):.0f} TL döndü.")
+    h = [x["son_pay"] / x["ilk_pay"] for x in h if x.get("ilk_pay") and x.get("son_pay")]
+    if h:          # geçmişte 371 atta +%9,6 (t 4,7); FIRSAT olmayan atlarda -%2,7. Sonuçtan bağımsız, şansa daha az bağlı ölçü
+        m.append(f"FIRSAT atlarının piyasa payı etiketten yarışa ortalama %{100 * (np.exp(np.mean(np.log(h))) - 1):+.1f} değişti.")
     return " ".join(m)

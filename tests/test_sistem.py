@@ -347,6 +347,7 @@ class SistemTests(unittest.TestCase):
         eski = {"izmir": {"1": {"atlar": [{"no": 2, "firsat": r[1]}]}}}
         y = uygula(d.assign(sabit=2.0), eski, "13:00")
         self.assertEqual((y[1]["oran"], y[1]["saat"], y[3]), (6.0, "11:15", None))        # ilk oran korunur
+        self.assertEqual((y[1]["ilk_pay"], y[1]["son_pay"]), (r[1]["ilk_pay"], .25))        # piyasa payı izlenir
         self.assertEqual(uygula(d.assign(dakika=-5.0), {}, "18:00"), [None] * 4)
         self.assertEqual(uygula(d.assign(sabitli=False), {}, "09:00"), [None] * 4)
         with tempfile.TemporaryDirectory() as k:
