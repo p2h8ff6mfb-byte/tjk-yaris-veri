@@ -143,6 +143,8 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
     # yaristayiz'in "ganyan"ı da sabit ihtimalli oran (27 Aralık: 379 atta %98 aynı); sayfa yeniyse o, eksikse tjk-sistem kaydı
     canli = pd.to_numeric(t.ganyan_canli, errors="coerce")
     t["sabit"] = canli.where((canli > 1.01).groupby(t.rid).transform("all")).fillna(sabit.ekle(t, sabit.oku(src, sorted(t.tarih.unique()))))
+    for tip, c in ((1100, "o3"), (1101, "o4")):         # sabit ihtimalli İlk 3 ve İlk 4 oranları
+        t[c] = sabit.ekle(t, sabit.oku(src, sorted(t.tarih.unique()), tip))
     t["sabitli"] = False
     for _, g in t.groupby("rid"):
         v = sabit.birlestir(g, g.pm)
@@ -191,6 +193,7 @@ def kaydet_json(d: pd.DataFrame, yol: str, P=None):
                        **({"etiket": r.etiket} if getattr(r, "etiket", "") else {}),
                        **({"gunun": int(r.gunun)} if getattr(r, "gunun", 0) else {}),
                        **({"firsat": r.firsat} if isinstance(getattr(r, "firsat", None), dict) else {}),
+                       **({"yer": r.yer} if isinstance(getattr(r, "yer", None), dict) else {}),
                        **({"onceki": list(r.onceki)} if len(getattr(r, "onceki", [])) else {}),
                        **({"etken": {k: int(v) for k, v in P.loc[i].items()}} if P is not None else {})}
                       for i, r in zip(g.index, g.itertuples())]}

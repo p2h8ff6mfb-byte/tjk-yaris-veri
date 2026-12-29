@@ -220,15 +220,18 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil; soluk yazı 35 günden eski. Galop kaynağında eksik günler var, az galop her zaman az çalışma demek değildir. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
          "<b>★</b> modelin 1. seçimi ama piyasanın favorisi değil ve DEĞER ya da SÜRPRİZ; geçmişte dörtte biri kazandı, piyasa altıda bir bekliyordu. "
          "<b>Günün sürprizleri:</b> bütün koşulardan en iyi 5 sürpriz adayı; geçmişte 8 attan 1'i kazandı, günlerin yarısında en az biri tuttu. "
-         "<b>FIRSAT:</b> sabit ihtimalli oranı bizim şansımıza göre yüksek olan at; oran etiketin çıktığı saatteki oran. <b>Değer çiftesi:</b> bu koşu ve sonraki; 4 kombinasyon, yalnız tutma ihtimali en az %20 olanlar yazılır. Özetteki yüzdeler oran geldiyse birleşik, gelmediyse model. <b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
+         "<b>FIRSAT:</b> sabit ihtimalli oranı bizim şansımıza göre yüksek olan at; oran etiketin çıktığı saatteki oran. <b>SAĞLAM FIRSAT:</b> aynı şey, atın ilk 3'e ya da ilk 4'e girmesi için. <b>Değer çiftesi:</b> bu koşu ve sonraki; 4 kombinasyon, yalnız tutma ihtimali en az %20 olanlar yazılır. Özetteki yüzdeler oran geldiyse birleşik, gelmediyse model. <b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
          "Koyu etiketler: <b>BANKO</b> iki listede de 1., model en az %55 ve birleşik en az %65 (geçmişte 10'da 7'si kazandı, 3'ü kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %8 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     gs = d[(d.tarih == tarih) & (d.gunun > 0)].sort_values("gunun")
     if len(gs):
         s.append("<tr><td><b>Günün sürprizleri</b></td><td colspan='3'>" + " · ".join(f"<b>{r.gunun}.</b> {HIP_AD.get(r.hip, r.hip)} {int(r.kosu)}. koşu <b>{int(r.no)} {e(r.at)}</b> {yuzde(r.qb)} (piyasa {yuzde(r.pm)})" for r in gs[["gunun", "hip", "kosu", "no", "at", "qb", "pm"]].itertuples()) + "</td></tr>")
+    yr = [r for r in x.sort_values(["kosu", "no"]).itertuples() if isinstance(getattr(r, "yer", None), dict)]
+    if yr:
+        s.append("<tr><td><b>SAĞLAM FIRSAT</b> (İlk 3 / İlk 4)</td><td colspan='3'>" + " · ".join(f"<b>{int(r.kosu)}. koşu {int(r.no)} {e(r.at)}</b> İlk {r.yer['tur']} {r.yer['oran']:.2f} ({r.yer['saat']}, şans {yuzde(r.yer['sans'])})" for r in yr) + "</td></tr>")
     fr = [r for r in x.sort_values(["kosu", "no"]).itertuples() if isinstance(getattr(r, "firsat", None), dict)]
     if fr:
-        s.append("<tr><td><b>FIRSAT atları</b></td><td colspan='3'>" + " · ".join(f"<b>{int(r.kosu)}. koşu {int(r.no)} {e(r.at)}</b> {r.firsat['oran']:.2f} ({r.firsat['saat']}, şans {yuzde(r.firsat['sans'])})" for r in fr) + "</td></tr>")
+        s.append("<tr><td><b>FIRSAT</b> (ganyan)</td><td colspan='3'>" + " · ".join(f"<b>{int(r.kosu)}. koşu {int(r.no)} {e(r.at)}</b> {r.firsat['oran']:.2f} ({r.firsat['saat']}, şans {yuzde(r.firsat['sans'])})" for r in fr) + "</td></tr>")
     for kosu, g in x.groupby("kosu"):
         g = g.sort_values("q", ascending=False)
         et = g[g.etiket != ""]

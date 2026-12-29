@@ -14,7 +14,7 @@ PAY = .70
 BAS_DK = 420     # 7 saatten erkeni ölçülmedi
 
 
-def oku(src: str, tarihler) -> pd.DataFrame:
+def oku(src: str, tarihler, tip: int = 1001) -> pd.DataFrame:
     """tarih, hip, kosu, no, t (dakika), oran — gün içinde değiştikçe yazılmış satırlar."""
     r = []
     for g in tarihler:
@@ -22,7 +22,7 @@ def oku(src: str, tarihler) -> pd.DataFrame:
             d = pd.read_csv(os.path.join(src, "data", "piyasa", f"{g}.csv.gz"), dtype={"no": str})
         except (OSError, ValueError, pd.errors.EmptyDataError):
             continue
-        d = d[(d.tip == 1001) & d.no.str.fullmatch(r"\d+").fillna(False)]
+        d = d[(d.tip == tip) & d.no.str.fullmatch(r"\d+").fillna(False)]
         r.append(pd.DataFrame({"tarih": g, "hip": d.hipodrom, "kosu": d.kosu.astype(int), "no": d.no.astype(int),
                                "t": d.saat.str[:2].astype(int) * 60 + d.saat.str[3:5].astype(int), "oran": pd.to_numeric(d.oran, errors="coerce")}))
     return pd.concat(r, ignore_index=True) if r else pd.DataFrame(columns=["tarih", "hip", "kosu", "no", "t", "oran"])

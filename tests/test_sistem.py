@@ -356,7 +356,31 @@ class SistemTests(unittest.TestCase):
             firsat_olc(k + "/t", biten, k + "/o.jsonl")
             y = [json.loads(q) for q in open(k + "/o.jsonl", encoding="utf-8")]
             self.assertEqual([(q["no"], q["donus"]) for q in y], [(2, 6.0)])
-            self.assertIn("1 attan 1 tanesi", firsat_ozet(k + "/o.jsonl"))
+            self.assertIn("1 attan 1 tanesi tuttu", firsat_ozet(k + "/o.jsonl"))
+
+    def test_saglam_firsat(self):
+        import json
+        import os
+        import tempfile
+        import pandas as pd
+        from sistem.firsat import firsat_olc, firsat_ozet, yer_sanslari, yer_uygula
+        p = [.40, .25, .15, .10, .06, .04]
+        a, b = yer_sanslari(p)
+        self.assertAlmostEqual(a.sum(), 3, places=6)
+        self.assertAlmostEqual(b.sum(), 4, places=6)
+        self.assertTrue(all(x <= y for x, y in zip(a, b)) and list(a) == sorted(a, reverse=True))
+        d = pd.DataFrame(dict(hip="izmir", kosu=1, no=range(1, 7), qb=p, sabitli=True, dakika=200.0, o3=[1.01, 1.1, 2.5, 2.0, 9.0, 9.0], o4=[1.01, 1.05, 1.3, 1.4, 1.5, 1.5]), index=range(10, 16))
+        r = yer_uygula(d, {}, "11:15")
+        self.assertEqual([x and x["tur"] for x in r], [None, None, 3, None, None, None])       # 5 ve 6: ilk 3 şansı %35'in altında
+        eski = {"izmir": {"1": {"atlar": [{"no": 3, "yer": r[2]}]}}}
+        self.assertEqual(yer_uygula(d.assign(o3=1.5), eski, "13:00")[2]["saat"], "11:15")
+        self.assertEqual(yer_uygula(d.assign(dakika=1.0), {}, "13:00"), [None] * 6)
+        with tempfile.TemporaryDirectory() as k:
+            os.makedirs(k + "/t")
+            json.dump({"2026-12-30": {"izmir": {"1": {"atlar": [{"no": 3, "at": "A", "yer": r[2]}]}}}}, open(k + "/t/2026-12-30.json", "w"))
+            firsat_olc(k + "/t", {("2026-12-30", "izmir"): pd.DataFrame(dict(kosu=1, no=[1, 2, 3], order=[1.0, 2.0, 3.0]))}, k + "/o.jsonl")
+            self.assertEqual(json.loads(open(k + "/o.jsonl", encoding="utf-8").read())["donus"], 2.5)
+            self.assertIn("SAĞLAM FIRSAT", firsat_ozet(k + "/o.jsonl"))
 
     def test_deger_kuponu(self):
         import gzip
