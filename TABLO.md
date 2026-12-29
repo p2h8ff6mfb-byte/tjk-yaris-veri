@@ -1,5 +1,5 @@
 # Yarış tablosu
-_Güncelleme: 29.12.2026 23:18 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
+_Güncelleme: 29.12.2026 23:27 (İstanbul). Üçüncü taraf kaynaklardan; resmî TJK verisi değildir._
 
 **Ölçüm:** Yarıştan önce verilen 112 tahminin karşılaştırması: modelin 1. seçimi %29 kazandı, kazanan %71 ilk 3'teydi. Piyasa favorisi %31, birleşik %29 (112 koşu). GİZLİ işaretli 36 attan 2 tanesi kazandı. Günün sürprizi 11 attan 2 tanesi kazandı. BOMBA işaretli 20 attan 0 tanesi kazandı. Kazananın ortalama model sırası 3.1. Değer ikilisi: 104 koşu, 467 kombinasyon, 32 koşuda tuttu, getiri %+13. Değer çiftesi: 30 kuponun 1 tanesi tuttu, 100 TL'ye 12 TL döndü. Değer altılısı: 7 kuponun 0 tanesi tuttu, 100 TL'ye 0 TL döndü.
 
