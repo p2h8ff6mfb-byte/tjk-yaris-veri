@@ -56,6 +56,7 @@ def plase_ikilileri(g):
     """g: bir koşunun satırları (no, qa, pa, pikili_var). Oyun o koşuda açık değilse ya da AGF yoksa boş."""
     if "pikili_var" not in g or not all(v is True or v == 1 for v in g.pikili_var) or len(g) < 4 or g.qa.isna().any() or g.pa.isna().any():
         return []
+    g = g.sort_values("no")          # benzetim satır sırasına bağlı; tablo ve kayıt aynı sonucu versin
     A, B, no = ilk_uc_ikili(g.qa), ilk_uc_ikili(g.pa), g.no.astype(int).tolist()
     s = [(A[i, j], A[i, j] / max(B[i, j], 1e-4), sorted((no[i], no[j]))) for i, j in itertools.combinations(range(len(g)), 2)]
     return [{"no": k, "sans": round(float(a), 4), "oran": round(float(r), 2)} for a, r, k in sorted(s, reverse=True) if a >= PI_SANS and r > PI_ORAN]

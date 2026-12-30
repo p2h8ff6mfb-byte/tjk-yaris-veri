@@ -415,6 +415,7 @@ class SistemTests(unittest.TestCase):
         g = pd.DataFrame(dict(no=range(1, 9), qa=[.3, .25, .15, .1, .08, .05, .04, .03], pa=[.12, .12, .16, .3, .15, .06, .05, .04], pikili_var=True))
         r = plase_ikilileri(g)
         self.assertEqual(r[0]["no"], [1, 2])
+        self.assertEqual(plase_ikilileri(g.iloc[::-1]), r)
         self.assertEqual(plase_ikilileri(g.assign(pikili_var=None)) + plase_ikilileri(g.assign(pa=float("nan"))), [])
         with tempfile.TemporaryDirectory() as k:
             os.makedirs(k + "/t")
