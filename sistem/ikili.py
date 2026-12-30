@@ -37,6 +37,7 @@ def deger_ikilileri(g):
 # Ocak 2025 - Aralık 2026: 6.483 kombinasyon, %15,5 tuttu, 100 TL'ye 148 (%90 aralık 139-156), 8 çeyreğin 8'i 100'ün üstünde; en uzun boş seri 51.
 # Eylül sonuna kadar eğitilmiş model, 24 Ekim - 28 Aralık, yarıştan 1 saat önceki AGF: 437 kombinasyon, %13,3, 149 (109-185).
 # Yayındaki listelerle 22-29 Aralık: 53 kombinasyonda 6 (7,6 bekleniyordu), 71. Canlıda kanıtlanmadı.
+PI_GUCLU = 1.9          # ★: 2.695 kombinasyon, 2025'te 149-199, 2026'da 157-170 (altındakiler 135-138); yalnız işaret
 PI_SANS, PI_ORAN, PI_TARIFE, PI_US = .08, 1.6, 2, (1.0, .79, .66)
 
 

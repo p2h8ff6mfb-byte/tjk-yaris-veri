@@ -74,6 +74,7 @@ def yer_uygula(sub, eski: dict, saat: str) -> list:
 # plase 2.724 at 131 (122-143; en büyük 10 ödeme çıkınca 119); ikisi de 8 çeyreğin 8'inde 100'ün üstünde. Karıştırılmış model: ganyan 72, plase 84.
 # Eylül sonuna kadar eğitilmiş modelle 24 Ekim - 28 Aralık: ganyan 112 (85-138), plase 122 (88-161). AGF'nin 1 saat önceki haliyle sonuç bozulmadı.
 GP_SANS, GP_DEGER, GP_PAY, PLASE_AT = .10, 1.10, .72, 7
+GP_GUCLU = 1.35         # ★: ganyan 1.368 at, 100 TL'ye 136 (1,10-1,35 arası 113); yalnız işaret, kural değişmez
 
 
 def gp_uygula(sub, eski: dict, saat: str) -> list:
