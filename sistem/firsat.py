@@ -84,7 +84,7 @@ def gp_uygula(sub, eski: dict, saat: str) -> list:
         if x.dakika <= EN_GEC_DK:
             r.append(next((a.get("gp") for a in eski.get(x.hip, {}).get(str(x.kosu), {}).get("atlar", []) if a["no"] == int(x.no)), None))
         elif x.qa == x.qa and x.pa == x.pa and x.qa >= GP_SANS and x.qa * GP_PAY / x.pa > GP_DEGER:
-            r.append({"sans": round(float(x.qa), 4), "agf": round(float(x.pa), 4), "saat": saat, "dk": round(float(x.dakika)), "plase": int(k >= PLASE_AT)})
+            r.append({"sans": round(float(x.qa), 4), "agf": round(float(x.pa), 4), "saat": saat, "dk": round(float(x.dakika)), "plase": int(pv if (pv := getattr(x, "plase_var", None)) is not None and pv == pv else k >= PLASE_AT)})
         else:
             r.append(None)
     return r

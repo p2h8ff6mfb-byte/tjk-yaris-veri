@@ -8,6 +8,7 @@ import pandas as pd
 
 from .apranti import ad_yaz, apranti_notlari
 from .idman import galop_oku
+from .ikili import plase_ikilileri
 from .kupon import IYI, deger_kuponlari, kac_at
 from .surpriz import SURPRIZ_EN_AZ, gunun_surprizleri
 from .kilo_taki import kilo_notu, kilo_sn, saglamlik, taki_gecmisi, taki_notu
@@ -220,7 +221,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil; soluk yazı 35 günden eski. Galop kaynağında eksik günler var, az galop her zaman az çalışma demek değildir. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
          "<b>★</b> modelin 1. seçimi ama piyasanın favorisi değil ve DEĞER ya da SÜRPRİZ; geçmişte dörtte biri kazandı, piyasa altıda bir bekliyordu. "
          "<b>Günün sürprizleri:</b> bütün koşulardan en iyi 5 sürpriz adayı; geçmişte 8 attan 1'i kazandı, günlerin yarısında en az biri tuttu. "
-         "<b>GANYAN-PLASE:</b> şansı AGF payından çok yüksek olan at, TJK ganyanı ve plasesi için; 2 yıllık testte plase %38, ganyan %21 tuttu. <b>FIRSAT:</b> sabit ihtimalli oranı bizim şansımıza göre yüksek olan at; oran etiketin çıktığı saatteki oran. <b>SAĞLAM FIRSAT:</b> aynı şey, atın ilk 3'e ya da ilk 4'e girmesi için. <b>Değer çiftesi:</b> bu koşu ve sonraki; 4 kombinasyon, yalnız tutma ihtimali en az %20 olanlar yazılır. Özetteki yüzdeler oran geldiyse birleşik, gelmediyse model. <b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
+         "<b>GANYAN-PLASE:</b> şansı AGF payından çok yüksek olan at, TJK ganyanı ve plasesi için; 2 yıllık testte plase %38, ganyan %21 tuttu. <b>PLASE İKİLİ:</b> iki at da ilk 3'e girerse tutar; testte 100'de 15'i tuttu, uzun boş seriler olur. <b>FIRSAT:</b> sabit ihtimalli oranı bizim şansımıza göre yüksek olan at; oran etiketin çıktığı saatteki oran. <b>SAĞLAM FIRSAT:</b> aynı şey, atın ilk 3'e ya da ilk 4'e girmesi için. <b>Değer çiftesi:</b> bu koşu ve sonraki; 4 kombinasyon, yalnız tutma ihtimali en az %20 olanlar yazılır. Özetteki yüzdeler oran geldiyse birleşik, gelmediyse model. <b>Kaç at yaz:</b> kazananın içeride olma ihtimali %75'i geçene kadar alınan atlar; parantezdeki yüzde o ihtimal. Geçmişte ortalama 4 atla kazananı %80 yakaladı. Etiketin altındaki soluk <i>önce</i> yazısı, bugün daha önce aldığı ama oranla düşen etikettir. "
          "Koyu etiketler: <b>BANKO</b> iki listede de 1., model en az %55 ve birleşik en az %65 (geçmişte 10'da 7'si kazandı, 3'ü kaybetti); <b>SÜRPRİZ</b> piyasada 5. veya gerisi, birleşikte en az %8 ve piyasanın 1,3 katı; <b>DEĞER</b> piyasada ilk 4'te, birleşikte en az %10 ve piyasanın 1,3 katı; <b>BOMBA</b> piyasa %5 altı, birleşik en az %5 ve piyasanın 1,5 katı (veya piyasa %2 altı, model en az %6). <b>YENİ JOKEY</b> (ilk 50 koşusu) ve <b>APRANTİ</b> (jokeyliğe 20 veya daha az galibiyet kaldı) yalnız bilgidir, puana girmez. Jokey adının başındaki <b>AP</b> = apranti.</div>",
          "<div class='k'><table>"]
     gs = d[(d.tarih == tarih) & (d.gunun > 0)].sort_values("gunun")
@@ -229,6 +230,9 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
     gp = [r for r in x.sort_values(["kosu", "no"]).itertuples() if isinstance(getattr(r, "gp", None), dict)]
     if gp:
         s.append("<tr><td><b>GANYAN-PLASE</b> (AGF'ye göre ucuz)</td><td colspan='3'>" + " · ".join(f"<b>{int(r.kosu)}. koşu {int(r.no)} {e(r.at)}</b> şans {yuzde(r.gp['sans'])}, AGF {yuzde(r.gp['agf'])}{'' if r.gp['plase'] else ' (yalnız ganyan)'}" for r in gp) + "</td></tr>")
+    pi = [(int(k), v) for k, g in x.groupby("kosu") for v in plase_ikilileri(g) if g.dakika.min() > 0]
+    if pi:
+        s.append("<tr><td><b>PLASE İKİLİ</b> (ikisi de ilk 3)</td><td colspan='3'>" + " · ".join(f"<b>{k}. koşu {v['no'][0]}/{v['no'][1]}</b> şans {yuzde(v['sans'])}" for k, v in pi) + "</td></tr>")
     yr = [r for r in x.sort_values(["kosu", "no"]).itertuples() if isinstance(getattr(r, "yer", None), dict)]
     if yr:
         s.append("<tr><td><b>SAĞLAM FIRSAT</b> (İlk 3 / İlk 4)</td><td colspan='3'>" + " · ".join(f"<b>{int(r.kosu)}. koşu {int(r.no)} {e(r.at)}</b> İlk {r.yer['tur']} {r.yer['oran']:.2f} ({r.yer['saat']}, şans {yuzde(r.yer['sans'])})" for r in yr) + "</td></tr>")

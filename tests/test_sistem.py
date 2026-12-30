@@ -383,6 +383,32 @@ class SistemTests(unittest.TestCase):
             self.assertEqual(json.loads(open(k + "/o.jsonl", encoding="utf-8").read())["donus"], 2.5)
             self.assertIn("SAĞLAM FIRSAT", firsat_ozet(k + "/o.jsonl"))
 
+    def test_plase_ikili(self):
+        import gzip
+        import json
+        import os
+        import tempfile
+        import pandas as pd
+        from sistem.bugun import oyunlar
+        from sistem.ikili import ilk_uc_ikili, plase_ikili_olc, plase_ikili_ozet, plase_ikilileri
+        o = oyunlar("1\n.Koşu\n17:45\n1. ÇİFTE, GANYAN, İKİLİ\n2\n.Koşu\n18:30\n2. ÇİFTE bu koşudan başlar\nGANYAN, PLASE, PLASE İKİLİ bu koşudan başlar")
+        self.assertEqual(("PLASE İKİLİ" in o[1], "PLASE İKİLİ" in o[2], "PLASE" in o[2]), (False, True, True))
+        T = ilk_uc_ikili([.4, .2, .15, .15, .1])
+        self.assertAlmostEqual((T.sum() - T.trace()) / 2, 3, places=6)
+        g = pd.DataFrame(dict(no=range(1, 9), qa=[.3, .25, .15, .1, .08, .05, .04, .03], pa=[.12, .12, .16, .3, .15, .06, .05, .04], pikili_var=True))
+        r = plase_ikilileri(g)
+        self.assertEqual(r[0]["no"], [1, 2])
+        self.assertEqual(plase_ikilileri(g.assign(pikili_var=None)) + plase_ikilileri(g.assign(pa=float("nan"))), [])
+        with tempfile.TemporaryDirectory() as k:
+            os.makedirs(k + "/t")
+            os.makedirs(k + "/data/odeme")
+            json.dump({"2026-12-30": {"izmir": {"1": {"alindi_dk_kala": 20, "plase_ikili": r[:1]}}}}, open(k + "/t/2026-12-30.json", "w"))
+            with gzip.open(k + "/data/odeme/2026-12.csv.gz", "wt", encoding="utf-8") as s:
+                s.write("tarih,hipodrom,kosu,tur,seq,kombo,tutar\n2026-12-30,izmir,1,PLASE İKİLİ,0,2/1,9.0\n")
+            plase_ikili_olc(k + "/t", k, k + "/o.jsonl")
+            self.assertIn("1 kombinasyondan 1 tuttu", plase_ikili_ozet(k + "/o.jsonl"))
+            self.assertIn("100 TL'ye 450 TL", plase_ikili_ozet(k + "/o.jsonl"))
+
     def test_ganyan_plase(self):
         import gzip
         import json

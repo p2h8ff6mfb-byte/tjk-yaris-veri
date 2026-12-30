@@ -15,7 +15,7 @@ import pandas as pd
 from .bugun import kaydet_json, load_programs, tahmin_uret
 from .firsat import firsat_olc, firsat_ozet, gp_olc, gp_ozet, gp_uygula, uygula, yer_uygula
 from .gecmis import build_history
-from .ikili import ikili_olc, ikili_ozet
+from .ikili import ikili_olc, ikili_ozet, plase_ikili_olc, plase_ikili_ozet
 from .kupon import kupon_olc, kupon_ozet
 from .olcum import degerlendir, ozet, sonuclar
 from .rapor import tablo_md
@@ -92,8 +92,10 @@ def main():
     biten = dict(list(hist[hist.tarih >= "2026-12-29"].groupby(["tarih", "hip"])))
     firsat_olc(klasor, biten, firsat_yolu)
     gp_yolu = os.path.join(a.veri, "gp-olcum.jsonl")
+    pi_yolu = os.path.join(a.veri, "plase-ikili-olcum.jsonl")
+    plase_ikili_olc(klasor, a.src, pi_yolu)
     gp_olc(klasor, a.src, biten, gp_yolu)
-    metin = " ".join(f"{metin} {gp_ozet(gp_yolu)} {firsat_ozet(firsat_yolu)}".split())
+    metin = " ".join(f"{metin} {gp_ozet(gp_yolu)} {plase_ikili_ozet(pi_yolu)} {firsat_ozet(firsat_yolu)}".split())
     programlar = load_programs(sayfalar)
     bitmis = set() if a.gun else {d for d, _ in sonuclar(sayfalar) if d < bugun}
     tarihler = {a.gun} if a.gun else {d for d, _ in programlar if d >= bugun and d not in bitmis}

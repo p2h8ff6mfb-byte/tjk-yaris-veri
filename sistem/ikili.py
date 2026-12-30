@@ -32,6 +32,64 @@ def deger_ikilileri(g):
     return [{"no": list(k), "sans": round(float(a), 4), "oran": round(float(r), 2)} for a, r, k in s]
 
 
+# PLASE İKİLİ: iki at da ilk 3'e girerse tutar; tarife 2 TL (en küçük ödeme 2,10), dönüş ona göre hesaplandı. Yalnız AGF ve model, sabit oran yok.
+# Kural: şans >= %8 ve şans, AGF'nin verdiği şansın 1,6 katından fazla. Resmî ödemeler, her dönem yalnız öncesiyle eğitilen model:
+# Ocak 2025 - Aralık 2026: 6.483 kombinasyon, %15,5 tuttu, 100 TL'ye 148 (%90 aralık 139-156), 8 çeyreğin 8'i 100'ün üstünde; en uzun boş seri 51.
+# Eylül sonuna kadar eğitilmiş model, 24 Ekim - 28 Aralık, yarıştan 1 saat önceki AGF: 437 kombinasyon, %13,3, 149 (109-185).
+# Yayındaki listelerle 22-29 Aralık: 53 kombinasyonda 6 (7,6 bekleniyordu), 71. Canlıda kanıtlanmadı.
+PI_SANS, PI_ORAN, PI_TARIFE, PI_US = .08, 1.6, 2, (1.0, .79, .66)
+
+
+def ilk_uc_ikili(p, n=20000):
+    """[i, j]: i ve j'nin ikisinin de ilk 3'te olma ihtimali."""
+    p = np.asarray(p, float)
+    lp, rg = np.log(np.maximum(p / p.sum(), 1e-9)), np.random.default_rng(0)
+    al = np.zeros((n, len(p)), bool)
+    for us in PI_US:
+        al[np.arange(n), np.where(al, -np.inf, lp * us + rg.gumbel(size=al.shape)).argmax(1)] = True
+    al = al.astype(float)
+    return al.T @ al / n
+
+
+def plase_ikilileri(g):
+    """g: bir koşunun satırları (no, qa, pa, pikili_var). Oyun o koşuda açık değilse ya da AGF yoksa boş."""
+    if "pikili_var" not in g or not all(v is True or v == 1 for v in g.pikili_var) or len(g) < 4 or g.qa.isna().any() or g.pa.isna().any():
+        return []
+    A, B, no = ilk_uc_ikili(g.qa), ilk_uc_ikili(g.pa), g.no.astype(int).tolist()
+    s = [(A[i, j], A[i, j] / max(B[i, j], 1e-4), sorted((no[i], no[j]))) for i, j in itertools.combinations(range(len(g)), 2)]
+    return [{"no": k, "sans": round(float(a), 4), "oran": round(float(r), 2)} for a, r, k in sorted(s, reverse=True) if a >= PI_SANS and r > PI_ORAN]
+
+
+def plase_ikili_olc(tahmin_klasoru, src, cikti):
+    """Yarıştan önce kaydedilenler, resmî ödemeyle; kombinasyon başına 1 birim."""
+    import pandas as pd
+    ode = {}
+    for f in sorted(glob.glob(os.path.join(src, "data/odeme/*.csv.gz")))[-3:]:
+        d = pd.read_csv(f, dtype=str)
+        for r in d[d.tur == "PLASE İKİLİ"].itertuples():
+            try:
+                ode.setdefault((r.tarih, r.hipodrom, str(int(r.kosu))), {})[tuple(sorted(map(int, r.kombo.split("/"))))] = float(r.tutar) / PI_TARIFE
+            except (ValueError, AttributeError):
+                continue
+    with open(cikti, "w", encoding="utf-8") as s:
+        for f in sorted(os.listdir(tahmin_klasoru)):
+            with open(os.path.join(tahmin_klasoru, f), encoding="utf-8") as g:
+                veri = json.load(g)
+            for tarih, hipler in veri.items():
+                for hip, kosular in hipler.items():
+                    for k, v in kosular.items():
+                        o = ode.get((tarih, hip, k))
+                        for x in v.get("plase_ikili", []) if o and v.get("alindi_dk_kala", -1) > 0 else []:
+                            s.write(json.dumps({"tarih": tarih, "hip": hip, "kosu": int(k), **x, "donus": round(o.get(tuple(x["no"]), 0), 3)}, ensure_ascii=False) + "\n")
+
+
+def plase_ikili_ozet(yol):
+    r = [json.loads(x) for x in open(yol, encoding="utf-8")] if os.path.exists(yol) else []
+    if not r:
+        return ""
+    return f"PLASE İKİLİ: {len(r)} kombinasyondan {sum(x['donus'] > 0 for x in r)} tuttu ({sum(x['sans'] for x in r):.1f} bekleniyordu), 100 TL'ye {100 * sum(x['donus'] for x in r) / len(r):.0f} TL."
+
+
 def ikili_olc(tahmin_klasoru, src, cikti):
     """Yarıştan önce kaydedilmiş ikilileri gerçek ödemelerle karşılaştırır (kombinasyon başına 1 TL)."""
     import pandas as pd

@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from . import model
 from .gecmis import hava_tablo
-from .ikili import deger_ikilileri
+from .ikili import deger_ikilileri, plase_ikilileri
 from .kupon import deger_kuponlari
 from .ozellik import gunno, ozellik
 from . import sabit
@@ -55,9 +55,22 @@ def grup_adi(kisa: str) -> str:
     return f"{m.group(1)}{' ve Yukarı' if m.group(2) else ' Yaşlı'} {_GRP[m.group(3)]}" if m else ""
 
 
+def oyunlar(metin: str) -> dict:
+    """{koşu: açık oyunlar kümesi}; her koşunun sonundaki "ÇİFTE, GANYAN, İKİLİ, PLASE" satırından."""
+    r, k = {}, None
+    satir = metin.split("\n")
+    for i, x in enumerate(satir):
+        if x.strip() == ".Koşu" and i and satir[i - 1].strip().isdigit():
+            k = int(satir[i - 1])
+        elif k and "GANYAN" in x and "," in x:
+            r.setdefault(k, set()).update(re.sub(r"^\d+\.\s*|\s+bu koşudan.*$", "", o.strip()) for o in x.split(","))
+    return r
+
+
 def program_rows(rec: dict, tarih: str, hip: str) -> pd.DataFrame:
     heads = {int(m[0]): m[1:] for m in _BASLIK.findall(rec["visible_text"])}
     captured = datetime.fromisoformat(rec["captured_at"])
+    oy = oyunlar(rec["visible_text"])
     rows = []
     eksik = sorted({x["race_index"] for x in rec["runner_rows"]} - set(heads))
     if eksik:
@@ -82,7 +95,7 @@ def program_rows(rec: dict, tarih: str, hip: str) -> pd.DataFrame:
         kg = re.search(r"(\d{2}(?:[.,]\d)?) Kg", ham)
         hh, mm = map(int, saat.split(":"))
         kalan = (datetime.fromisoformat(f"{tarih}T{hh:02d}:{mm:02d}:00+03:00") - captured).total_seconds() / 60
-        rows.append(dict(tarih=tarih, hip=hip, kosu=k, saat=saat, dist=float(dist), pist=pist, tip=tip, grp=grup_adi(grp),
+        rows.append(dict(plase_var="PLASE" in oy[k] if k in oy else None, pikili_var="PLASE İKİLİ" in oy[k] if k in oy else None, tarih=tarih, hip=hip, kosu=k, saat=saat, dist=float(dist), pist=pist, tip=tip, grp=grup_adi(grp),
                          at=x["name"].upper(), no=x["no"], start=x.get("kulvar"), jok=(j.group(1).replace(" ", "") if j else x.get("jockey")),
                          kilo=x.get("weight_kg") or (float(kg.group(1).replace(",", ".")) if kg else None), hp=x.get("handicap"),
                          kgs=x.get("kgs"), eq=" ".join(e for e in eq if e != "OVA"), sahip_p=x.get("owner"), ant=x.get("trainer"),
@@ -190,6 +203,7 @@ def kaydet_json(d: pd.DataFrame, yol: str, P=None):
         veri.setdefault(tarih, {}).setdefault(hip, {})[str(kosu)] = {
             "saat": g.saat.iloc[0], "mesafe": int(g.dist.iloc[0]), "pist": g.pist.iloc[0],
             "alindi_dk_kala": round(float(g.dakika.iloc[0])), **({"sabit": 1} if "sabitli" in g and g.sabitli.iloc[0] else {}), "ikili": deger_ikilileri(g),
+            **({"plase_ikili": pi} if (pi := plase_ikilileri(g)) else {}),
             **({"kupon": kup[(tarih, hip, int(kosu))]} if (tarih, hip, int(kosu)) in kup else {}),
             "atlar": [{"no": int(r.no), "at": r.at, "kulvar": None if r.start != r.start else int(r.start), "jokey": r.jok,
                        "model": yv(r.q), "piyasa": yv(r.pm), "birlesik": yv(r.qb),
