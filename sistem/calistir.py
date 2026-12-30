@@ -60,6 +60,32 @@ def makine_al(yol: str, hist, saat: int | None = None):
         return None, imza
 
 
+def kurul_al(yol, imza):
+    """Aynı kodla, daha eski günlerde eğitilmiş en çok iki model."""
+    try:
+        with open(yol + ".onceki", "rb") as f:
+            return [m for i, m in pickle.load(f) if i[0] == imza[0] and i[2] < imza[2]][-2:]
+    except Exception:
+        return []
+
+
+def kurula_ekle(yol):
+    """Yeni model yazılmadan önce eskisini kurula taşır; gün başına bir model, en çok iki."""
+    try:
+        with open(yol, "rb") as f:
+            imza, mk = pickle.load(f)
+    except Exception:
+        return
+    try:
+        with open(yol + ".onceki", "rb") as f:
+            k = pickle.load(f)
+    except Exception:
+        k = []
+    k = [x for x in k if x[0][0] == imza[0] and x[0][2] != imza[2]] + [(imza, mk)]
+    with open(yol + ".onceki", "wb") as f:
+        pickle.dump(sorted(k, key=lambda x: x[0][2])[-2:], f)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
@@ -101,7 +127,10 @@ def main():
     tarihler = {a.gun} if a.gun else {d for d, _ in programlar if d >= bugun and d not in bitmis}
     hazir, imza = makine_al(a.model, hist[hist.tarih < min(tarihler)]) if a.model and tarihler else (None, None)
     print("model:", "saklanan kullanılıyor" if hazir else "yeniden eğitiliyor")
-    r = tahmin_uret(hist, a.src, programlar, tarihler, hazir, os.path.join(os.path.dirname(a.model), "anlatim.pkl") if a.model else None)
+    if imza and not hazir:
+        kurula_ekle(a.model)
+    r = tahmin_uret(hist, a.src, programlar, tarihler, hazir, os.path.join(os.path.dirname(a.model), "anlatim.pkl") if a.model else None,
+                    kurul_al(a.model, imza) if imza else ())
     if r is None:
         print("bugün/gelecek için program bulunamadı")
         open(a.cikti, "w", encoding="utf-8").write(tablo_md(None, None, None, zaman, metin, set()))

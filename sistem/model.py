@@ -46,6 +46,7 @@ def olc(te,q):
     s,l=grup(te.rid);w=te.w.values;ll=np.log(np.add.reduceat(q*te.y.values,s)+1e-12) if 0 else np.add.reduceat(np.log(q+1e-12)*te.y.values,s)
     d=te.assign(q=q);d['rk']=d.groupby('rid').q.rank(ascending=False,method='first');t=d[d.rk==1]
     return dict(n=len(s),ll=ll.mean(),t1=t.w.mean()*100,t3=d[(d.rk<=3)].groupby('rid').w.max().mean()*100,roi=t.roi.mean()*100),ll
+EK=0      # tohum kaydırması; Makine.fit güne göre değiştirir
 def egitPL(tr,feats,rounds=800,agr=(1,.7,.5,.3),params=None,seed=1,off=None):
     s,l=grup(tr.rid);o=tr.order.values;o=np.where(o!=o,99,o);of=0 if off is None else tr[off].values
     pay=[]
@@ -56,7 +57,7 @@ def egitPL(tr,feats,rounds=800,agr=(1,.7,.5,.3),params=None,seed=1,off=None):
         for a,m,yk,v in pay:
             q=sm(np.where(m,-50,x),s,l)*v;g+=a*(q-yk);h+=a*q*(1-q)
         return g,h
-    return lgb.train(dict(P,objective=obj,seed=seed,**(params or {})),lgb.Dataset(tr[feats]),rounds)
+    return lgb.train(dict(P,objective=obj,seed=seed+EK,**(params or {})),lgb.Dataset(tr[feats]),rounds)
 def benter(tr,cols,y='y',l2=1e-3):
     from scipy.optimize import minimize
     s,l=grup(tr.rid);X=tr[cols].values;Y=tr[y].values
@@ -86,7 +87,7 @@ def egitZ(tr,rounds,yari=540.,seed=12):
         for a,m,yk,v in P_:
             q=sm(np.where(m,-50,pr),s,l)*v;g+=a*(q-yk)*w;h+=a*q*(1-q)*w
         return g,h
-    return lgb.train(dict(P,objective=obj,seed=seed,**DP),lgb.Dataset(tr[FB]),rounds)
+    return lgb.train(dict(P,objective=obj,seed=seed+EK,**DP),lgb.Dataset(tr[FB]),rounds)
 def _derin(tr):
     # biri ilk 4 sırasını, biri yalnız kazananı öğrenir (25 Aralık 2026): kazananı aradığımız için ikisinin karışımı 2025 ve 2026'da ayrı ayrı daha isabetli (t 3,8 / 3,7)
     return egitPL(tr,FB,1200,params=DP,seed=1),egitPL(tr,FB,600,agr=(1,),params=DP,seed=3),egitZ(tr,1200)
@@ -109,17 +110,18 @@ def birlesik(d,lp,kat):
 class Makine:
     """fit(H): H = geçmişin özellikli ve temizlenmiş hali. Birleşim katsayıları modelin görmediği dönemden öğrenilir."""
     def fit(self,H,turlar=700):
-        son=H.tarih.max();k=['2025-07-01','2026-02-01','2026-07-01','2026-11-01'];k=[x for x in k if x<son];k.append('9999')
+        global EK;son=H.tarih.max();EK=1000*(pd.Timestamp(son).toordinal()%997)     # her günün modeli başka zarla: kurul (bugun.py)
+        k=['2025-07-01','2026-02-01','2026-07-01','2026-11-01'];k=[x for x in k if x<son];k.append('9999')
         o=[]
         for a,b in zip(k,k[1:]):
-            tr=H[(H.tarih>=EGIT)&(H.tarih<a)];te=H[(H.tarih>=a)&(H.tarih<b)].copy();m=egitPL(tr,FB,turlar);te['x']=_t(m,te,FB);te['x']=merkez(te,'x');te['dd']=_derin_t(_derin(tr.reset_index(drop=True)),te);te['dd']=merkez(te,'dd')-te.x;te['nn']=SinirAgi(FB).fit(tr).puan(te);te['nn']=merkez(te,'nn')-te.x;te['ry']=_t(_yanilgi(tr),te,FB);te['ry']=merkez(te,'ry');te=pd.concat([te,_grup_katki(m,te)],axis=1);o.append(te)
+            tr=H[(H.tarih>=EGIT)&(H.tarih<a)];te=H[(H.tarih>=a)&(H.tarih<b)].copy();m=egitPL(tr,FB,turlar);te['x']=_t(m,te,FB);te['x']=merkez(te,'x');te['dd']=_derin_t(_derin(tr.reset_index(drop=True)),te);te['dd']=merkez(te,'dd')-te.x;te['nn']=SinirAgi(FB,tohumlar=tuple(EK+j for j in range(3))).fit(tr).puan(te);te['nn']=merkez(te,'nn')-te.x;te['ry']=_t(_yanilgi(tr),te,FB);te['ry']=merkez(te,'ry');te=pd.concat([te,_grup_katki(m,te)],axis=1);o.append(te)
         O=pd.concat(o,ignore_index=True)
         ay=pd.to_numeric(O.tarih.str[5:7])%2;O['gx']=0.
         gv=O.tarih>='2026-02-01'     # galop kaydı bu tarihten sonra var
         for p in (0,1):O.loc[gv&(ay==p),'gx']=_t(egitPL(O[gv&(ay!=p)].reset_index(drop=True),GF,120,off='x',params=GP),O[gv&(ay==p)],GF)
         O['gx']=merkez(O,'gx');self.ksd=self._kat(O).std();self._agirlik(O);O['xg']=self._birlestir(O,O[CK],O.gx);self.olcek=float(benter(O,['xg'])[0]);O=O.sort_values(['tarih','rid','no'],kind='stable').reset_index(drop=True);self.b_ganyan=ogren_birlesik(O,O.lp)
         A=O.assign(la=agf_log(O));A=A[A.la.notna()].reset_index(drop=True);self.b_agf=ogren_birlesik(A,A.la);self.oos=O
-        self.g=egitPL(O[gv].reset_index(drop=True),GF,120,off='x',params=GP);T=H[H.tarih>=EGIT];self.m=[egitPL(T,FB,turlar,seed=s) for s in (1,2)];self.md=_derin(T.reset_index(drop=True));self.my=_yanilgi(T);self.mn=SinirAgi(FB).fit(T)
+        self.g=egitPL(O[gv].reset_index(drop=True),GF,120,off='x',params=GP);T=H[H.tarih>=EGIT];self.m=[egitPL(T,FB,turlar,seed=s) for s in (1,2)];self.md=_derin(T.reset_index(drop=True));self.my=_yanilgi(T);self.mn=SinirAgi(FB,tohumlar=tuple(EK+j for j in range(3))).fit(T)
         R=H[H.tarih>=(pd.Timestamp(son)-pd.Timedelta(days=240)).strftime('%Y-%m-%d')];K=self.katki(R);K=K-K.groupby(R.rid.values).transform('mean');self.ref={c:np.sort(K[c].values) for c in K};sd=K.std();self.pay=(100*sd/sd.sum()).to_dict()
         return self
     def _kat(self,d):

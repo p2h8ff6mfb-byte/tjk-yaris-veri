@@ -140,7 +140,30 @@ def programi_tamamla(t: pd.DataFrame, hist: pd.DataFrame) -> pd.DataFrame:
     return t
 
 
-def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, makine=None, anlatim_sakla=None):
+def yuzdeler(mk, d):
+    """Bir modelin yüzdeleri: q model, qb piyasayla birleşik, qa yalnız AGF ile birleşik."""
+    s, l = model.grup(d.rid)
+    r = pd.DataFrame({"q": model.sm(d.xg.values * mk.olcek, s, l), "qb": np.nan, "qa": np.nan}, index=d.index)
+    for rid, g in d.groupby("rid"):
+        if g.pm.notna().all() and (g.pm > 0).all():
+            r.loc[g.index, "qb"] = duzelt(g, model.birlesik(g, np.log(g.pm / g.pm.sum()), mk.b_agf))
+        if g.pa.notna().all() and (g.pa > 0).all():
+            r.loc[g.index, "qa"] = model.birlesik(g, np.log(g.pa / g.pa.sum()), mk.b_agf)
+    return r
+
+
+def kurul_oyu(v, rid):
+    """Son günlerin modelleri birlikte karar verir: yüzdelerin geometrik ortalaması. Her günün modeli başka tohumla eğitilir, tek eğitimin
+    rastlantısı azalır. Üç üyeli kurul, 9.356 görülmemiş koşu (Temmuz 2025 - Aralık 2026): log +1,3 bin (t 2,4), üç yarıyılın üçünde artı;
+    GANYAN kuralı 100 TL'ye 115 -> 120. 1. seçim %35,2 -> %35,4 (31 Aralık 2026)."""
+    if len(v) == 1:
+        return v[0]
+    x = sum(np.log(a.clip(lower=1e-9)) for a in v) / len(v)
+    p = np.exp(x - x.groupby(rid).transform("max"))
+    return p / p.groupby(rid).transform("sum")
+
+
+def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, makine=None, anlatim_sakla=None, kurul=()):
     """Dönüş: (bugünün satırları, etken puanları, etken katkıları, özellikli geçmiş, makine)."""
     parca = []
     for (tarih, hip), rec in sorted(programs.items()):
@@ -179,15 +202,16 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
     gec = tum[tum.tarih < ilk]
     mk = makine or model.Makine().fit(model.hazir(gec))
     d = tum[tum.tarih >= ilk].sort_values(["tarih", "rid", "no"], kind="stable").reset_index(drop=True)
-    d = mk.puan(d)
-    s, l = model.grup(d.rid)
-    d["q"] = model.sm(d.xg.values * mk.olcek, s, l)
-    d["qb"], d["qa"] = np.nan, np.nan
-    for rid, g in d.groupby("rid"):
-        if g.pm.notna().all() and (g.pm > 0).all():
-            d.loc[g.index, "qb"] = duzelt(g, model.birlesik(g, np.log(g.pm / g.pm.sum()), mk.b_agf))
-        if g.pa.notna().all() and (g.pa > 0).all():
-            d.loc[g.index, "qa"] = model.birlesik(g, np.log(g.pa / g.pa.sum()), mk.b_agf)
+    ham, d = d, mk.puan(d)
+    oylar = [yuzdeler(mk, d)]
+    for o in kurul:
+        try:
+            oylar.append(yuzdeler(o, o.puan(ham)))
+        except Exception as h:
+            print("UYARI: kuruldaki eski model kullanılamadı:", repr(h)[:200])
+    print("kurul:", len(oylar), "model")
+    for c in ("q", "qb", "qa"):
+        d[c] = kurul_oyu([y[c] for y in oylar], d.rid)
     d["qf"] = d.qb          # bahis kuralları (FIRSAT, SAĞLAM FIRSAT) düzeltmesiz yüzdeyle ölçüldü
     try:
         an = anlatim.at_durumu(hist, anlatim.oku(src, anlatim_sakla), ilk)

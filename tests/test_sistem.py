@@ -400,6 +400,28 @@ class SistemTests(unittest.TestCase):
         self.assertTrue(duzelt(g, pd.Series([float("nan")] * 3), D).isna().all())
         self.assertTrue(at_durumu(h, {("2026-01-01", "izmir", 1): v}, "2026-01-01").empty)
 
+    def test_kurul(self):
+        import os
+        import pickle
+        import tempfile
+        import pandas as pd
+        from sistem.bugun import kurul_oyu
+        from sistem.calistir import kurul_al, kurula_ekle
+        rid = pd.Series(["a", "a", "b", "b"])
+        p = kurul_oyu([pd.Series([.5, .5, .9, .1]), pd.Series([.8, .2, .9, .1])], rid)
+        self.assertAlmostEqual(p[0] / p[1], 2.0)
+        self.assertAlmostEqual(p[2], .9)
+        bos = pd.Series([float("nan")] * 4)
+        self.assertTrue(kurul_oyu([bos, bos], rid).isna().all())
+        with tempfile.TemporaryDirectory() as k:
+            y = os.path.join(k, "m.pkl")
+            for gun in ("2026-01-01", "2026-01-02", "2026-01-02", "2026-01-03", "2026-01-04"):
+                kurula_ekle(y)
+                with open(y, "wb") as f:
+                    pickle.dump((("kod", 1, gun), "model" + gun[-1]), f)
+            self.assertEqual(kurul_al(y, ("kod", 1, "2026-01-04")), ["model2", "model3"])
+            self.assertEqual(kurul_al(y, ("yeni", 1, "2026-01-04")), [])
+
     def test_plase_ikili(self):
         import gzip
         import json
