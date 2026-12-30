@@ -383,6 +383,23 @@ class SistemTests(unittest.TestCase):
             self.assertEqual(json.loads(open(k + "/o.jsonl", encoding="utf-8").read())["donus"], 2.5)
             self.assertIn("SAĞLAM FIRSAT", firsat_ozet(k + "/o.jsonl"))
 
+    def test_anlatim(self):
+        import pandas as pd
+        from sistem.anlatim import at_durumu, coz, duzelt
+        c = "start verildi 3 numaralı Ala önde ikinci iki numaralı Bala üçüncü 11 numaralı Cila "
+        v = coz([[0, 10, c], [10, 20, c], [20, 30, c], [30, 40, "on iki numaralı Dila geride "], [40, 50, c], [50, 60, "2 numaralı Bala kazanıyor "]])
+        self.assertEqual([x[3] for x in v if x[0] == "e"][:3], [3, 2, 11])
+        self.assertEqual(coz([[0, 1, "x"]]), [])
+        h = pd.DataFrame(dict(tarih="2026-01-01", hip="izmir", kosu=1, no=[2, 3, 11, 12], rid="r", at=["B", "A", "C", "D"], order=[1.0, 4.0, 2.0, 3.0]))
+        D = at_durumu(h, {("2026-01-01", "izmir", 1): v}, "2026-01-02")
+        self.assertTrue(D.an_kayip["A"] < 0 < D.an_kayip["B"])          # A önde gidip sona kaldı
+        g = pd.DataFrame(dict(rid=["x", "x", "x"], at=["A", "B", "YENİ"]))
+        p = duzelt(g, pd.Series([.4, .4, .2]), D)
+        self.assertAlmostEqual(p.sum(), 1)
+        self.assertTrue(p[0] > p[1])
+        self.assertTrue(duzelt(g, pd.Series([float("nan")] * 3), D).isna().all())
+        self.assertTrue(at_durumu(h, {("2026-01-01", "izmir", 1): v}, "2026-01-01").empty)
+
     def test_plase_ikili(self):
         import gzip
         import json

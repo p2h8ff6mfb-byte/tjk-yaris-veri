@@ -101,7 +101,7 @@ def main():
     tarihler = {a.gun} if a.gun else {d for d, _ in programlar if d >= bugun and d not in bitmis}
     hazir, imza = makine_al(a.model, hist[hist.tarih < min(tarihler)]) if a.model and tarihler else (None, None)
     print("model:", "saklanan kullanılıyor" if hazir else "yeniden eğitiliyor")
-    r = tahmin_uret(hist, a.src, programlar, tarihler, hazir)
+    r = tahmin_uret(hist, a.src, programlar, tarihler, hazir, os.path.join(os.path.dirname(a.model), "anlatim.pkl") if a.model else None)
     if r is None:
         print("bugün/gelecek için program bulunamadı")
         open(a.cikti, "w", encoding="utf-8").write(tablo_md(None, None, None, zaman, metin, set()))
@@ -121,9 +121,9 @@ def main():
     d["onceki"], d["firsat"], d["yer"], d["gp"] = [[] for _ in range(len(d))], None, None, None
     for tarih in d.tarih.unique():
         m = d.tarih == tarih
-        d.loc[m, "firsat"] = pd.Series(uygula(d[m], oku(tarih), simdi.strftime("%H:%M")), index=d.index[m], dtype=object)
+        d.loc[m, "firsat"] = pd.Series(uygula(d[m].assign(qb=d.qf[m]), oku(tarih), simdi.strftime("%H:%M")), index=d.index[m], dtype=object)
         d.loc[m, "gp"] = pd.Series(gp_uygula(d[m], oku(tarih), simdi.strftime("%H:%M")), index=d.index[m], dtype=object)
-        d.loc[m, "yer"] = pd.Series(yer_uygula(d[m], oku(tarih), simdi.strftime("%H:%M")), index=d.index[m], dtype=object)
+        d.loc[m, "yer"] = pd.Series(yer_uygula(d[m].assign(qb=d.qf[m]), oku(tarih), simdi.strftime("%H:%M")), index=d.index[m], dtype=object)
         d.loc[m, "onceki"] = pd.Series(dusen_etiketler(oku(tarih), d[m]), index=d.index[m], dtype=object)
     resimler = set()
     for tarih in sorted(d.tarih.unique()):

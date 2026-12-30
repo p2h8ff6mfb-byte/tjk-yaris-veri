@@ -216,7 +216,7 @@ def html_yap(d, P, pay, tarih, hip, guncelleme, olcum=""):
     x = d[(d.tarih == tarih) & (d.hip == hip)]
     s = [f"<meta charset='utf-8'><style>{CSS}</style><h1>Dıgıdık bülten · {HIP_AD.get(hip, hip)} · {tarih[8:]}.{tarih[5:7]}.{tarih[:4]}</h1>",
          f"<div class='alt'>Güncelleme {guncelleme}. Üçüncü taraf verisi, resmî TJK verisi değildir. {e(olcum)}</div><div class='oz'><div class='k'>",
-         "<b>Nasıl okunur?</b> Model = tüm etkenlerin birleşiminden kazanma ihtimali, piyasaya bakmaz. Piyasa = sabit oran + AGF. Birleşik = ikisi birlikte. "
+         "<b>Nasıl okunur?</b> Model = tüm etkenlerin birleşiminden kazanma ihtimali, piyasaya bakmaz. Piyasa = sabit oran + AGF. Birleşik = ikisi birlikte, üstüne koşu anlatımından küçük düzeltme (önden koşup dökülen at biraz yukarı, geriden gelen biraz aşağı). "
          "Etken puanları 0-100: 50 orta, yüksek iyi. Başlığın altındaki yüzde, o etkenin modeldeki etki payıdır, yani her etken aynı ağırlıkta değildir. "
          "Yeşil = koşunun en iyisi, kırmızı = zayıf. Derece yanında * = başka şehirde. Galop: son üç 400 m, eskiden yeniye, parantezde kaç gün önce, altında binen jokey; yarış jokeyi yeşil; soluk yazı 35 günden eski. Galop kaynağında eksik günler var, az galop her zaman az çalışma demek değildir. Kulvar: iç ve dış yarıdan galibiyet/koşu. <b>Takı:</b> 4/10 = 10 koşuda 4 kez ilk üç; yeşil satır bugün lehine, kırmızı aleyhine, renksiz belirsiz. Birlikte = bugünkü takıların tamamı aynı anda. "
          "<b>★</b> modelin 1. seçimi ama piyasanın favorisi değil ve DEĞER ya da SÜRPRİZ; geçmişte dörtte biri kazandı, piyasa altıda bir bekliyordu. "

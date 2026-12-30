@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from . import model
 from .gecmis import hava_tablo
+from . import anlatim
 from .ikili import deger_ikilileri, plase_ikilileri
 from .kupon import deger_kuponlari
 from .ozellik import gunno, ozellik
@@ -139,7 +140,7 @@ def programi_tamamla(t: pd.DataFrame, hist: pd.DataFrame) -> pd.DataFrame:
     return t
 
 
-def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, makine=None):
+def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, makine=None, anlatim_sakla=None):
     """Dönüş: (bugünün satırları, etken puanları, etken katkıları, özellikli geçmiş, makine)."""
     parca = []
     for (tarih, hip), rec in sorted(programs.items()):
@@ -187,6 +188,14 @@ def tahmin_uret(hist: pd.DataFrame, src: str, programs: dict, tarihler=None, mak
             d.loc[g.index, "qb"] = duzelt(g, model.birlesik(g, np.log(g.pm / g.pm.sum()), mk.b_agf))
         if g.pa.notna().all() and (g.pa > 0).all():
             d.loc[g.index, "qa"] = model.birlesik(g, np.log(g.pa / g.pa.sum()), mk.b_agf)
+    d["qf"] = d.qb          # bahis kuralları (FIRSAT, SAĞLAM FIRSAT) düzeltmesiz yüzdeyle ölçüldü
+    try:
+        an = anlatim.at_durumu(hist, anlatim.oku(src, anlatim_sakla), ilk)
+        d["qb"] = anlatim.duzelt(d, d.qb, an)
+        print("anlatım: geçmişi olan at", int(d["at"].isin(an.index).sum()), "/", len(d), "| değişen 1. seçim:",
+              sum(g.qb.idxmax() != g.qf.idxmax() for _, g in d.groupby("rid") if g.qb.notna().all()))
+    except Exception as h:          # anlatım kaynağı bozulursa liste yine çıksın
+        print("UYARI: anlatım düzeltmesi yapılamadı:", repr(h)[:300])
     P, K = mk.alt_puan(d)
     return d, P, K, gec, mk
 
