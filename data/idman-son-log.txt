@@ -1,3 +1,3 @@
-gün sayfalarında at bağlantısı: 170
+gün sayfalarında at bağlantısı: 169
 koşmaz: 2026-12-31 izmir 8 14 KÜÇÜK HASO
-{"gun": "2026-12-31", "koşacak at": 170, "sayfası bilinen": 170, "çekilen": 0, "eklenen idman": 0, "en yeni": "2026-12-20", "hatalar": []}
+{"gun": "2026-12-31", "koşacak at": 169, "sayfası bilinen": 169, "çekilen": 0, "eklenen idman": 0, "en yeni": "2026-12-20", "hatalar": []}
