@@ -9,3 +9,6 @@
 {"tarih": "2026-12-30", "hip": "sanliurfa", "kosu": 8, "no": 11, "at": "AVDANCI", "tur": 3, "oran": 3.0, "saat": "14:45", "sans": 0.4074, "dk": 405, "donus": 0.0}
 {"tarih": "2026-12-30", "hip": "sanliurfa", "kosu": 8, "no": 11, "at": "AVDANCI", "oran": 7.5, "saat": "14:45", "sans": 0.1491, "dk": 405, "ilk_pay": 0.0878, "son_pay": 0.1445, "donus": 0.0}
 {"tarih": "2026-12-30", "hip": "sanliurfa", "kosu": 8, "no": 13, "at": "AMİRSOYLU", "tur": 4, "oran": 2.87, "saat": "14:45", "sans": 0.3817, "dk": 405, "donus": 0.0}
+{"tarih": "2026-12-31", "hip": "antalya", "kosu": 1, "no": 2, "at": "CARITA LINDA", "oran": 3.0, "saat": "17:01", "sans": 0.3687, "dk": 14, "ilk_pay": 0.2488, "son_pay": 0.2488, "donus": 0.0}
+{"tarih": "2026-12-31", "hip": "antalya", "kosu": 1, "no": 10, "at": "STORM OF SARYA", "tur": 3, "oran": 3.23, "saat": "11:55", "sans": 0.389, "dk": 320, "donus": 0.0}
+{"tarih": "2026-12-31", "hip": "antalya", "kosu": 1, "no": 10, "at": "STORM OF SARYA", "oran": 10.0, "saat": "11:55", "sans": 0.113, "dk": 320, "ilk_pay": 0.0652, "son_pay": 0.0829, "donus": 0.0}
