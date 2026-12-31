@@ -1,2 +1,11 @@
 {"tarih": "2026-12-30", "hip": "istanbul", "kosu": 2, "no": 4, "at": "BİLGETUNA", "oran": 12.0, "saat": "14:45", "sans": 0.1059, "dk": 15, "ilk_pay": 0.0619, "son_pay": 0.0619, "donus": 0.0}
 {"tarih": "2026-12-30", "hip": "istanbul", "kosu": 3, "no": 8, "at": "NOX ATRA", "oran": 3.4, "saat": "11:20", "sans": 0.3279, "dk": 250, "ilk_pay": 0.1993, "son_pay": 0.2138, "donus": 0.0}
+{"tarih": "2026-12-30", "hip": "istanbul", "kosu": 8, "no": 10, "at": "SPIDER", "tur": 3, "oran": 1.93, "saat": "11:57", "sans": 0.626, "dk": 363, "donus": 0.0}
+{"tarih": "2026-12-30", "hip": "istanbul", "kosu": 8, "no": 10, "at": "SPIDER", "oran": 5.0, "saat": "11:20", "sans": 0.2887, "dk": 400, "ilk_pay": 0.132, "son_pay": 0.1337, "donus": 0.0}
+{"tarih": "2026-12-30", "hip": "sanliurfa", "kosu": 2, "no": 8, "at": "BEYAZITHAN", "oran": 2.4, "saat": "11:57", "sans": 0.4643, "dk": 393, "ilk_pay": 0.2783, "son_pay": 0.2736, "donus": 0.0}
+{"tarih": "2026-12-30", "hip": "sanliurfa", "kosu": 4, "no": 4, "at": "KLIMMORE", "tur": 4, "oran": 1.36, "saat": "13:12", "sans": 0.7725, "dk": 378, "donus": 1.36}
+{"tarih": "2026-12-30", "hip": "sanliurfa", "kosu": 4, "no": 4, "at": "KLIMMORE", "oran": 4.0, "saat": "13:12", "sans": 0.3098, "dk": 378, "ilk_pay": 0.1658, "son_pay": 0.1895, "donus": 4.0}
+{"tarih": "2026-12-30", "hip": "sanliurfa", "kosu": 6, "no": 4, "at": "BEYZA SU", "oran": 4.5, "saat": "13:51", "sans": 0.2655, "dk": 399, "ilk_pay": 0.15, "son_pay": 0.1598, "donus": 0.0}
+{"tarih": "2026-12-30", "hip": "sanliurfa", "kosu": 8, "no": 11, "at": "AVDANCI", "tur": 3, "oran": 3.0, "saat": "14:45", "sans": 0.4074, "dk": 405, "donus": 0.0}
+{"tarih": "2026-12-30", "hip": "sanliurfa", "kosu": 8, "no": 11, "at": "AVDANCI", "oran": 7.5, "saat": "14:45", "sans": 0.1491, "dk": 405, "ilk_pay": 0.0878, "son_pay": 0.1445, "donus": 0.0}
+{"tarih": "2026-12-30", "hip": "sanliurfa", "kosu": 8, "no": 13, "at": "AMİRSOYLU", "tur": 4, "oran": 2.87, "saat": "14:45", "sans": 0.3817, "dk": 405, "donus": 0.0}
