@@ -134,3 +134,5 @@
 {"tarih": "2026-12-31", "hip": "izmir", "kosu": 5, "bedel": 5, "donus": 5.1}
 {"tarih": "2026-12-31", "hip": "izmir", "kosu": 8, "bedel": 5, "donus": 19.6}
 {"tarih": "2027-01-01", "hip": "antalya", "kosu": 1, "bedel": 3, "donus": 0}
+{"tarih": "2027-01-01", "hip": "antalya", "kosu": 3, "bedel": 5, "donus": 10.4}
+{"tarih": "2027-01-01", "hip": "antalya", "kosu": 4, "bedel": 5, "donus": 7.6}
