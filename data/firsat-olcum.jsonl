@@ -12,3 +12,10 @@
 {"tarih": "2026-12-31", "hip": "antalya", "kosu": 1, "no": 2, "at": "CARITA LINDA", "oran": 3.0, "saat": "17:01", "sans": 0.3687, "dk": 14, "ilk_pay": 0.2488, "son_pay": 0.2488, "donus": 0.0}
 {"tarih": "2026-12-31", "hip": "antalya", "kosu": 1, "no": 10, "at": "STORM OF SARYA", "tur": 3, "oran": 3.23, "saat": "11:55", "sans": 0.389, "dk": 320, "donus": 0.0}
 {"tarih": "2026-12-31", "hip": "antalya", "kosu": 1, "no": 10, "at": "STORM OF SARYA", "oran": 10.0, "saat": "11:55", "sans": 0.113, "dk": 320, "ilk_pay": 0.0652, "son_pay": 0.0829, "donus": 0.0}
+{"tarih": "2026-12-31", "hip": "antalya", "kosu": 2, "no": 7, "at": "AKLIMCAN", "tur": 4, "oran": 1.57, "saat": "11:55", "sans": 0.6827, "dk": 350, "donus": 1.57}
+{"tarih": "2026-12-31", "hip": "antalya", "kosu": 3, "no": 9, "at": "DATABASE", "oran": 6.0, "saat": "11:37", "sans": 0.2047, "dk": 413, "ilk_pay": 0.1142, "son_pay": 0.1424, "donus": 0.0}
+{"tarih": "2026-12-31", "hip": "antalya", "kosu": 4, "no": 7, "at": "ERSOYHAN", "tur": 3, "oran": 3.33, "saat": "12:26", "sans": 0.4297, "dk": 394, "donus": 3.33}
+{"tarih": "2026-12-31", "hip": "antalya", "kosu": 4, "no": 7, "at": "ERSOYHAN", "oran": 14.0, "saat": "12:26", "sans": 0.1491, "dk": 394, "ilk_pay": 0.0477, "son_pay": 0.0734, "donus": 0.0}
+{"tarih": "2026-12-31", "hip": "antalya", "kosu": 7, "no": 6, "at": "LION MAN", "tur": 3, "oran": 2.32, "saat": "16:32", "sans": 0.4644, "dk": 238, "donus": 2.32}
+{"tarih": "2026-12-31", "hip": "antalya", "kosu": 7, "no": 6, "at": "LION MAN", "oran": 8.5, "saat": "13:52", "sans": 0.1318, "dk": 397, "ilk_pay": 0.08, "son_pay": 0.0967, "donus": 0.0}
+{"tarih": "2026-12-31", "hip": "antalya", "kosu": 9, "no": 3, "at": "DOSTCAN", "tur": 4, "oran": 1.48, "saat": "17:56", "sans": 0.7151, "dk": 214, "donus": 1.48}
