@@ -1,2 +1,2 @@
 gün sayfalarında at bağlantısı: 111
-{"gun": "2027-01-01", "koşacak at": 111, "sayfası bilinen": 111, "çekilen": 111, "eklenen idman": 0, "en yeni": "2026-12-20", "hatalar": []}
+{"gun": "2027-01-01", "koşacak at": 111, "sayfası bilinen": 111, "çekilen": 0, "eklenen idman": 0, "en yeni": "2026-12-20", "hatalar": []}
